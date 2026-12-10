@@ -54,6 +54,22 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 @keyframes eq{from{height:3px}to{height:12px}}
 .tips{margin-top:22px;color:var(--mute);font-size:14px}
 .tips b{color:var(--ink)}
+.tabs{display:flex;gap:6px;margin:16px 0 4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.tabs a{flex:1;text-align:center;padding:10px 8px;min-height:44px;border-radius:9px;text-decoration:none;color:var(--mute);font:700 18px/1.2 "Barlow Condensed",sans-serif}
+.tabs a[aria-current=page]{background:var(--red);color:#fff}
+.tabs a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.wp{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:9/16;background:var(--panel);cursor:zoom-in}
+.wp img{width:100%;height:100%;object-fit:cover;display:block}
+.wp span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,#000c);color:#fff;font:600 14px/1.2 Barlow,sans-serif;text-align:left}
+.empty{grid-column:1/-1;margin:0;padding:22px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
+.lb{position:fixed;inset:0;z-index:20;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:72vh;border-radius:12px;-webkit-touch-callout:default}
+.lb p{margin:0;color:#cfc6ba;font-size:14px;text-align:center}
+.lb .row{display:flex;gap:10px}
+.lb a,.lb button{min-height:48px;padding:0 20px;border-radius:11px;border:0;font:600 16px Barlow,sans-serif;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.lb a{background:var(--red);color:#fff}.lb button{background:#ffffff1f;color:#fff}
 .foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:14px;color:var(--mute)}
 .foot a{color:var(--red);font-weight:600;text-decoration:none;padding:10px 4px}
 .foot a:hover,.foot a:focus-visible{text-decoration:underline}
@@ -62,18 +78,30 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq<small>Radios deportivas de Sevilla</small></h1></div>
+  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq<small>Radios y fondos sevillistas</small></h1></div>
+  <nav class="tabs"><a href="#radios" id="t-radios" aria-current="page">Radios</a><a href="#fondos" id="t-fondos">Fondos</a></nav>
+  <section id="v-radios">
   <p class="sub">Toca una emisora. Suena aquí mismo y sigue sonando con el móvil bloqueado.</p>
   <div class="dial" id="dial" aria-hidden="true"><svg id="scale"></svg><div class="needle" id="needle"></div></div>
   <p class="knobhint"><span>Desliza el dial para sintonizar</span><b id="tuneTo"></b></p>
   <main class="list" id="list"></main>
   <p class="tips"><b>Consejo:</b> en Safari, pulsa Compartir → «Añadir a pantalla de inicio» y tendrás las radios como una app más. Si una emisora no conecta, la página prueba sola su señal alternativa.</p>
+  </section>
+  <section id="v-fondos" hidden>
+    <p class="sub">Toca un fondo para verlo en grande y descargarlo.</p>
+    <div class="grid" id="grid"></div>
+  </section>
   <footer class="foot">Web hecha por <a href="https://x.com/castaycorajesvq" target="_blank" rel="noopener">@castaycorajesvq</a></footer>
 </div>
 
 <div class="bar">
   <div class="t"><b id="nowName">Elige una emisora</b><small id="nowState">Listo</small></div>
   <button class="big" id="toggle" disabled aria-label="Reproducir"></button>
+</div>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Fondo de pantalla">
+  <img id="lbImg" alt="">
+  <p>En iPhone: mantén pulsada la imagen y elige «Guardar en Fotos».</p>
+  <div class="row"><a id="lbDl" download>Descargar</a><button id="lbX" type="button">Cerrar</button></div>
 </div>
 <audio id="au" preload="none" playsinline></audio>
 
@@ -175,7 +203,33 @@ dial.addEventListener('pointerdown',e=>{dial.setPointerCapture(e.pointerId);dial
 dial.addEventListener('pointermove',e=>{if(dragF!=null)dragMove(e)});
 const dragEnd=()=>{if(dragF==null)return;const n=nearest(dragF);dragF=null;dial.classList.remove('drag');tuneTo.textContent='';
  if(n.id!==cur||!want)pick(n.id);else draw()};
-dial.addEventListener('pointerup',dragEnd);dial.addEventListener('pointercancel',dragEnd);
+dial.addEventListener('pointerup',dragEnd);
+const vR=document.getElementById('v-radios'),vF=document.getElementById('v-fondos'),grid=document.getElementById('grid');
+let wpLoaded=false;
+function route(){const f=location.hash==='#fondos';vR.hidden=f;vF.hidden=!f;
+ document.getElementById('t-radios').toggleAttribute('aria-current',!f);document.getElementById('t-fondos').toggleAttribute('aria-current',f);
+ if(f)document.getElementById('t-fondos').setAttribute('aria-current','page');else document.getElementById('t-radios').setAttribute('aria-current','page');
+ if(f&&!wpLoaded)loadWp();if(!f)draw()}
+const title=n=>n.replace(/\.[^.]+$/,'').replace(/^\d{4}-\d{2}-\d{2}[-_ ]?/,'').replace(/[-_]+/g,' ').trim()||'Fondo';
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadWp(){
+ grid.innerHTML='<p class="empty">Cargando fondos…</p>';
+ try{
+  const r=await fetch('https://api.github.com/repos/castaycorajesvq/App/contents/fondos',{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw r.status;
+  const files=(await r.json()).filter(f=>f.type==='file'&&/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
+  wpLoaded=true;
+  if(!files.length){grid.innerHTML='<p class="empty">Todavía no hay fondos. ¡Pronto!</p>';return}
+  grid.innerHTML=files.map(f=>{const u='fondos/'+encodeURIComponent(f.name);return `<button class="wp" type="button" data-u="${u}" data-n="${esc(f.name)}"><img src="${u}" alt="${esc(title(f.name))}" loading="lazy"><span>${esc(title(f.name))}</span></button>`}).join('');
+ }catch(e){grid.innerHTML='<p class="empty">No se han podido cargar los fondos ahora mismo. Prueba en un rato.</p>'}
+}
+const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbDl=document.getElementById('lbDl');
+grid.addEventListener('click',e=>{const b=e.target.closest('.wp');if(!b)return;lbImg.src=b.dataset.u;lbImg.alt=title(b.dataset.n);lbDl.href=b.dataset.u;lbDl.setAttribute('download',b.dataset.n);lb.hidden=false});
+const closeLb=()=>{lb.hidden=true;lbImg.removeAttribute('src')};
+document.getElementById('lbX').addEventListener('click',closeLb);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)closeLb()});
+window.addEventListener('hashchange',route);route();dial.addEventListener('pointercancel',dragEnd);
 ui();
 }
 </script>
