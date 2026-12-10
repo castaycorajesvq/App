@@ -210,7 +210,7 @@ function route(){const f=location.hash==='#fondos';vR.hidden=f;vF.hidden=!f;
  document.getElementById('t-radios').toggleAttribute('aria-current',!f);document.getElementById('t-fondos').toggleAttribute('aria-current',f);
  if(f)document.getElementById('t-fondos').setAttribute('aria-current','page');else document.getElementById('t-radios').setAttribute('aria-current','page');
  if(f&&!wpLoaded)loadWp();if(!f)draw()}
-const title=n=>n.replace(/\.[^.]+$/,'').replace(/^\d{4}-\d{2}-\d{2}[-_ ]?/,'').replace(/[-_]+/g,' ').trim()||'Fondo';
+const title=n=>n.replace(/\.[^.]+$/,'').replace(/^\d{4}-\d{2}-\d{2}[-_ ]?(\d{1,3}[-_ ])?/,'').replace(/[-_]+/g,' ').trim()||'Fondo';
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadWp(){
  grid.innerHTML='<p class="empty">Cargando fondos…</p>';
@@ -220,7 +220,7 @@ async function loadWp(){
   const files=(await r.json()).filter(f=>f.type==='file'&&/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
   wpLoaded=true;
   if(!files.length){grid.innerHTML='<p class="empty">Todavía no hay fondos. ¡Pronto!</p>';return}
-  grid.innerHTML=files.map(f=>{const u='fondos/'+encodeURIComponent(f.name);return `<button class="wp" type="button" data-u="${u}" data-n="${esc(f.name)}"><img src="${u}" alt="${esc(title(f.name))}" loading="lazy"><span>${esc(title(f.name))}</span></button>`}).join('');
+  grid.innerHTML=files.map(f=>{const u='fondos/'+encodeURIComponent(f.name);return `<button class="wp" type="button" data-u="${u}" data-n="${esc(f.name)}"><img src="fondos/miniaturas/${encodeURIComponent(f.name)}.webp" data-full="${u}" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=''}" alt="${esc(title(f.name))}" loading="lazy"><span>${esc(title(f.name))}</span></button>`}).join('');
  }catch(e){grid.innerHTML='<p class="empty">No se han podido cargar los fondos ahora mismo. Prueba en un rato.</p>'}
 }
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbDl=document.getElementById('lbDl');
