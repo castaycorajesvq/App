@@ -20,7 +20,9 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 130px) max(4vw,16px,env(safe-area-inset-left))}
-h1{font-size:clamp(32px,8vw,46px);text-wrap:balance}
+h1{font-size:clamp(30px,7.5vw,46px);text-wrap:balance}
+.hd{display:flex;align-items:center;gap:14px}
+.hd img{width:clamp(60px,16vw,84px);height:auto;flex:none;filter:drop-shadow(0 4px 10px #0005)}
 .sub{margin:6px 0 16px;color:var(--mute)}
 .dial{position:relative;height:140px;background:var(--dial);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
@@ -53,7 +55,7 @@ h1{font-size:clamp(32px,8vw,46px);text-wrap:balance}
 </head>
 <body>
 <div class="wrap">
-  <h1>castaycorajesvq</h1>
+  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq</h1></div>
   <p class="sub">Toca una emisora. Suena aquí mismo y sigue sonando con el móvil bloqueado.</p>
   <div class="dial" id="dial" aria-hidden="true"><svg id="scale"></svg><div class="needle" id="needle"></div></div>
   <main class="list" id="list"></main>
