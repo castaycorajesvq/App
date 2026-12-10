@@ -86,6 +86,7 @@ const S=[
  {id:'marca',logo:'https://graph.facebook.com/RadioMARCA/picture?width=200&height=200',name:'Radio MARCA Sevilla',fm:94.0,c:'#c3141b',ab:'MARCA',note:'Directo Marca Sevilla',src:['https://relay.stream.enacast-cloud.com:40219/radiomarcasevillaHD.mp3','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3'],alt:['Radio MARCA Sevilla','Radio MARCA (señal nacional)']},
  {id:'sfc',logo:'https://graph.facebook.com/sevillafc/picture?width=200&height=200',name:'Sevilla FC Radio',fm:91.6,c:'#a50f17',ab:'SFC',note:'La radio del club',src:['https://livesg.sevillafc.hiway.media/restreamer/sevillafc_client/gpu-f-c1-7/restreamer/outgest/77e28a19-40d0-4940-8524-d2fab3d287e6/audio_manifest.m3u8','https://open.http.mp.streamamg.com/p/3001314/sp/300131400/playManifest/entryId/0_ye0b8tc0/format/applehttp/protocol/https/uiConfId/30026292/a.m3u8']}
 ];
+S.sort((a,b)=>a.fm-b.fm);
 const P='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const Z='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
 const au=document.getElementById('au'),list=document.getElementById('list'),tg=document.getElementById('toggle'),nN=document.getElementById('nowName'),nS=document.getElementById('nowState');
