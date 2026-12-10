@@ -13,27 +13,31 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,900&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#14110f);--panel:light-dark(#fffdf8,#1f1b18);--ink:light-dark(#1a1612,#f3ede4);--mute:light-dark(#6d645a,#a99f93);--red:#d7261e;--line:light-dark(#d9d0c3,#3a332d);--dial:light-dark(#f7f0e1,#231e1a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 130px) max(4vw,16px,env(safe-area-inset-left))}
-h1{font-size:clamp(30px,7.5vw,46px);text-wrap:balance}
+h1{font-family:"Bodoni Moda",Didot,"Bodoni 72",serif;font-style:italic;font-weight:900;font-size:clamp(34px,10vw,58px);line-height:.95;letter-spacing:-.035em;font-optical-sizing:auto;text-wrap:balance}
+h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;color:var(--mute);margin-top:6px;font-style:normal}
 .hd{display:flex;align-items:center;gap:14px}
 .hd img{width:clamp(60px,16vw,84px);height:auto;flex:none;filter:drop-shadow(0 4px 10px #0005)}
 .sub{margin:6px 0 16px;color:var(--mute)}
-.dial{position:relative;height:140px;background:var(--dial);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dial{position:relative;height:140px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:var(--dial);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 .needle{position:absolute;top:12px;bottom:12px;width:3px;background:var(--red);border-radius:2px;box-shadow:0 0 10px #d7261e88;transition:left .6s cubic-bezier(.3,1.3,.5,1)}
+.dial.drag{cursor:grabbing}.dial.drag .needle{transition:none}
+.knobhint{font-size:13px;color:var(--mute);margin:8px 2px 0;display:flex;justify-content:space-between;gap:10px}.knobhint b{color:var(--ink);font-weight:600}
 .list{display:grid;gap:10px;margin-top:18px}
 .card{display:grid;grid-template-columns:52px minmax(0,1fr) 48px;gap:2px 14px;align-items:center;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
 .card.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.badge{grid-row:span 2;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif;color:#fff}
+.badge{position:relative;overflow:hidden;grid-row:span 2;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif;color:#fff}
 .card h2{font-size:23px}
 .meta{font-size:14px;color:var(--mute)}
+.badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .pi{grid-row:1/3;grid-column:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff}
 .pi svg{width:18px;height:18px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:light-dark(#1a1612,#0d0b0a);color:#f3ede4;padding:12px max(4vw,16px) calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:14px;box-shadow:0 -8px 24px #0004}
@@ -55,9 +59,10 @@ h1{font-size:clamp(30px,7.5vw,46px);text-wrap:balance}
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq</h1></div>
+  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq<small>Radios deportivas de Sevilla</small></h1></div>
   <p class="sub">Toca una emisora. Suena aquí mismo y sigue sonando con el móvil bloqueado.</p>
   <div class="dial" id="dial" aria-hidden="true"><svg id="scale"></svg><div class="needle" id="needle"></div></div>
+  <p class="knobhint"><span>Desliza el dial para sintonizar</span><b id="tuneTo"></b></p>
   <main class="list" id="list"></main>
   <p class="tips"><b>Consejo:</b> en Safari, pulsa Compartir → «Añadir a pantalla de inicio» y tendrás las radios como una app más. Si una emisora no conecta, la página prueba sola su señal alternativa.</p>
 </div>
@@ -71,16 +76,16 @@ h1{font-size:clamp(30px,7.5vw,46px);text-wrap:balance}
 <script>
 {
 const S=[
- {id:'cope',name:'COPE Sevilla',fm:99.6,c:'#1e5bd8',ab:'COPE',note:'El Partidazo · Tiempo de Juego',src:['https://sevilla-copesedes-rrcast.flumotion.com/copesedes/sevilla-low.mp3','https://wecast-b03-04.flumotion.com/copesedes/sevilla.mp3','https://wecast-m01-03.flumotion.com/copesedes/sevilla.mp3']},
- {id:'ser',name:'Radio Sevilla SER',fm:103.2,c:'#0b0b0b',ab:'SER',note:'SER Deportivos · Carrusel',src:['https://playerservices.streamtheworld.com/api/livestream-redirect/SER_SEVILLA.mp3','https://21223.live.streamtheworld.com/SER_SEVILLA.mp3']},
- {id:'csr',name:'Canal Sur Radio',fm:105.1,c:'#0a8a43',ab:'CSR',note:'La Gran Jugada',src:['https://rtva-live-radio.flumotion.com/rtva/csr.mp3','https://cdnlive.shooowit.net/rtvalive/smil:channel9.smil/master.m3u8']},
- {id:'marca',name:'Radio MARCA Sevilla',fm:94.0,c:'#c3141b',ab:'MARCA',note:'Directo Marca Sevilla',src:['https://relay.stream.enacast-cloud.com:40219/radiomarcasevillaHD.mp3','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3'],alt:['Radio MARCA Sevilla','Radio MARCA (señal nacional)']},
- {id:'sfc',name:'Sevilla FC Radio',fm:91.6,c:'#a50f17',ab:'SFC',note:'La radio del club',src:['https://livesg.sevillafc.hiway.media/restreamer/sevillafc_client/gpu-f-c1-7/restreamer/outgest/77e28a19-40d0-4940-8524-d2fab3d287e6/audio_manifest.m3u8','https://open.http.mp.streamamg.com/p/3001314/sp/300131400/playManifest/entryId/0_ye0b8tc0/format/applehttp/protocol/https/uiConfId/30026292/a.m3u8']}
+ {id:'cope',logo:'https://graph.facebook.com/COPE/picture?width=200&height=200',name:'COPE Sevilla',fm:99.6,c:'#1e5bd8',ab:'COPE',note:'El Partidazo · Tiempo de Juego',src:['https://sevilla-copesedes-rrcast.flumotion.com/copesedes/sevilla-low.mp3','https://wecast-b03-04.flumotion.com/copesedes/sevilla.mp3','https://wecast-m01-03.flumotion.com/copesedes/sevilla.mp3']},
+ {id:'ser',logo:'https://graph.facebook.com/cadenaser/picture?width=200&height=200',name:'Radio Sevilla SER',fm:103.2,c:'#0b0b0b',ab:'SER',note:'SER Deportivos · Carrusel',src:['https://playerservices.streamtheworld.com/api/livestream-redirect/SER_SEVILLA.mp3','https://21223.live.streamtheworld.com/SER_SEVILLA.mp3']},
+ {id:'csr',logo:'https://graph.facebook.com/CanalSurRadioAndalucia/picture?width=200&height=200',name:'Canal Sur Radio',fm:105.1,c:'#0a8a43',ab:'CSR',note:'La Gran Jugada',src:['https://rtva-live-radio.flumotion.com/rtva/csr.mp3','https://cdnlive.shooowit.net/rtvalive/smil:channel9.smil/master.m3u8']},
+ {id:'marca',logo:'https://graph.facebook.com/RadioMARCA/picture?width=200&height=200',name:'Radio MARCA Sevilla',fm:94.0,c:'#c3141b',ab:'MARCA',note:'Directo Marca Sevilla',src:['https://relay.stream.enacast-cloud.com:40219/radiomarcasevillaHD.mp3','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3'],alt:['Radio MARCA Sevilla','Radio MARCA (señal nacional)']},
+ {id:'sfc',logo:'https://graph.facebook.com/sevillafc/picture?width=200&height=200',name:'Sevilla FC Radio',fm:91.6,c:'#a50f17',ab:'SFC',note:'La radio del club',src:['https://livesg.sevillafc.hiway.media/restreamer/sevillafc_client/gpu-f-c1-7/restreamer/outgest/77e28a19-40d0-4940-8524-d2fab3d287e6/audio_manifest.m3u8','https://open.http.mp.streamamg.com/p/3001314/sp/300131400/playManifest/entryId/0_ye0b8tc0/format/applehttp/protocol/https/uiConfId/30026292/a.m3u8']}
 ];
 const P='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const Z='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
 const au=document.getElementById('au'),list=document.getElementById('list'),tg=document.getElementById('toggle'),nN=document.getElementById('nowName'),nS=document.getElementById('nowState');
-list.innerHTML=S.map(s=>`<button class="card" id="c-${s.id}" data-id="${s.id}"><span class="badge" style="background:${s.c}">${s.ab}</span><h2>${s.name}</h2><span class="meta">${s.fm.toFixed(1)} FM · ${s.note}</span><span class="pi" id="p-${s.id}">${P}</span></button>`).join('');
+list.innerHTML=S.map(s=>`<button class="card" id="c-${s.id}" data-id="${s.id}"><span class="badge" style="background:${s.c};font-size:${s.ab.length>4?12:15}px">${s.ab}<img src="${s.logo}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><h2>${s.name}</h2><span class="meta">${s.fm.toFixed(1)} FM · ${s.note}</span><span class="pi" id="p-${s.id}">${P}</span></button>`).join('');
 tg.innerHTML=P;
 
 let cur=null,idx=0,hls=null,hlsLib=null,want=false,stallT=null,sw=false;
@@ -152,9 +157,20 @@ function draw(){
  S.forEach((s,i)=>{const x=pad+pos(s.fm)*iw,y=20+(i%2)*26;
   t+=`<circle cx="${x}" cy="${y+16}" r="3" fill="${s.c}"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">${W<420?s.ab:s.name.replace(' Sevilla','')}</text>`});
  scale.innerHTML=t;scale.style.color=getComputedStyle(document.body).color;
- const f=(S.find(s=>s.id===cur)||{fm:97.75}).fm;needle.style.left=(pad+pos(f)*iw-1.5)+'px';
+ const f=dragF!=null?dragF:(S.find(s=>s.id===cur)||{fm:97.75}).fm;needle.style.left=(pad+pos(f)*iw-1.5)+'px';
 }
 const ro=new ResizeObserver(draw);ro.observe(dial);
+let dragF=null,near=null;const tuneTo=document.getElementById('tuneTo');
+const fAt=x=>{const r=dial.getBoundingClientRect(),pad=18;return Math.min(hi,Math.max(lo,lo+(x-r.left-pad)/(r.width-pad*2)*(hi-lo)))};
+const nearest=f=>S.reduce((a,b)=>Math.abs(b.fm-f)<Math.abs(a.fm-f)?b:a);
+function dragMove(e){dragF=fAt(e.clientX);const n=nearest(dragF);
+ if(n!==near){near=n;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}
+ tuneTo.textContent=n.name+' · '+n.fm.toFixed(1);draw()}
+dial.addEventListener('pointerdown',e=>{dial.setPointerCapture(e.pointerId);dial.classList.add('drag');near=null;dragMove(e)});
+dial.addEventListener('pointermove',e=>{if(dragF!=null)dragMove(e)});
+const dragEnd=()=>{if(dragF==null)return;const n=nearest(dragF);dragF=null;dial.classList.remove('drag');tuneTo.textContent='';
+ if(n.id!==cur||!want)pick(n.id);else draw()};
+dial.addEventListener('pointerup',dragEnd);dial.addEventListener('pointercancel',dragEnd);
 ui();
 }
 </script>
