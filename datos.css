@@ -126,7 +126,13 @@
 .tiles .form{gap:2px;height:19px;align-items:center}.tiles .form i{width:clamp(9px,2.6vw,13px);height:clamp(9px,2.6vw,13px);border-radius:50%;font-size:0}
 .hero .go.off{background:#ffffff14;color:#e6d3c6;box-shadow:none;cursor:default}
 .sheet .x{position:relative;z-index:3}
-.jnav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:8px 0 6px}
+.jnav{position:sticky;z-index:4;top:var(--sth,56px);display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:2px -4px 6px;padding:6px 4px;background:var(--bg);transition:padding .2s}
+body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
+.jnav.mini{padding:2px 4px;box-shadow:0 10px 14px -12px rgba(0,0,0,.45);grid-template-columns:38px minmax(0,1fr) 38px}
+.jnav.mini .jb{width:38px;height:38px;font-size:22px}
+.jnav.mini .jt b{font-size:18px}
+.jnav.mini .jt>span{font-size:12px}
+.jnav.mini .jt>span .live{font-size:11px}
 .jb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 28px/1 Barlow,sans-serif;cursor:pointer;padding-bottom:4px}
 .jb:disabled{opacity:.4}.jb:focus-visible,.jh:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .jt{text-align:center}.jt b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}
