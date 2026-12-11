@@ -110,7 +110,7 @@ function renderTabla(){
 }
 
 /* ---------- jornada ---------- */
-const J={off:0,from:-4,to:4,busy:false};
+const J={off:0,from:-4,to:4,busy:false,focus:false};
 function clustersOf(ev){const cl=[];let cur=null,seen=null;
  ev.forEach(e=>{if(!cur||seen.has(e.home.id)||seen.has(e.away.id)){cur=[];seen=new Set();cl.push(cur)}cur.push(e);seen.add(e.home.id);seen.add(e.away.id)});return cl}
 function pickCurrent(cl){
@@ -161,6 +161,7 @@ function renderJornada(){
  <button type="button" class="jb" data-j="1" aria-label="Jornada siguiente" ${J.busy?'disabled':''}>›</button></div>
  ${J.busy?skel(2):''}
  ${[...groups.values()].map(g=>`<div class="day">${fD(g[0].date,{weekday:'long',day:'numeric',month:'long'})}</div>${g.map(matchRow).join('')}`).join('')}`;
+ if(J.focus&&!J.busy){J.focus=false;const m=el.querySelector('.mt.svq');requestAnimationFrame(()=>{if(m){const st=document.getElementById('stabs'),off=(st?st.getBoundingClientRect().height:0)+70;const y=m.getBoundingClientRect().top+scrollY-(innerHeight-off-90)/2-off+m.offsetHeight/2;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}else window.scrollTo({top:0,behavior:'smooth'})})}
 }
 
 /* ---------- Sevilla ---------- */
@@ -277,7 +278,7 @@ const errBox=()=>'<div class="msg">No se han podido cargar los datos ahora mismo
 function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla()}
 document.addEventListener('click',ev=>{
  if(!ev.target.closest('#v-datos'))return;
- const jb=ev.target.closest('[data-j]');if(jb){const d=+jb.dataset.j;J.off=d===0?0:J.off+d;renderJornada();window.scrollTo(0,0);return}
+ const jb=ev.target.closest('[data-j]');if(jb){const d=+jb.dataset.j;J.off=d===0?0:J.off+d;J.focus=true;renderJornada();return}
  if(ev.target.closest('[data-act=retry]')){S.err=null;render();refresh(true);return}
  if(ev.target.closest('.hero [data-act=radio]')){window.CYC&&window.CYC.play();return}
  const t=ev.target.closest('.tk,.bt');if(t)openSheet(t.dataset.id,!!ev.target.closest('[data-play]'));
