@@ -181,15 +181,15 @@ function matchRow(e){
  const mid=e.state==='pre'?`<div class="sc t">${hm(e.date)}</div><small>${fD(e.date,{weekday:'short'}).replace('.','')}</small>`:`<div class="sc">${H.score??0}<i>-</i>${A.score??0}</div><small>${esc(status(e))}</small>`;
  const gh=goalsLine(e,H.id),ga=goalsLine(e,A.id);
  return `<article class="mx ${e.state} ${win} ${svq?'svq':''}" style="--c1:${esc(c1)};--c2:${esc(c2)};--t1:${t1};--t2:${t2}">
- <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${H.logo?`<span class="cr"><img src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(H))}</b><span>${esc(H.name)}</span>${gh?`<em>${gh}</em>`:''}</div>
+ <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${H.logo?`<span class="cr"><img src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(H))}</b>${gh?`<em>${gh}</em>`:''}</div>
  <div class="md">${mid}</div>
- <div class="sd a">${A.logo?`<img class="wm" src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${A.logo?`<span class="cr"><img src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(A))}</b><span>${esc(A.name)}</span>${ga?`<em>${ga}</em>`:''}</div>
+ <div class="sd a">${A.logo?`<img class="wm" src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${A.logo?`<span class="cr"><img src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(A))}</b>${ga?`<em>${ga}</em>`:''}</div>
  </article>`;
 }
 function jHead(n,j,live){
  const a=j&&j[0]&&j[0].date,b=j&&j.length&&j[j.length-1].date;
  return `<div class="jnav" id="jnav"><button type="button" class="jb" data-j="-1" aria-label="Jornada anterior" ${n<=1?'disabled':''}>‹</button>
- <div class="jt"><b>${n?`Jornada ${n}`:'Jornada'}</b><span>${!j?'Cargando…':live?'<span class="live">EN DIRECTO</span>':`${fD(a,{day:'numeric',month:'short'})} – ${fD(b,{day:'numeric',month:'short'})}`}${j&&n!==J.n0?' · <button type="button" class="jh" data-j="0">Ir a la actual</button>':''}</span></div>
+ <div class="jt"><b>${n?`Jornada ${n}`:'Jornada'}<button type="button" class="jcal" data-act="cal" aria-label="Calendario del Sevilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></button></b><span>${!j?'Cargando…':live?'<span class="live">EN DIRECTO</span>':`${fD(a,{day:'numeric',month:'short'})} – ${fD(b,{day:'numeric',month:'short'})}`}${j&&n!==J.n0?' · <button type="button" class="jh" data-j="0">Ir a la actual</button>':''}</span></div>
  <button type="button" class="jb" data-j="1" aria-label="Jornada siguiente" ${n>=38?'disabled':''}>›</button></div>`}
 function renderJornada(){
  const el=$('d-jornada');
@@ -289,7 +289,7 @@ function openSheet(id,play){
  if(e.state!=='pre')loadSummary(e,play);
 }
 function closeSheet(){if(sheet){sheet.querySelectorAll('video').forEach(v=>v.pause());sheet.hidden=true}}
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(sheet&&!sheet.hidden)closeSheet();else if(cal)cal.hidden=true}});
 async function loadSummary(e,play){
  const box=()=>$('sx');
  try{
@@ -314,6 +314,32 @@ async function loadSummary(e,play){
  }catch(err){if(box())box().innerHTML='<p style="color:#cfb3a7">No se han podido cargar los detalles. Prueba en un rato.</p>'}
 }
 
+/* ---------- calendario mensual del Sevilla ---------- */
+let cal=null,calM=null;
+function openCal(){
+ if(!cal){cal=document.createElement('div');cal.className='cal';cal.setAttribute('role','dialog');cal.setAttribute('aria-modal','true');cal.setAttribute('aria-label','Calendario del Sevilla');document.body.appendChild(cal);
+  cal.addEventListener('click',ev=>{if(ev.target.closest('.cx')){cal.hidden=true;return}const m=ev.target.closest('.cb[data-m]');if(m){calM=new Date(calM.getFullYear(),calM.getMonth()+(+m.dataset.m),1);drawCal();return}const d=ev.target.closest('[data-id]');if(d){openSheet(d.dataset.id)}})}
+ if(!calM){const n=nextOrLive();const b=n?n.date:new Date();calM=new Date(+fD(b,{year:'numeric'}),+b.toLocaleString('en-US',{timeZone:TZ,month:'numeric'})-1,1)}
+ cal.hidden=false;drawCal();if(!S.svq.length)refresh(true).then?.(()=>drawCal());
+}
+function drawCal(){
+ const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),lead=(first.getDay()+6)%7;
+ const byDay={};S.svq.forEach(e=>{const k=dayKey(e.date);(byDay[k]=byDay[k]||[]).push(e)});
+ const today=dayKey(new Date());const cells=[];
+ for(let i=0;i<lead;i++)cells.push('<div class="cd0"></div>');
+ for(let d=1;d<=days;d++){const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,es=byDay[k]||[];
+  if(!es.length){cells.push(`<div class="cd1${k===today?' td':''}"><i>${d}</i></div>`);continue}
+  const e=es[0],R=rival(e),home=svqSide(e)==='home',r=res(e),live=e.state==='in';
+  const info=e.state==='pre'?hm(e.date):`${us(e).score??0}-${R.score??0}`;
+  cells.push(`<button type="button" class="cd1 mt1 ${home?'hm':'aw'} ${r||''} ${live?'lv':''}${k===today?' td':''}" data-id="${esc(e.id)}" aria-label="${esc((home?'Sevilla contra ':'Sevilla en campo del ')+R.full+', '+info)}"><i>${d}</i>${R.logo?`<img src="${esc(R.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${esc(abbrOf(R))}</b><small>${live?esc(status(e)):info}</small></button>`)}
+ while(cells.length%7)cells.push('<div class="cd0"></div>');
+ const rows=cells.length/7,count=Object.keys(byDay).filter(k=>k.startsWith(`${y}-${String(m+1).padStart(2,'0')}`)).length;
+ cal.innerHTML=`<div class="cin"><div class="chd"><button type="button" class="cb" data-m="-1" aria-label="Mes anterior">‹</button><div class="ct"><b>${fD(first,{month:'long'})}</b><span>${y} · ${count} partido${count===1?'':'s'} del Sevilla</span></div><button type="button" class="cb" data-m="1" aria-label="Mes siguiente">›</button><button type="button" class="cx" aria-label="Cerrar calendario">✕</button></div>
+ <div class="cwk">${['L','M','X','J','V','S','D'].map(w=>`<span>${w}</span>`).join('')}</div>
+ <div class="cgr" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells.join('')}</div>
+ <div class="clg"><span><i class="hm"></i>En casa</span><span><i class="aw"></i>Fuera</span><span>Toca un partido para ver la ficha</span></div></div>`;
+}
+
 /* ---------- común ---------- */
 const skel=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
 const errBox=()=>'<div class="msg">No se han podido cargar los datos ahora mismo.<br><button type="button" data-act="retry">Reintentar</button></div>';
@@ -322,6 +348,7 @@ document.addEventListener('click',ev=>{
  if(!ev.target.closest('#v-datos'))return;
  const jb=ev.target.closest('[data-j]');if(jb){const d=jb.dataset.j;if(d==='r'){J.fail=false}else{J.n=d==='0'?J.n0:Math.max(1,Math.min(38,J.n+(+d)))}J.focus=true;renderJornada();return}
  if(ev.target.closest('[data-act=retry]')){S.err=null;render();refresh(true);return}
+ if(ev.target.closest('[data-act=cal]')){openCal();return}
  if(ev.target.closest('.hero [data-act=radio]')){window.CYC&&window.CYC.play();return}
  const t=ev.target.closest('.tk,.bt');if(t)openSheet(t.dataset.id,!!ev.target.closest('[data-play]'));
 });
