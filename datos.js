@@ -188,8 +188,10 @@ function matchRow(e){
 }
 function jHead(n,j,live){
  const a=j&&j[0]&&j[0].date,b=j&&j.length&&j[j.length-1].date;
+ const rng=!j?'Cargando…':`${fD(a,{day:'numeric',month:'short'}).replace('.','')} – ${fD(b,{day:'numeric',month:'short'}).replace('.','')}`;
  return `<div class="jnav" id="jnav"><button type="button" class="jb" data-j="-1" aria-label="Jornada anterior" ${n<=1?'disabled':''}>‹</button>
- <div class="jt"><b>${n?`Jornada ${n}`:'Jornada'}<button type="button" class="jcal" data-act="cal" aria-label="Calendario del Sevilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></button></b><span>${!j?'Cargando…':live?'<span class="live">EN DIRECTO</span>':`${fD(a,{day:'numeric',month:'short'})} – ${fD(b,{day:'numeric',month:'short'})}`}${j&&n!==J.n0?' · <button type="button" class="jh" data-j="0">Ir a la actual</button>':''}</span></div>
+ <div class="jt"><b>${n?`Jornada ${n}`:'Jornada'}</b>
+ <div class="jrow"><button type="button" class="jpill" data-act="cal" aria-label="Ver calendario del Sevilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>${live?'<span class="live">EN DIRECTO</span>':rng}</span></button>${j&&n!==J.n0?'<button type="button" class="jh" data-j="0">Hoy</button>':''}</div></div>
  <button type="button" class="jb" data-j="1" aria-label="Jornada siguiente" ${n>=38?'disabled':''}>›</button></div>`}
 function renderJornada(){
  const el=$('d-jornada');
@@ -377,11 +379,18 @@ async function openDuel(id){
 let cal=null,calM=null;
 function openCal(){
  if(!cal){cal=document.createElement('div');cal.className='cal';cal.setAttribute('role','dialog');cal.setAttribute('aria-modal','true');cal.setAttribute('aria-label','Calendario del Sevilla');document.body.appendChild(cal);
+  cal.addEventListener('change',ev=>{if(ev.target.id==='calSolo'){onlySvq=ev.target.checked;try{localStorage.setItem('cycSoloSvq',onlySvq?'1':'0')}catch(e){}drawCal()}});
   cal.addEventListener('click',ev=>{if(ev.target.closest('.cx')){cal.hidden=true;return}const m=ev.target.closest('.cb[data-m]');if(m){calM=new Date(calM.getFullYear(),calM.getMonth()+(+m.dataset.m),1);drawCal();return}const d=ev.target.closest('[data-id]');if(d){openSheet(d.dataset.id)}})}
  if(!calM){const n=nextOrLive();const b=n?n.date:new Date();calM=new Date(+fD(b,{year:'numeric'}),+b.toLocaleString('en-US',{timeZone:TZ,month:'numeric'})-1,1)}
  cal.hidden=false;drawCal();if(!S.svq.length)refresh(true).then?.(()=>drawCal());
 }
+let onlySvq=false;try{onlySvq=localStorage.getItem('cycSoloSvq')==='1'}catch(e){}
+function calHead(sub){
+ return `<div class="chd">${onlySvq?'<span></span>':'<button type="button" class="cb" data-m="-1" aria-label="Mes anterior">‹</button>'}<div class="ct"><b>${sub[0]}</b><span>${sub[1]}</span></div>${onlySvq?'<span></span>':'<button type="button" class="cb" data-m="1" aria-label="Mes siguiente">›</button>'}<button type="button" class="cx" aria-label="Cerrar calendario">✕</button></div>
+ <label class="ctg"><input type="checkbox" id="calSolo" ${onlySvq?'checked':''}><span class="sw" aria-hidden="true"></span>Solo el Sevilla<small>todas sus jornadas en lista</small></label>`;
+}
 function drawCal(){
+ if(onlySvq)return drawSvqList();
  const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),lead=(first.getDay()+6)%7;
  const byDay={};S.svq.forEach(e=>{const k=dayKey(e.date);(byDay[k]=byDay[k]||[]).push(e)});
  const today=dayKey(new Date());const cells=[];
@@ -392,11 +401,24 @@ function drawCal(){
   const info=e.state==='pre'?hm(e.date):`${us(e).score??0}-${R.score??0}`;
   cells.push(`<button type="button" class="cd1 mt1 ${home?'hm':'aw'} ${r||''} ${live?'lv':''}${k===today?' td':''}" data-id="${esc(e.id)}" aria-label="${esc((home?'Sevilla contra ':'Sevilla en campo del ')+R.full+', '+info)}"><i>${d}</i>${R.logo?`<img src="${esc(R.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${esc(abbrOf(R))}</b><small>${live?esc(status(e)):info}</small></button>`)}
  while(cells.length%7)cells.push('<div class="cd0"></div>');
- const rows=cells.length/7,count=Object.keys(byDay).filter(k=>k.startsWith(`${y}-${String(m+1).padStart(2,'0')}`)).length;
- cal.innerHTML=`<div class="cin"><div class="chd"><button type="button" class="cb" data-m="-1" aria-label="Mes anterior">‹</button><div class="ct"><b>${fD(first,{month:'long'})}</b><span>${y} · ${count} partido${count===1?'':'s'} del Sevilla</span></div><button type="button" class="cb" data-m="1" aria-label="Mes siguiente">›</button><button type="button" class="cx" aria-label="Cerrar calendario">✕</button></div>
+ const count=Object.keys(byDay).filter(k=>k.startsWith(`${y}-${String(m+1).padStart(2,'0')}`)).length;
+ cal.innerHTML=`<div class="cin">${calHead([fD(first,{month:'long'}),`${y} · ${count} partido${count===1?'':'s'} del Sevilla`])}
  <div class="cwk">${['L','M','X','J','V','S','D'].map(w=>`<span>${w}</span>`).join('')}</div>
- <div class="cgr" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells.join('')}</div>
+ <div class="cgr">${cells.join('')}</div>
  <div class="clg"><span><i class="hm"></i>En casa</span><span><i class="aw"></i>Fuera</span><span>Toca un partido para ver la ficha</span></div></div>`;
+}
+function drawSvqList(){
+ const lg=S.svq.filter(e=>e.lg==='esp.1').sort((a,b)=>a.date-b.date),jn=new Map(lg.map((e,i)=>[e.id,i+1]));
+ const all=[...S.svq].sort((a,b)=>a.date-b.date),nx=nextOrLive();
+ const rows=all.map(e=>{const R=rival(e),home=svqSide(e)==='home',r=res(e),live=e.state==='in';
+  const right=e.state==='pre'?`<b class="lt">${hm(e.date)}</b>`:`<b class="ls ${r||''}">${us(e).score??0}-${R.score??0}</b>`;
+  return `<button type="button" class="lr ${home?'hm':'aw'} ${r||''} ${live?'lv':''} ${nx&&nx.id===e.id?'nx':''}" data-id="${esc(e.id)}">
+  <span class="lj">${e.lg==='esp.1'?`J${jn.get(e.id)}`:'COPA'}</span>
+  <span class="ld"><b>${fD(e.date,{day:'numeric'})}</b>${fD(e.date,{month:'short'}).replace('.','')}</span>
+  <span class="lrv">${R.logo?`<img src="${esc(R.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${esc(abbrOf(R))}</b><small>${home?'en casa':'fuera'} · ${fD(e.date,{weekday:'short'}).replace('.','')}</small></span>
+  ${live?`<b class="ls lv">${us(e).score??0}-${R.score??0}<small>${esc(status(e))}</small></b>`:right}</button>`}).join('');
+ cal.innerHTML=`<div class="cin">${calHead(['Temporada',`${all.length} partidos del Sevilla · ${lg.length} de LaLiga`])}<div class="clist" id="clist">${rows||'<p class="dmsg">Cargando partidos…</p>'}</div></div>`;
+ const t=cal.querySelector('.lr.nx');if(t)t.scrollIntoView({block:'center'});
 }
 
 /* ---------- común ---------- */
