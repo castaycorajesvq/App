@@ -13,12 +13,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<script>try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('app')}catch(e){}</script>
 <link rel="stylesheet" href="datos.css">
 <link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#14110f);--panel:light-dark(#fffdf8,#1f1b18);--ink:light-dark(#1a1612,#f3ede4);--mute:light-dark(#6d645a,#a99f93);--red:#d7261e;--line:light-dark(#d9d0c3,#3a332d);--dial:light-dark(#f7f0e1,#231e1a)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{min-height:100%}
+body{min-height:100vh;min-height:100dvh;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 84px) max(4vw,16px,env(safe-area-inset-left))}
 h1{font-family:Federant,"Arnold Boecklin",fantasy,serif;font-weight:400;text-transform:uppercase;font-size:clamp(24px,7.4vw,50px);line-height:1;letter-spacing:.01em;color:var(--ink);text-shadow:0 0 1px #d7261e,0 2px 0 #a50f17,0 0 14px #d7261e55}
@@ -50,7 +52,7 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 .nav a svg{width:28px;height:28px}
 .nav a[aria-current=page]{color:var(--red)}
 .nav a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
-.stabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:14px -4px 0;padding:calc(env(safe-area-inset-top) + 6px) 4px 6px;background:var(--bg)}
+.stabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:14px -4px 0;padding:6px 4px;background:var(--bg)}
 .stabs[hidden]{display:none}
 .stabs a{flex:1;text-align:center;padding:10px 6px;min-height:44px;border-radius:999px;text-decoration:none;color:var(--mute);font:700 17px/1.2 "Barlow Condensed",sans-serif;border:1px solid var(--line)}
 .stabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -87,12 +89,13 @@ body[data-m=radios] .wrap,body.pl .wrap{padding-bottom:calc(env(safe-area-inset-
 .foot a:hover,.foot a:focus-visible{text-decoration:underline}
 
 /* Liquid glass: barra que aparece al perder la cabecera */
-.gbar{position:fixed;z-index:8;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 58px);overflow:hidden;border:0;padding:0;margin:0;width:100%;cursor:pointer;
+.gbar{display:none;position:fixed;z-index:8;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 58px);overflow:hidden;border:0;padding:0;margin:0;width:100%;cursor:pointer;
  opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * -110%));pointer-events:none;
  background:light-dark(rgba(255,251,244,.42),rgba(18,13,11,.42));
  -webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);
  border-radius:0 0 26px 26px;
  box-shadow:inset 0 -1px 0 rgba(255,255,255,.35),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -14px 24px -18px rgba(255,255,255,.55),0 14px 34px -14px rgba(0,0,0,.55)}
+html.app .gbar{display:block}
 body.gl .gbar{pointer-events:auto}
 .gbar::before{content:"";position:absolute;left:-3%;right:-3%;top:-80%;bottom:-80%;background:url(logo.png) center var(--lp,46%)/100% auto no-repeat;opacity:.92;filter:saturate(1.25) contrast(1.08) blur(.3px);transform:scale(calc(1.06 - var(--p,0)*.06))}
 .gbar::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
@@ -279,9 +282,10 @@ document.getElementById('lbX').addEventListener('click',closeLb);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)closeLb()});
 const gbar=document.getElementById('gbar'),hdEl=document.querySelector('.hd');let gq=false;
-function glass(){gq=false;const y=scrollY,end=hdEl.offsetTop+hdEl.offsetHeight;const p=Math.min(1,Math.max(0,(y-end+40)/50));
- const r=document.documentElement.style;r.setProperty('--p',p.toFixed(3));r.setProperty('--lp',(47+Math.min(y,1600)/1600*16).toFixed(2)+'%');r.setProperty('--gx',(((y*.09)%150)-25).toFixed(1)+'%');
+function glass(){gq=false;if(!document.documentElement.classList.contains('app')){document.body.classList.remove('gl');return}const y=scrollY,end=hdEl.offsetTop+hdEl.offsetHeight;const p=Math.min(1,Math.max(0,(y-end+40)/50));
+ const r=document.documentElement.style;r.setProperty('--p',p.toFixed(3));r.setProperty('--lp',(6+Math.min(y,1600)/1600*12).toFixed(2)+'%');r.setProperty('--gx',(((y*.09)%150)-25).toFixed(1)+'%');
  document.body.classList.toggle('gl',p>.5);gbar.tabIndex=p>.5?0:-1}
+try{matchMedia('(display-mode: standalone)').addEventListener('change',e=>{document.documentElement.classList.toggle('app',e.matches||!!navigator.standalone);glass()})}catch(e){}
 addEventListener('scroll',()=>{if(!gq){gq=true;requestAnimationFrame(glass)}},{passive:true});addEventListener('resize',glass);
 gbar.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 window.addEventListener('hashchange',route);window.addEventListener('cycdatos',route);route();dial.addEventListener('pointercancel',dragEnd);
