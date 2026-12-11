@@ -110,7 +110,7 @@ function renderTabla(){
 }
 
 /* ---------- jornada ---------- */
-const J={off:0,from:-4,to:4,busy:false,focus:false};
+const J={off:0,from:-4,to:4,busy:false,focus:false,eB:0,eF:0};
 function clustersOf(ev){const cl=[];let cur=null,seen=null;
  ev.forEach(e=>{if(!cur||seen.has(e.home.id)||seen.has(e.away.id)){cur=[];seen=new Set();cl.push(cur)}cur.push(e);seen.add(e.home.id);seen.add(e.away.id)});return cl}
 function pickCurrent(cl){
@@ -132,7 +132,8 @@ async function extend(dir){
  if(J.busy)return;J.busy=true;renderJornada();
  const now=Date.now(),today=ymd(new Date(now)),days=[];
  if(dir<0){for(let o=J.from-7;o<J.from;o++)days.push(o);J.from-=7}else{for(let o=J.to+1;o<=J.to+7;o++)days.push(o);J.to+=7}
- await Promise.allSettled(days.map(o=>loadDay(new Date(now+o*864e5),today)));
+ const r=await Promise.allSettled(days.map(o=>loadDay(new Date(now+o*864e5),today)));
+ const got=r.some(x=>x.status==='fulfilled'&&x.value.length);if(dir<0)J.eB=got?0:J.eB+1;else J.eF=got?0:J.eF+1;
  J.busy=false;renderJornada();
 }
 const status=e=>e.state==='in'?(e.detail&&/HT|Desc|Half/i.test(e.detail)?'Descanso':(e.clock||e.detail||'En juego')):e.state==='post'?'Final':hm(e.date);
@@ -142,13 +143,19 @@ function matchRow(e){
  const gh=goalsLine(e,e.home.id),ga=goalsLine(e,e.away.id);
  return `<div class="mt ${e.state} ${(e.home.id===SVQ||e.away.id===SVQ)?'svq':''}"><div class="t">${img(e.home.logo)}<span>${esc(e.home.name)}</span></div><div class="sc">${sc}</div><div class="t a">${img(e.away.logo)}<span>${esc(e.away.name)}</span></div>${(gh||ga)?`<div class="gl"><div>${gh}</div><div>${ga}</div></div>`:''}</div>`;
 }
+function jHead(j,lbl,live,a,b,away){
+ return `<div class="jnav"><button type="button" class="jb" data-j="-1" aria-label="Jornada anterior">‹</button>
+ <div class="jt"><b>${lbl}</b><span>${!j?'':live?'<span class="live">EN DIRECTO</span>':`${fD(a,{day:'numeric',month:'short'})} – ${fD(b,{day:'numeric',month:'short'})}`}${j&&away?' · <button type="button" class="jh" data-j="0">Ir a la actual</button>':''}</span></div>
+ <button type="button" class="jb" data-j="1" aria-label="Jornada siguiente">›</button></div>`}
 function renderJornada(){
  const el=$('d-jornada');
  if(!S.events.length&&!jEvents().length){el.innerHTML=S.err?errBox():(S.at?'<p class="msg">No hay partidos de LaLiga estos días.</p>':skel(6));return}
  let {cl,bi,ti}=jornada();
- if(!J.busy){
-  if((ti<0||(ti===0&&cl[0].length<10))&&J.from>-280){extend(-1);if(ti<0)return}
-  else if((ti>=cl.length||(ti===cl.length-1&&cl[ti].length<10))&&J.to<280){extend(1);if(ti>=cl.length)return}
+ // el primer bloque cargado puede estar cortado o mezclado: cargar más días antes de mostrarlo
+ const needBack=ti<=1&&J.from>-280&&J.eB<3, needFwd=(ti>=cl.length||(ti===cl.length-1&&cl[ti].length<10))&&J.to<280&&J.eF<3;
+ if(needBack||needFwd){
+  if(!J.busy)extend(needBack?-1:1);
+  if(ti<0||ti>=cl.length||(needBack&&ti<=1)){el.innerHTML=jHead(null,'Cargando jornada…')+skel(6);return}
  }
  if(ti<0||ti>=cl.length){ti=Math.max(0,Math.min(cl.length-1,ti));J.off=ti-bi}
  const j=cl[ti];if(!j){el.innerHTML='<p class="msg">No hay partidos.</p>';return}
@@ -156,10 +163,8 @@ function renderJornada(){
  const a=j[0].date,b=j[j.length-1].date;
  const groups=new Map();j.forEach(e=>{const k=dayKey(e.date);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
  const lbl=n>=1&&n<=38?`Jornada ${n}`:(ti===bi?'Jornada en curso':ti<bi?'Jornada anterior':'Próxima jornada');
- el.innerHTML=`<div class="jnav"><button type="button" class="jb" data-j="-1" aria-label="Jornada anterior" ${J.busy?'disabled':''}>‹</button>
- <div class="jt"><b>${lbl}</b><span>${live?'<span class="live">EN DIRECTO</span>':`${fD(a,{day:'numeric',month:'short'})} – ${fD(b,{day:'numeric',month:'short'})}`}${ti!==bi?' · <button type="button" class="jh" data-j="0">Ir a la actual</button>':''}</span></div>
- <button type="button" class="jb" data-j="1" aria-label="Jornada siguiente" ${J.busy?'disabled':''}>›</button></div>
- ${J.busy?skel(2):''}
+ el.innerHTML=jHead(j,lbl,live,a,b,ti!==bi)+`
+ 
  ${[...groups.values()].map(g=>`<div class="day">${fD(g[0].date,{weekday:'long',day:'numeric',month:'long'})}</div>${g.map(matchRow).join('')}`).join('')}`;
  if(J.focus&&!J.busy){J.focus=false;const m=el.querySelector('.mt.svq');requestAnimationFrame(()=>{if(m){const st=document.getElementById('stabs'),off=(st?st.getBoundingClientRect().height:0)+70;const y=m.getBoundingClientRect().top+scrollY-(innerHeight-off-90)/2-off+m.offsetHeight/2;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}else window.scrollTo({top:0,behavior:'smooth'})})}
 }
