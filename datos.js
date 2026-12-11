@@ -202,7 +202,7 @@ function pulseHtml(){
  const c={W:0,D:0,L:0};let gf=0,ga=0;pl.forEach(e=>{c[res(e)]++;gf+=us(e).score;ga+=rival(e).score});
  const last5=pl.slice(-5).map(e=>`<i class="${res(e)}">${{W:'V',D:'E',L:'D'}[res(e)]}</i>`).join('');
  const tb=S.standings&&liveTable(),me=tb&&tb.find(r=>r.id===SVQ);
- return `<div class="pulse"><h3>El pulso de la temporada</h3><p>Cada latido es un partido: pico arriba si ganamos, abajo si perdemos. Cuanto más alto, más goles de diferencia.</p>
+ return `<div class="pulse"><h3>El pulso de la temporada</h3><p>Cada partido, un latido. Cuando gana el Sevilla, el corazón se dispara; cuando pierde, se encoge. Pero nunca deja de latir.</p>
  <div class="ecg" id="ecg"><svg width="${W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Resultados de la temporada del Sevilla como un electrocardiograma">
  ${[22,50,78,106,134].map(y=>`<line class="gr" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`).join('')}
  <path class="ln" id="ecgp" d="${d}"/>${beats}</svg></div>
