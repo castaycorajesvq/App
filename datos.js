@@ -11,6 +11,9 @@ const hm=d=>fD(d,{hour:'2-digit',minute:'2-digit'});
 const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ}).replace(/-/g,'');
 const dayKey=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ});
 const img=(u,a='')=>u?`<img src="${esc(u)}" alt="${esc(a)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:'';
+const RADIO_MIN=30;
+const radioOpen=e=>e.state==='in'||(e.state==='pre'&&+e.date-Date.now()<=RADIO_MIN*6e4);
+const radioBtn=(e,live)=>e.state==='post'?'':radioOpen(e)?`<button class="go" type="button" data-act="radio">${PLAY}${live?'Escúchalo en directo':'Escúchalo en la radio'}</button>`:`<button class="go off" type="button" disabled>${PLAY}Radio disponible a las ${hm(new Date(+e.date-RADIO_MIN*6e4))}</button>`;
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 
 async function get(url){
@@ -41,12 +44,22 @@ function parseStandings(j){
 }
 
 /* ---------- carga ---------- */
+const dayCache=new Map();
+async function loadDay(d,today){
+ const k=ymd(d),c=dayCache.get(k);
+ const fresh=c&&(k<today?Date.now()-c.at<18e5:(k>today?Date.now()-c.at<6e5:false));
+ if(fresh)return c.ev;
+ const j=await get(`${B}/site/v2/sports/soccer/esp.1/scoreboard?dates=${k}`);
+ const ev=(j.events||[]).map(e=>parseEv(e,COMPS[0]));dayCache.set(k,{ev,at:Date.now()});return ev;
+}
 async function loadCore(){
- const now=new Date(),a=new Date(now-7*864e5),b=new Date(+now+7*864e5);
- const [st,sb]=await Promise.allSettled([get(`${B}/v2/sports/soccer/esp.1/standings`),get(`${B}/site/v2/sports/soccer/esp.1/scoreboard?dates=${ymd(a)}-${ymd(b)}&limit=200`)]);
+ const now=Date.now(),today=ymd(new Date(now)),days=[];
+ for(let o=-4;o<=4;o++)days.push(new Date(now+o*864e5));
+ const [st,...sb]=await Promise.allSettled([get(`${B}/v2/sports/soccer/esp.1/standings`),...days.map(d=>loadDay(d,today))]);
  if(st.status==='fulfilled')S.standings=parseStandings(st.value);
- if(sb.status==='fulfilled')S.events=(sb.value.events||[]).map(e=>parseEv(e,COMPS[0])).sort((x,y)=>x.date-y.date);
- if(st.status==='rejected'&&sb.status==='rejected')throw st.reason;
+ const ok=sb.filter(r=>r.status==='fulfilled');
+ if(ok.length){const m=new Map();ok.forEach(r=>r.value.forEach(e=>m.set(e.id,e)));S.events=[...m.values()].sort((x,y)=>x.date-y.date)}
+ if(st.status==='rejected'&&!ok.length)throw st.reason;
 }
 async function loadSvq(){
  const urls=[];COMPS.forEach(c=>{urls.push([c,`${B}/site/v2/sports/soccer/${c.lg}/teams/${SVQ}/schedule`]);urls.push([c,`${B}/site/v2/sports/soccer/${c.lg}/teams/${SVQ}/schedule?fixture=true`])});
@@ -143,9 +156,10 @@ function heroHtml(){
  <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${mid}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${live?`<div class="ev">${evs}</div>`:`<div class="cd" id="cd" data-t="${+e.date}"></div>`}
  <div class="wh">${fD(e.date,{weekday:'long',day:'numeric',month:'long'})} · ${hm(e.date)}${e.venue?' · '+esc(e.venue):''}</div>
- <button class="go" type="button" data-act="radio">${PLAY}${live?'Escúchalo en directo':'Escúchalo en la radio'}</button></div>`;
+ ${radioBtn(e,live)}</div>`;
 }
-function cdTick(){const el=$('cd');if(!el)return;let s=Math.max(0,Math.floor((+el.dataset.t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60),x=s%60;const p=n=>String(n).padStart(2,'0');el.innerHTML=[[d,'días'],[p(h),'horas'],[p(m),'min'],[p(x),'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}
+let wasOpen=null;
+function cdTick(){const n=S.view==='sevilla'&&nextOrLive();if(n){const o=radioOpen(n);if(wasOpen!==null&&o!==wasOpen){wasOpen=o;renderSevilla();return}wasOpen=o}const el=$('cd');if(!el)return;let s=Math.max(0,Math.floor((+el.dataset.t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60),x=s%60;const p=n=>String(n).padStart(2,'0');el.innerHTML=[[d,'días'],[p(h),'horas'],[p(m),'min'],[p(x),'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}
 function pulseHtml(){
  const pl=S.svq.filter(e=>res(e));
  if(!pl.length)return '';
@@ -166,7 +180,7 @@ function pulseHtml(){
  <div class="ecg" id="ecg"><svg width="${W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Resultados de la temporada del Sevilla como un electrocardiograma">
  ${[22,50,78,106,134].map(y=>`<line class="gr" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`).join('')}
  <path class="ln" id="ecgp" d="${d}"/>${beats}</svg></div>
- <div class="chips">${me?`<span><b>${me.pos}º</b> en LaLiga · <b>${me.pts}</b> pts</span>`:''}<span><b>${c.W}</b>V <b>${c.D}</b>E <b>${c.L}</b>D</span><span><b>${gf}</b> a favor · <b>${ga}</b> en contra</span><span>Racha <span class="form">${last5}</span></span></div></div>`;
+ <div class="tiles">${me?`<div><b>${me.pos}º</b><small>LaLiga</small></div><div><b>${me.pts}</b><small>puntos</small></div>`:''}<div><b>${c.W}<em>·</em>${c.D}<em>·</em>${c.L}</b><small>V·E·D</small><span class="tri"><i class="W" style="flex:${c.W}"></i><i class="D" style="flex:${c.D}"></i><i class="L" style="flex:${c.L}"></i></span></div><div><b>${gf}<em>:</em>${ga}</b><small>goles</small></div><div><span class="form">${last5}</span><small>racha</small></div></div></div>`;
 }
 function ticket(e){
  const r=res(e),R=rival(e),home=svqSide(e)==='home',live=e.state==='in';
@@ -201,7 +215,7 @@ function openSheet(id){
  <div class="hero" style="padding:8px 0 4px"><div class="k">${esc(e.comp)} · ${fD(e.date,{weekday:'long',day:'numeric',month:'long'})}</div>
  <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${e.state==='pre'?hm(e.date):`${h.score??0} - ${a.score??0}`}<small>${e.state==='pre'?'HORA':r?RES[r].toUpperCase():esc(status(e))}</small></div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${e.venue?`<div class="wh">${esc(e.venue)}</div>`:''}
- ${e.state!=='post'?`<button class="go" type="button" data-act="radio">${PLAY}Escúchalo en la radio</button>`:''}</div>
+ ${radioBtn(e,e.state==='in')}</div>
  <div id="sx">${e.state==='pre'?'':'<div class="skel"></div><div class="skel"></div>'}</div></div>`;
  sheet.hidden=false;sheet.querySelector('.x').focus();
  if(e.state!=='pre')loadSummary(e);

@@ -20,10 +20,12 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
-.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 190px) max(4vw,16px,env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 84px) max(4vw,16px,env(safe-area-inset-left))}
 h1{font-family:Federant,"Arnold Boecklin",fantasy,serif;font-weight:400;text-transform:uppercase;font-size:clamp(24px,7.4vw,50px);line-height:1;letter-spacing:.01em;color:var(--ink);text-shadow:0 0 1px #d7261e,0 2px 0 #a50f17,0 0 14px #d7261e55}
 h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;color:var(--mute);margin-top:8px;text-transform:none;text-shadow:none}
-.hd{display:flex;align-items:center;gap:14px}
+.hd{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+.hd small{display:flex;align-items:center;gap:8px}
+.beat{width:86px;height:22px;flex:none}
 .hd img{width:clamp(60px,16vw,84px);height:auto;flex:none;filter:drop-shadow(0 4px 10px #0005)}
 .sub{margin:6px 0 16px;color:var(--mute)}
 .dial{position:relative;height:140px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:var(--dial);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -43,8 +45,8 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 .pi svg{width:18px;height:18px}
 .bar{position:fixed;z-index:9;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 70px);max-width:704px;margin:0 auto;border-radius:16px;background:light-dark(#1a1612,#26201c);color:#f3ede4;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 28px #0006}
 .nav{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;justify-content:center;background:light-dark(#fffdf8f2,#14110ff2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(4vw,8px) calc(env(safe-area-inset-bottom) + 6px)}
-.nav a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;color:var(--mute);text-decoration:none;font:600 12px/1 Barlow,sans-serif;border-radius:12px}
-.nav a svg{width:26px;height:26px}
+.nav a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;justify-content:center;color:var(--mute);text-decoration:none;font:600 12px/1 Barlow,sans-serif;border-radius:12px}
+.nav a svg{width:28px;height:28px}
 .nav a[aria-current=page]{color:var(--red)}
 .nav a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .stabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:14px -4px 0;padding:calc(env(safe-area-inset-top) + 6px) 4px 6px;background:var(--bg)}
@@ -54,6 +56,7 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 .stabs a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .bar .t{flex:1}
 body:not([data-m=radios]) .bar:not(.on){display:none}
+body[data-m=radios] .wrap,body.pl .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 .bar b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar small{color:#bdb3a6;font-size:14px}
 .bar small.err{color:#ff8a80}
@@ -78,7 +81,7 @@ body:not([data-m=radios]) .bar:not(.on){display:none}
 .lb .row{display:flex;gap:10px}
 .lb a,.lb button{min-height:48px;padding:0 20px;border-radius:11px;border:0;font:600 16px Barlow,sans-serif;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
 .lb a{background:var(--red);color:#fff}.lb button{background:#ffffff1f;color:#fff}
-.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:14px;color:var(--mute)}
+.foot{margin-top:22px;margin-bottom:0;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:14px;color:var(--mute)}
 .foot a{color:var(--red);font-weight:600;text-decoration:none;padding:10px 4px}
 .foot a:hover,.foot a:focus-visible{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -86,10 +89,9 @@ body:not([data-m=radios]) .bar:not(.on){display:none}
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq<small>Radio, fondos y datos sevillistas</small></h1></div>
-  <nav class="stabs" id="stabs" hidden aria-label="Secciones de datos"><a href="#clasificacion" data-v="clasificacion">Clasificación</a><a href="#jornada" data-v="jornada">Jornada</a><a href="#sevilla" data-v="sevilla">Sevilla</a></nav>
+  <a class="hd" href="https://x.com/castaycorajesvq" target="_blank" rel="noopener" aria-label="castaycorajesvq en X"><img src="logo.png" alt="" width="72" height="72"><h1>castaycorajesvq<small>Me late tu escudo <svg class="beat" viewBox="0 0 120 28" aria-hidden="true"><path d="M1 17h34l4-6 4 10 4-4h8l3-13h18l3 13h6l3-6 3 6h29" fill="none" stroke="#d7261e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 4h18v7c0 6-4 10-9 13-5-3-9-7-9-13z" fill="none" stroke="#d7261e" stroke-width="2" stroke-linejoin="round"/></svg></small></h1></a>
+  <nav class="stabs" id="stabs" hidden aria-label="Secciones de datos"><a href="#sevilla" data-v="sevilla">Mi Sevilla</a><a href="#jornada" data-v="jornada">Jornada</a><a href="#clasificacion" data-v="clasificacion">Clasificación</a></nav>
   <section id="v-radios">
-  <p class="sub">Toca una emisora. Suena aquí mismo y sigue sonando con el móvil bloqueado.</p>
   <div class="dial" id="dial" aria-hidden="true"><svg id="scale"></svg><div class="needle" id="needle"></div></div>
   <p class="knobhint"><span>Desliza el dial para sintonizar</span><b id="tuneTo"></b></p>
   <main class="list" id="list"></main>
@@ -101,7 +103,6 @@ body:not([data-m=radios]) .bar:not(.on){display:none}
     <div id="d-sevilla" class="dv" hidden></div>
   </section>
   <section id="v-fondos" hidden>
-    <p class="sub">Toca un fondo para verlo en grande y descargarlo.</p>
     <div class="grid" id="grid"></div>
   </section>
   <footer class="foot">Web hecha por <a href="https://x.com/castaycorajesvq" target="_blank" rel="noopener">@castaycorajesvq</a></footer>
@@ -112,9 +113,9 @@ body:not([data-m=radios]) .bar:not(.on){display:none}
   <button class="big" id="toggle" disabled aria-label="Reproducir"></button>
 </div>
 <nav class="nav" aria-label="Menú principal">
-  <a href="#radios" data-m="radios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8 17 3.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h3M6.5 15.5h3"/></svg>Radio</a>
-  <a href="#fondos" data-m="fondos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10.5" cy="8.5" r="1.4"/><path d="m6.5 16 3.5-3.5 3 3 2-2 2.5 2.5"/></svg>Fondos</a>
-  <a href="#clasificacion" data-m="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18"/><rect x="4.5" y="12" width="3.5" height="8.5" rx="1"/><rect x="10.25" y="6" width="3.5" height="14.5" rx="1"/><rect x="16" y="9.5" width="3.5" height="11" rx="1"/></svg>Datos</a>
+  <a href="#sevilla" data-m="datos" aria-label="Datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5h15v7.5c0 5.2-3.6 8.4-7.5 10-3.9-1.6-7.5-4.8-7.5-10z"/><path d="M4.8 12h3.4l1.6-3 2.4 6 1.8-4.5 1.2 1.5h3.9"/></svg></a>
+  <a href="#radios" data-m="radios" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8 17 3.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h3M6.5 15.5h3"/></svg></a>
+  <a href="#fondos" data-m="fondos" aria-label="Fondos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10.5" cy="8.5" r="1.4"/><path d="m6.5 16 3.5-3.5 3 3 2-2 2.5 2.5"/></svg></a>
 </nav>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Fondo de pantalla">
   <img id="lbImg" alt="">
@@ -151,7 +152,7 @@ const stopHls=()=>{if(hls){hls.destroy();hls=null}};
 function ui(){
  const playing=want&&!au.paused;
  S.forEach(s=>{document.getElementById('c-'+s.id).classList.toggle('on',s.id===cur);document.getElementById('p-'+s.id).innerHTML=(s.id===cur&&want)?Z:P});
- document.querySelector('.bar').classList.toggle('on',want);tg.disabled=!cur;tg.innerHTML=want?Z:P;tg.setAttribute('aria-label',want?'Pausar':'Reproducir');
+ document.querySelector('.bar').classList.toggle('on',want);document.body.classList.toggle('pl',want);tg.disabled=!cur;tg.innerHTML=want?Z:P;tg.setAttribute('aria-label',want?'Pausar':'Reproducir');
  const s=S.find(x=>x.id===cur);nN.textContent=s?(s.alt?s.alt[idx]||s.name:s.name):'Elige una emisora';
  if(playing)st('<span class="eq"><i></i><i></i><i></i></span>En directo');
  draw();
@@ -224,10 +225,10 @@ const dragEnd=()=>{if(dragF==null)return;const n=nearest(dragF);dragF=null;dial.
  if(n.id!==cur||!want)pick(n.id);else draw()};
 dial.addEventListener('pointerup',dragEnd);
 const vR=document.getElementById('v-radios'),vF=document.getElementById('v-fondos'),vD=document.getElementById('v-datos'),grid=document.getElementById('grid'),stabs=document.getElementById('stabs');
-let wpLoaded=false,lastData='clasificacion';
+let wpLoaded=false,lastData='sevilla';
 const DATA=['clasificacion','jornada','sevilla'];
 function route(){
- const h=(location.hash||'#radios').slice(1);
+ const h=(location.hash||'#sevilla').slice(1);
  const m=DATA.includes(h)?'datos':(h==='fondos'?'fondos':'radios');
  if(m==='datos')lastData=h;
  document.body.dataset.m=m;vR.hidden=m!=='radios';vF.hidden=m!=='fondos';vD.hidden=m!=='datos';stabs.hidden=m!=='datos';

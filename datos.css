@@ -117,3 +117,12 @@
 .stt .l{display:flex;justify-content:space-between;font-size:13px;color:#d9c3b8;margin-bottom:4px}
 .stt .br{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#ffffff14}
 .stt .br i{background:var(--r)}.stt .br i+i{background:#8c7f77}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:6px 14px 4px}
+.tiles>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 2px 8px;border-radius:14px;background:linear-gradient(180deg,#ffffff14,#ffffff06);border:1px solid #ffffff1c;text-align:center}
+.tiles b{font:700 clamp(19px,5.6vw,26px)/1 "Barlow Condensed",sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tiles b em{font-style:normal;color:#e3241b;margin:0 1px}
+.tiles small{font:600 10px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cfb3a7}
+.tri{display:flex;width:80%;height:4px;border-radius:2px;overflow:hidden;gap:1px}.tri i{outline:0}
+.tiles .form{gap:2px;height:19px;align-items:center}.tiles .form i{width:clamp(9px,2.6vw,13px);height:clamp(9px,2.6vw,13px);border-radius:50%;font-size:0}
+.hero .go.off{background:#ffffff14;color:#e6d3c6;box-shadow:none;cursor:default}
+.sheet .x{position:relative;z-index:3}
