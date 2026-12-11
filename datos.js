@@ -101,12 +101,15 @@ function renderTabla(){
  const rows=liveTable(),live=rows.some(r=>r.live);
  const notes=[...new Map(rows.filter(r=>r.note).map(r=>[r.note.t,r.note.c])).entries()];
  el.innerHTML=`<div class="dhead"><b>${esc(S.standings.name.replace(/^\d{4}-\d{2}\s*/,'')||'LaLiga')}</b>${live?'<span class="live">EN DIRECTO</span>':`<span>Actualizado ${S.at?hm(S.at):''}</span>`}</div>
- <table class="tbl"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th class="w">G</th><th class="w">E</th><th class="w">P</th><th>DG</th><th>Pts</th></tr></thead><tbody>
- ${rows.map(r=>{const mv=r.live&&r.pos!==r.off?`<span class="mv ${r.pos<r.off?'up':'dn'}">${r.pos<r.off?'▲':'▼'}${Math.abs(r.off-r.pos)}</span>`:'';
-  return `<tr class="${r.id===SVQ?'svq':'tap'} ${r.live?'lv':''}" ${r.id===SVQ?'':`data-team="${esc(r.id)}" tabindex="0" role="button" aria-label="Historial del Sevilla contra ${esc(r.name)}"`}><td class="pos">${r.note?`<i style="background:${esc(r.note.c)}"></i>`:''}${r.pos}${mv}</td><td class="tm"><span class="n">${img(r.logo)}${esc(r.name)}</span>${r.live?`<small>${r.live.f}-${r.live.c} vs ${esc(r.live.vs)} · ${esc(r.live.min)}</small>`:''}</td><td>${r.gp}</td><td class="w">${r.w}</td><td class="w">${r.d}</td><td class="w">${r.l}</td><td>${r.gd>0?'+':''}${r.gd}</td><td class="pts">${r.pts}</td></tr>`}).join('')}
- </tbody></table>
+ <div class="tb"><div class="th"><span>#</span><span></span><span>Equipo</span><span>PJ</span><span>DG</span><span>Pts</span></div>
+ ${rows.map(r=>{const c=teamColor({name:r.name,full:r.name}),t=lum(c)>.45?'#140f0d':'#fff',sv=r.id===SVQ;
+  const mv=r.live&&r.pos!==r.off?`<em class="${r.pos<r.off?'up':'dn'}">${r.pos<r.off?'▲':'▼'}${Math.abs(r.off-r.pos)}</em>`:'';
+  return `<div class="tr ${sv?'svq':'tap'} ${r.live?'lv':''}" style="--c:${esc(c)};--t:${t};--z:${r.note?esc(r.note.c):'transparent'}" ${sv?'':`data-team="${esc(r.id)}" tabindex="0" role="button" aria-label="Historial del Sevilla contra ${esc(r.name)}"`}>
+  <span class="ps">${r.pos}</span><span class="cr2">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>
+  <span class="nm"><b>${esc(abbrOf(r))}</b>${r.live?`<small>${r.live.f}-${r.live.c} ${esc(r.live.min)}</small>`:''}${mv}</span>
+  <span class="nu">${r.gp}</span><span class="nu">${r.gd>0?'+':''}${r.gd}</span><span class="pt">${r.pts}</span></div>`}).join('')}</div>
  ${notes.length?`<div class="legend">${notes.map(([t,c])=>`<span><i style="background:${esc(c)}"></i>${esc(t)}</span>`).join('')}</div>`:''}
- ${live?'<p class="legend">Clasificación provisional con los marcadores en juego. Se actualiza cada 30 segundos.</p>':''}`;
+ ${live?'<p class="legend">Clasificación provisional con los marcadores en juego.</p>':''}`;
 }
 
 /* ---------- jornada ---------- */
@@ -180,9 +183,9 @@ function matchRow(e){
  const win=e.state==='post'&&H.score!=null?(H.score>A.score?'wh':H.score<A.score?'wa':'dr'):'';
  const mid=e.state==='pre'?`<div class="sc t">${hm(e.date)}</div><small>${fD(e.date,{weekday:'short'}).replace('.','')}</small>`:`<div class="sc">${H.score??0}<i>-</i>${A.score??0}</div><small>${esc(status(e))}</small>`;
  const gh=goalsLine(e,H.id),ga=goalsLine(e,A.id);
- return `<article class="mx ${e.state} ${win} ${svq?'svq':''}" style="--c1:${esc(c1)};--c2:${esc(c2)};--t1:${t1};--t2:${t2}">
+ return `<article class="mx ${e.state} ${win} ${svq?'svq':''}" ${svq&&e.state!=='pre'?`data-svq="${esc(e.id)}" data-day="${dayKey(e.date)}" role="button" tabindex="0" aria-label="Ver resumen del partido del Sevilla"`:''} style="--c1:${esc(c1)};--c2:${esc(c2)};--t1:${t1};--t2:${t2}">
  <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${H.logo?`<span class="cr"><img src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(H))}</b>${gh?`<em>${gh}</em>`:''}</div>
- <div class="md">${mid}</div>
+ <div class="md">${mid}${svq&&e.state==='post'?`<span class="rs">${PLAY}Resumen</span>`:''}</div>
  <div class="sd a">${A.logo?`<img class="wm" src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${A.logo?`<span class="cr"><img src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(A))}</b>${ga?`<em>${ga}</em>`:''}</div>
  </article>`;
 }
@@ -291,7 +294,7 @@ function openSheet(id,play){
  if(e.state!=='pre')loadSummary(e,play);
 }
 function closeSheet(){if(sheet){sheet.querySelectorAll('video').forEach(v=>v.pause());sheet.hidden=true}}
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(sheet&&!sheet.hidden)closeSheet();else if(duel&&!duel.hidden)duel.hidden=true;else if(cal)cal.hidden=true}if(ev.key==='Enter'){const tr=ev.target.closest&&ev.target.closest('tr[data-team]');if(tr)openDuel(tr.dataset.team)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(sheet&&!sheet.hidden)closeSheet();else if(duel&&!duel.hidden)duel.hidden=true;else if(cal)cal.hidden=true}if(ev.key==='Enter'){const tr=ev.target.closest&&ev.target.closest('[data-team]');if(tr)openDuel(tr.dataset.team)}});
 async function loadSummary(e,play){
  const box=()=>$('sx');
  try{
@@ -430,7 +433,8 @@ document.addEventListener('click',ev=>{
  const jb=ev.target.closest('[data-j]');if(jb){const d=jb.dataset.j;if(d==='r'){J.fail=false}else{J.n=d==='0'?J.n0:Math.max(1,Math.min(38,J.n+(+d)))}J.focus=true;renderJornada();return}
  if(ev.target.closest('[data-act=retry]')){S.err=null;render();refresh(true);return}
  if(ev.target.closest('[data-act=cal]')){openCal();return}
- const tr=ev.target.closest('tr[data-team]');if(tr){openDuel(tr.dataset.team);return}
+ const tr=ev.target.closest('[data-team]');if(tr){openDuel(tr.dataset.team);return}
+ const mx=ev.target.closest('.mx[data-svq]');if(mx){const e=S.svq.find(x=>x.id===mx.dataset.svq)||S.svq.find(x=>dayKey(x.date)===mx.dataset.day);if(e){openSheet(e.id,e.state==='post')}return}
  if(ev.target.closest('.hero [data-act=radio]')){window.CYC&&window.CYC.play();return}
  const t=ev.target.closest('.tk,.bt');if(t)openSheet(t.dataset.id,!!ev.target.closest('[data-play]'));
 });
