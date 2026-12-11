@@ -137,7 +137,7 @@ const tsState=s=>{s=String(s||'').toUpperCase();if(/^(FT|AET|PEN|AP|MATCH FINISH
 function tsEv(e){
  const d=e.strTimestamp?new Date(e.strTimestamp.replace(/Z?$/,'Z')):new Date((e.dateEvent||'')+'T'+(e.strTime||'00:00:00')+'Z');
  const st=tsState(e.strStatus),sc=v=>v==null||v===''?null:+v;
- const badge=u=>u?u+'/tiny':'';
+ const badge=u=>u?u+'/small':'';
  return{id:'t'+e.idEvent,date:d,state:st,done:st==='post',detail:e.strStatus||'',clock:st==='in'?(e.strProgress||e.strStatus||''):'',home:{id:'',name:e.strHomeTeam,full:e.strHomeTeam,abbr:'',logo:badge(e.strHomeTeamBadge),score:sc(e.intHomeScore)},away:{id:'',name:e.strAwayTeam,full:e.strAwayTeam,abbr:'',logo:badge(e.strAwayTeamBadge),score:sc(e.intAwayScore)},venue:e.strVenue||'',comp:'LaLiga',lg:'esp.1',goals:[],video:e.strVideo||'',postponed:/yes/i.test(e.strPostponed||'')};
 }
 async function loadRound(n){
@@ -181,9 +181,9 @@ function matchRow(e){
  const mid=e.state==='pre'?`<div class="sc t">${hm(e.date)}</div><small>${fD(e.date,{weekday:'short'}).replace('.','')}</small>`:`<div class="sc">${H.score??0}<i>-</i>${A.score??0}</div><small>${esc(status(e))}</small>`;
  const gh=goalsLine(e,H.id),ga=goalsLine(e,A.id);
  return `<article class="mx ${e.state} ${win} ${svq?'svq':''}" style="--c1:${esc(c1)};--c2:${esc(c2)};--t1:${t1};--t2:${t2}">
- <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${esc(abbrOf(H))}</b><span>${esc(H.name)}</span>${gh?`<em>${gh}</em>`:''}</div>
+ <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${H.logo?`<span class="cr"><img src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(H))}</b><span>${esc(H.name)}</span>${gh?`<em>${gh}</em>`:''}</div>
  <div class="md">${mid}</div>
- <div class="sd a">${A.logo?`<img class="wm" src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${esc(abbrOf(A))}</b><span>${esc(A.name)}</span>${ga?`<em>${ga}</em>`:''}</div>
+ <div class="sd a">${A.logo?`<img class="wm" src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${A.logo?`<span class="cr"><img src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(A))}</b><span>${esc(A.name)}</span>${ga?`<em>${ga}</em>`:''}</div>
  </article>`;
 }
 function jHead(n,j,live){
