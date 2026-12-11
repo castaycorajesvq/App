@@ -358,3 +358,11 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
  .dmeta{color:#8a6a5e}.dgoals{color:#4a372f}.dgoals b{color:#1a1210}.dgoals p{color:#9f8a80}.dmsg{color:#7a5c50}
  .tr{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 18%,transparent),transparent 62%),#fff}
 }
+
+/* Gestos */
+@keyframes slL{from{opacity:0;transform:translateX(38px)}to{opacity:1;transform:none}}
+@keyframes slR{from{opacity:0;transform:translateX(-38px)}to{opacity:1;transform:none}}
+.sl-l{animation:slL .28s ease-out both}.sl-r{animation:slR .28s ease-out both}
+#d-jornada{touch-action:pan-y}
+.sheet .in{touch-action:pan-y;will-change:transform}
+.sheet .grab{width:56px;height:6px;cursor:grab}

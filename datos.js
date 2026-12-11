@@ -210,6 +210,7 @@ function renderJornada(){
  const live=j.some(e=>e.state==='in');
  const groups=new Map();j.forEach(e=>{const k=dayKey(e.date);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
  el.innerHTML=jHead(n,j,live)+[...groups.values()].map(g=>`<div class="jday"><b>${fD(g[0].date,{weekday:'long'})}</b><span>${fD(g[0].date,{day:'numeric'})}</span><small>${fD(g[0].date,{month:'long'})}</small></div>${g.map(matchRow).join('')}`).join('');
+ if(J.slide){const d=J.slide;J.slide=0;el.querySelectorAll('.jday,.mx').forEach(x=>slideIn(x,d))}
  requestAnimationFrame(jSticky);
  if(J.focus&&!J.busy){J.focus=false;const m=el.querySelector('.mx.svq');requestAnimationFrame(()=>{if(m){const top=(document.getElementById('stabs').getBoundingClientRect().height||0)+(document.getElementById('jnav').offsetHeight||0);const y=m.getBoundingClientRect().top+scrollY-top-(innerHeight-top-150-m.offsetHeight)/2;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}else window.scrollTo({top:0,behavior:'smooth'})})}
 }
@@ -285,6 +286,7 @@ function openSheet(id,play){
  const e=S.svq.find(x=>x.id===id);if(!e)return;
  sel=id;document.querySelectorAll('.tk,.bt').forEach(t=>t.classList.toggle('on',t.dataset.id===id));
  if(!sheet){sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');document.body.appendChild(sheet);
+  dragToClose(sheet,'.in',closeSheet);
   sheet.addEventListener('click',ev=>{if(ev.target===sheet||ev.target.closest('.x'))closeSheet();const cp=ev.target.closest('.clip');if(cp){sheet.querySelectorAll('.clip').forEach(c=>c.classList.toggle('on',c===cp));const v=$('vplay');if(v){v.poster=cp.dataset.img;v.src=cp.dataset.src;v.nextElementSibling.textContent=cp.dataset.t;v.play().catch(()=>{});v.scrollIntoView({block:'center'})}return}const b=ev.target.closest('[data-act=radio]');if(b){closeSheet();window.CYC&&window.CYC.play()}})}
  const h=e.home,a=e.away,r=res(e);
  sheet.innerHTML=`<div class="in"><div class="grab"></div><button class="x" type="button">Cerrar</button>
@@ -385,8 +387,9 @@ async function openDuel(id){
 let cal=null,calM=null;
 function openCal(){
  if(!cal){cal=document.createElement('div');cal.className='cal';cal.setAttribute('role','dialog');cal.setAttribute('aria-modal','true');cal.setAttribute('aria-label','Calendario del Sevilla');document.body.appendChild(cal);
+  onSwipe(cal,d=>{if(onlySvq)return;calM=new Date(calM.getFullYear(),calM.getMonth()+d,1);drawCal();slideIn(cal.querySelector('.cgr'),d)});
   cal.addEventListener('change',ev=>{if(ev.target.id==='calSolo'){onlySvq=ev.target.checked;try{localStorage.setItem('cycSoloSvq',onlySvq?'1':'0')}catch(e){}drawCal()}});
-  cal.addEventListener('click',ev=>{if(ev.target.closest('.cx')){cal.hidden=true;return}const m=ev.target.closest('.cb[data-m]');if(m){calM=new Date(calM.getFullYear(),calM.getMonth()+(+m.dataset.m),1);drawCal();return}const d=ev.target.closest('[data-id]');if(d){openSheet(d.dataset.id)}})}
+  cal.addEventListener('click',ev=>{if(ev.target.closest('.cx')){cal.hidden=true;return}const m=ev.target.closest('.cb[data-m]');if(m){calM=new Date(calM.getFullYear(),calM.getMonth()+(+m.dataset.m),1);drawCal();slideIn(cal.querySelector('.cgr'),+m.dataset.m);return}const d=ev.target.closest('[data-id]');if(d){openSheet(d.dataset.id)}})}
  if(!calM){const n=nextOrLive();const b=n?n.date:new Date();calM=new Date(+fD(b,{year:'numeric'}),+b.toLocaleString('en-US',{timeZone:TZ,month:'numeric'})-1,1)}
  cal.hidden=false;drawCal();if(!S.svq.length)refresh(true).then?.(()=>drawCal());
 }
@@ -427,13 +430,33 @@ function drawSvqList(){
  const t=cal.querySelector('.lr.nx');if(t)t.scrollIntoView({block:'center'});
 }
 
+/* ---------- gestos táctiles ---------- */
+function onSwipe(el,fn){
+ let x0=0,y0=0,t0=0,on=false;
+ el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();on=true},{passive:true});
+ el.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+  if(Date.now()-t0<700&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)fn(dx<0?1:-1)},{passive:true});
+}
+function slideIn(el,dir){if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
+function dragToClose(sh,panelSel,close){
+ let y0=0,dy=0,drag=false,p=null;
+ sh.addEventListener('touchstart',e=>{p=sh.querySelector(panelSel);if(!p||e.touches.length!==1)return;
+  const inPanel=e.target.closest(panelSel);if(!inPanel)return;
+  if(p.scrollTop>0&&!e.target.closest('.grab'))return;
+  y0=e.touches[0].clientY;dy=0;drag=true;p.style.transition='none'},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;if(dy<0){dy=0}p.style.transform=`translateY(${dy}px)`;sh.style.background=`rgba(0,0,0,${Math.max(0,.6-dy/600)})`},{passive:true});
+ sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;p.style.transition='transform .22s ease';
+  if(dy>110){p.style.transform='translateY(100%)';setTimeout(()=>{close();p.style.transform='';p.style.transition='';sh.style.background=''},200)}
+  else{p.style.transform='';setTimeout(()=>{p.style.transition='';sh.style.background=''},220)}},{passive:true});
+}
+
 /* ---------- común ---------- */
 const skel=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
 const errBox=()=>'<div class="msg">No se han podido cargar los datos ahora mismo.<br><button type="button" data-act="retry">Reintentar</button></div>';
 function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla()}
 document.addEventListener('click',ev=>{
  if(!ev.target.closest('#v-datos'))return;
- const jb=ev.target.closest('[data-j]');if(jb){const d=jb.dataset.j;if(d==='r'){J.fail=false}else{J.n=d==='0'?J.n0:Math.max(1,Math.min(38,J.n+(+d)))}J.focus=true;renderJornada();return}
+ const jb=ev.target.closest('[data-j]');if(jb){const d=jb.dataset.j;if(d==='r'){J.fail=false}else{const nn=d==='0'?J.n0:Math.max(1,Math.min(38,J.n+(+d)));J.slide=nn>J.n?1:nn<J.n?-1:0;J.n=nn}J.focus=true;renderJornada();return}
  if(ev.target.closest('[data-act=retry]')){S.err=null;render();refresh(true);return}
  if(ev.target.closest('[data-act=cal]')){openCal();return}
  const tr=ev.target.closest('[data-team]');if(tr){openDuel(tr.dataset.team);return}
@@ -442,6 +465,7 @@ document.addEventListener('click',ev=>{
  const t=ev.target.closest('.tk,.bt');if(t)openSheet(t.dataset.id,!!ev.target.closest('[data-play]'));
 });
 let jq=false;
+onSwipe($('d-jornada'),d=>{if(!J.n)return;const n=Math.max(1,Math.min(38,J.n+d));if(n===J.n)return;J.n=n;J.focus=true;J.slide=d;renderJornada()});
 function jSticky(){jq=false;const jn=$('jnav'),st=$('stabs');if(!jn||!st)return;const sh=st.offsetHeight;document.documentElement.style.setProperty('--sth',sh+'px');
  const top=st.getBoundingClientRect().bottom;jn.classList.toggle('mini',scrollY>60&&jn.getBoundingClientRect().top<=top+1)}
 addEventListener('scroll',()=>{if(S.view==='jornada'&&!jq){jq=true;requestAnimationFrame(jSticky)}},{passive:true});
