@@ -13,13 +13,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="datos.css">
 <link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#14110f);--panel:light-dark(#fffdf8,#1f1b18);--ink:light-dark(#1a1612,#f3ede4);--mute:light-dark(#6d645a,#a99f93);--red:#d7261e;--line:light-dark(#d9d0c3,#3a332d);--dial:light-dark(#f7f0e1,#231e1a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
-.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 130px) max(4vw,16px,env(safe-area-inset-left))}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 190px) max(4vw,16px,env(safe-area-inset-left))}
 h1{font-family:Federant,"Arnold Boecklin",fantasy,serif;font-weight:400;text-transform:uppercase;font-size:clamp(24px,7.4vw,50px);line-height:1;letter-spacing:.01em;color:var(--ink);text-shadow:0 0 1px #d7261e,0 2px 0 #a50f17,0 0 14px #d7261e55}
 h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;color:var(--mute);margin-top:8px;text-transform:none;text-shadow:none}
 .hd{display:flex;align-items:center;gap:14px}
@@ -40,12 +41,23 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 .badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .pi{grid-row:1/3;grid-column:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff}
 .pi svg{width:18px;height:18px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:light-dark(#1a1612,#0d0b0a);color:#f3ede4;padding:12px max(4vw,16px) calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:14px;box-shadow:0 -8px 24px #0004}
+.bar{position:fixed;z-index:9;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 70px);max-width:704px;margin:0 auto;border-radius:16px;background:light-dark(#1a1612,#26201c);color:#f3ede4;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 28px #0006}
+.nav{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;justify-content:center;background:light-dark(#fffdf8f2,#14110ff2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(4vw,8px) calc(env(safe-area-inset-bottom) + 6px)}
+.nav a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;color:var(--mute);text-decoration:none;font:600 12px/1 Barlow,sans-serif;border-radius:12px}
+.nav a svg{width:26px;height:26px}
+.nav a[aria-current=page]{color:var(--red)}
+.nav a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.stabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:14px -4px 0;padding:calc(env(safe-area-inset-top) + 6px) 4px 6px;background:var(--bg)}
+.stabs[hidden]{display:none}
+.stabs a{flex:1;text-align:center;padding:10px 6px;min-height:44px;border-radius:999px;text-decoration:none;color:var(--mute);font:700 17px/1.2 "Barlow Condensed",sans-serif;border:1px solid var(--line)}
+.stabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stabs a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .bar .t{flex:1}
-.bar b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not([data-m=radios]) .bar:not(.on){display:none}
+.bar b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar small{color:#bdb3a6;font-size:14px}
 .bar small.err{color:#ff8a80}
-.big{width:56px;height:56px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.big{width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 .big:disabled{opacity:.4}
 .big svg{width:24px;height:24px}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-right:6px;vertical-align:-1px}
@@ -54,10 +66,6 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 @keyframes eq{from{height:3px}to{height:12px}}
 .tips{margin-top:22px;color:var(--mute);font-size:14px}
 .tips b{color:var(--ink)}
-.tabs{display:flex;gap:6px;margin:16px 0 4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.tabs a{flex:1;text-align:center;padding:10px 8px;min-height:44px;border-radius:9px;text-decoration:none;color:var(--mute);font:700 18px/1.2 "Barlow Condensed",sans-serif}
-.tabs a[aria-current=page]{background:var(--red);color:#fff}
-.tabs a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
 .wp{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:9/16;background:var(--panel);cursor:zoom-in}
 .wp img{width:100%;height:100%;object-fit:cover;display:block}
@@ -78,14 +86,19 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq<small>Radios y fondos sevillistas</small></h1></div>
-  <nav class="tabs"><a href="#radios" id="t-radios" aria-current="page">Radios</a><a href="#fondos" id="t-fondos">Fondos</a></nav>
+  <div class="hd"><img src="logo.png" alt="Escudo de castaycorajesvq" width="72" height="72"><h1>castaycorajesvq<small>Radio, fondos y datos sevillistas</small></h1></div>
+  <nav class="stabs" id="stabs" hidden aria-label="Secciones de datos"><a href="#clasificacion" data-v="clasificacion">Clasificación</a><a href="#jornada" data-v="jornada">Jornada</a><a href="#sevilla" data-v="sevilla">Sevilla</a></nav>
   <section id="v-radios">
   <p class="sub">Toca una emisora. Suena aquí mismo y sigue sonando con el móvil bloqueado.</p>
   <div class="dial" id="dial" aria-hidden="true"><svg id="scale"></svg><div class="needle" id="needle"></div></div>
   <p class="knobhint"><span>Desliza el dial para sintonizar</span><b id="tuneTo"></b></p>
   <main class="list" id="list"></main>
   <p class="tips"><b>Consejo:</b> en Safari, pulsa Compartir → «Añadir a pantalla de inicio» y tendrás las radios como una app más. Si una emisora no conecta, la página prueba sola su señal alternativa.</p>
+  </section>
+  <section id="v-datos" hidden>
+    <div id="d-clasificacion" class="dv"></div>
+    <div id="d-jornada" class="dv" hidden></div>
+    <div id="d-sevilla" class="dv" hidden></div>
   </section>
   <section id="v-fondos" hidden>
     <p class="sub">Toca un fondo para verlo en grande y descargarlo.</p>
@@ -98,12 +111,18 @@ h1 small{display:block;font:600 13px/1.2 Barlow,sans-serif;letter-spacing:.02em;
   <div class="t"><b id="nowName">Elige una emisora</b><small id="nowState">Listo</small></div>
   <button class="big" id="toggle" disabled aria-label="Reproducir"></button>
 </div>
+<nav class="nav" aria-label="Menú principal">
+  <a href="#radios" data-m="radios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8 17 3.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h3M6.5 15.5h3"/></svg>Radio</a>
+  <a href="#fondos" data-m="fondos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10.5" cy="8.5" r="1.4"/><path d="m6.5 16 3.5-3.5 3 3 2-2 2.5 2.5"/></svg>Fondos</a>
+  <a href="#clasificacion" data-m="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18"/><rect x="4.5" y="12" width="3.5" height="8.5" rx="1"/><rect x="10.25" y="6" width="3.5" height="14.5" rx="1"/><rect x="16" y="9.5" width="3.5" height="11" rx="1"/></svg>Datos</a>
+</nav>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Fondo de pantalla">
   <img id="lbImg" alt="">
   <p>En iPhone: mantén pulsada la imagen y elige «Guardar en Fotos».</p>
   <div class="row"><a id="lbDl" download>Descargar</a><button id="lbX" type="button">Cerrar</button></div>
 </div>
 <audio id="au" preload="none" playsinline></audio>
+<script src="datos.js" defer></script>
 
 <script>
 {
@@ -132,7 +151,7 @@ const stopHls=()=>{if(hls){hls.destroy();hls=null}};
 function ui(){
  const playing=want&&!au.paused;
  S.forEach(s=>{document.getElementById('c-'+s.id).classList.toggle('on',s.id===cur);document.getElementById('p-'+s.id).innerHTML=(s.id===cur&&want)?Z:P});
- tg.disabled=!cur;tg.innerHTML=want?Z:P;tg.setAttribute('aria-label',want?'Pausar':'Reproducir');
+ document.querySelector('.bar').classList.toggle('on',want);tg.disabled=!cur;tg.innerHTML=want?Z:P;tg.setAttribute('aria-label',want?'Pausar':'Reproducir');
  const s=S.find(x=>x.id===cur);nN.textContent=s?(s.alt?s.alt[idx]||s.name:s.name):'Elige una emisora';
  if(playing)st('<span class="eq"><i></i><i></i><i></i></span>En directo');
  draw();
@@ -204,12 +223,23 @@ dial.addEventListener('pointermove',e=>{if(dragF!=null)dragMove(e)});
 const dragEnd=()=>{if(dragF==null)return;const n=nearest(dragF);dragF=null;dial.classList.remove('drag');tuneTo.textContent='';
  if(n.id!==cur||!want)pick(n.id);else draw()};
 dial.addEventListener('pointerup',dragEnd);
-const vR=document.getElementById('v-radios'),vF=document.getElementById('v-fondos'),grid=document.getElementById('grid');
-let wpLoaded=false;
-function route(){const f=location.hash==='#fondos';vR.hidden=f;vF.hidden=!f;
- document.getElementById('t-radios').toggleAttribute('aria-current',!f);document.getElementById('t-fondos').toggleAttribute('aria-current',f);
- if(f)document.getElementById('t-fondos').setAttribute('aria-current','page');else document.getElementById('t-radios').setAttribute('aria-current','page');
- if(f&&!wpLoaded)loadWp();if(!f)draw()}
+const vR=document.getElementById('v-radios'),vF=document.getElementById('v-fondos'),vD=document.getElementById('v-datos'),grid=document.getElementById('grid'),stabs=document.getElementById('stabs');
+let wpLoaded=false,lastData='clasificacion';
+const DATA=['clasificacion','jornada','sevilla'];
+function route(){
+ const h=(location.hash||'#radios').slice(1);
+ const m=DATA.includes(h)?'datos':(h==='fondos'?'fondos':'radios');
+ if(m==='datos')lastData=h;
+ document.body.dataset.m=m;vR.hidden=m!=='radios';vF.hidden=m!=='fondos';vD.hidden=m!=='datos';stabs.hidden=m!=='datos';
+ document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.m==='datos')a.href='#'+lastData;a.toggleAttribute('aria-current',a.dataset.m===m);if(a.dataset.m===m)a.setAttribute('aria-current','page')});
+ stabs.querySelectorAll('a').forEach(a=>{a.toggleAttribute('aria-current',a.dataset.v===h);if(a.dataset.v===h)a.setAttribute('aria-current','page')});
+ DATA.forEach(v=>document.getElementById('d-'+v).hidden=v!==h);
+ if(m==='fondos'&&!wpLoaded)loadWp();
+ if(m==='radios')draw();
+ if(window.CYCDatos)window.CYCDatos.show(m==='datos'?h:null);
+ window.scrollTo(0,0);
+}
+window.CYC={play:id=>{location.hash='#radios';pick(id||cur||'sfc')},playing:()=>want,current:()=>cur};
 const title=n=>n.replace(/\.[^.]+$/,'').replace(/^\d{4}-\d{2}-\d{2}[-_ ]?(\d{1,3}[-_ ])?/,'').replace(/[-_]+/g,' ').trim()||'Fondo';
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadWp(){
@@ -229,7 +259,7 @@ const closeLb=()=>{lb.hidden=true;lbImg.removeAttribute('src')};
 document.getElementById('lbX').addEventListener('click',closeLb);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)closeLb()});
-window.addEventListener('hashchange',route);route();dial.addEventListener('pointercancel',dragEnd);
+window.addEventListener('hashchange',route);window.addEventListener('cycdatos',route);route();dial.addEventListener('pointercancel',dragEnd);
 ui();
 }
 </script>
