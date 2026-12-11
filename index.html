@@ -221,6 +221,7 @@ au.addEventListener('waiting',()=>{if(want){st('Cargando…');clearTimeout(stall
 au.addEventListener('pause',()=>{if(want&&!sw&&!au.ended){want=false;st('En pausa');ui()}});
 list.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
 tg.addEventListener('click',()=>want?pause():start());
+document.querySelector('.nav').addEventListener('click',e=>{const a=e.target.closest('a[data-m="datos"]');if(!a||document.body.dataset.m!=='datos')return;e.preventDefault();location.hash='#sevilla';window.scrollTo({top:0,behavior:'smooth'})});
 
 const lo=87.5,hi=108,scale=document.getElementById('scale'),dial=document.getElementById('dial'),needle=document.getElementById('needle');
 const pos=f=>(f-lo)/(hi-lo);
