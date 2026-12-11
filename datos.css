@@ -126,3 +126,16 @@
 .tiles .form{gap:2px;height:19px;align-items:center}.tiles .form i{width:clamp(9px,2.6vw,13px);height:clamp(9px,2.6vw,13px);border-radius:50%;font-size:0}
 .hero .go.off{background:#ffffff14;color:#e6d3c6;box-shadow:none;cursor:default}
 .sheet .x{position:relative;z-index:3}
+.jnav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:8px 0 6px}
+.jb{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 28px/1 Barlow,sans-serif;cursor:pointer;padding-bottom:4px}
+.jb:disabled{opacity:.4}.jb:focus-visible,.jh:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.jt{text-align:center}.jt b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.jt>span{font-size:13px;color:var(--mute)}
+.jh{border:0;background:none;color:var(--red);font:700 13px Barlow,sans-serif;padding:8px 2px;cursor:pointer}
+.vchip{position:absolute;right:12px;top:10px;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:#2a1a14;color:#fff;font:700 12px Barlow,sans-serif;letter-spacing:.02em}
+.vchip svg{width:12px;height:12px}
+.vid video{width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;display:block}
+.vid p{margin:6px 2px 0;font-size:13px;color:#cfb3a7}
+.clips{display:flex;gap:10px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.clip{flex:none;width:150px;border:0;padding:0;background:none;color:#f4ead6;text-align:left;cursor:pointer;font:500 12px/1.3 Barlow,sans-serif}
+.clip img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px;background:#000}
