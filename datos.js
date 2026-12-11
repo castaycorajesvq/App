@@ -223,7 +223,13 @@ const res=e=>{if(e.state!=='post'||us(e).score==null)return null;const f=us(e).s
 const RES={W:'Victoria',D:'Empate',L:'Derrota'};
 let sel=null;
 function nextOrLive(){const l=S.svq.find(e=>e.state==='in');if(l)return l;return S.svq.find(e=>e.state==='pre'&&+e.date>Date.now()-3*36e5)}
+function recentPost(){const now=Date.now();return S.svq.filter(e=>e.state==='post'&&+e.date<=now&&+e.date+26*36e5>now).sort((a,b)=>b.date-a.date)[0]}
+function resultHero(e){const h=e.home,a=e.away,r=res(e);
+ return `<div class="hero"><div class="k">Resultado final</div>
+ <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${h.score??0}<span style="opacity:.5"> - </span>${a.score??0}<small>${esc(r?RES[r].toUpperCase():'FINAL')}</small></div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
+ <div class="wh">${fD(e.date,{weekday:'long',day:'numeric',month:'long'})} · ${hm(e.date)}${e.venue?' · '+esc(e.venue):''}</div></div>`}
 function heroHtml(){
+ const rec=recentPost();if(rec&&!S.svq.some(e=>e.state==='in'))return resultHero(rec);
  const e=nextOrLive();
  if(!e){return `<div class="hero"><div class="k">Sevilla FC</div><p class="wh">No hay próximos partidos publicados todavía.</p></div>`}
  const live=e.state==='in',h=e.home,a=e.away;
