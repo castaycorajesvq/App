@@ -106,7 +106,7 @@ function renderTabla(){
  ${rows.map(r=>{const fl=flagOf({name:r.name,full:r.name}),c=fl.find(x=>!/^#?fff(fff)?$/i.test(x))||fl[0],sv=r.id===SVQ;
   const mv=r.live&&r.pos!==r.off?`<em class="${r.pos<r.off?'up':'dn'}">${r.pos<r.off?'▲':'▼'}${Math.abs(r.off-r.pos)}</em>`:'';
   return `<div class="tr ${sv?'svq':'tap'} ${r.live?'lv':''}" style="--c:${esc(c)};--fl:${esc(flagCss(fl))};--z:${r.note?esc(r.note.c):'transparent'}" ${sv?'':`data-team="${esc(r.id)}" tabindex="0" role="button" aria-label="Historial del Sevilla contra ${esc(r.name)}"`}>
-  <span class="ps">${r.pos}</span><span class="cr2">${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>
+  <span class="ps">${r.pos}</span><span class="cr2">${img(r.logo,r.name)}</span>
   <span class="nm"><b>${esc(abbrOf(r))}</b>${r.live?`<small>${r.live.f}-${r.live.c} ${esc(r.live.min)}</small>`:''}${mv}</span>
   <span class="nu">${r.gp}</span><span class="nu">${r.gd>0?'+':''}${r.gd}</span><span class="pt">${r.pts}</span></div>`}).join('')}</div>
  ${notes.length?`<div class="legend">${notes.map(([t,c])=>`<span><i style="background:${esc(c)}"></i>${esc(t)}</span>`).join('')}</div>`:''}
@@ -188,9 +188,9 @@ function matchRow(e){
  const mid=e.state==='pre'?`<div class="sc t">${hm(e.date)}</div><small>${fD(e.date,{weekday:'short'}).replace('.','')}</small>`:`<div class="sc">${H.score??0}<i>-</i>${A.score??0}</div><small>${esc(status(e))}</small>`;
  const gh=goalsLine(e,H.id),ga=goalsLine(e,A.id);
  return `<article class="mx ${e.state} ${win} ${svq?'svq':''}" ${svq&&e.state!=='pre'?`data-svq="${esc(e.id)}" data-day="${dayKey(e.date)}" role="button" tabindex="0" aria-label="Ver resumen del partido del Sevilla"`:''} style="--c1:${esc(c1)};--c2:${esc(c2)};--t1:${t1};--t2:${t2}">
- <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${H.logo?`<span class="cr"><img src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(H))}</b>${gh?`<em>${gh}</em>`:''}</div>
+ <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="cr">${img(H.logo,H.name)}</span><b>${esc(abbrOf(H))}</b>${gh?`<em>${gh}</em>`:''}</div>
  <div class="md">${mid}${svq&&e.state==='post'?`<span class="rs">${PLAY}Resumen</span>`:''}</div>
- <div class="sd a">${A.logo?`<img class="wm" src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${A.logo?`<span class="cr"><img src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:''}<b>${esc(abbrOf(A))}</b>${ga?`<em>${ga}</em>`:''}</div>
+ <div class="sd a">${A.logo?`<img class="wm" src="${esc(A.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="cr">${img(A.logo,A.name)}</span><b>${esc(abbrOf(A))}</b>${ga?`<em>${ga}</em>`:''}</div>
  </article>`;
 }
 function jHead(n,j,live){
@@ -439,7 +439,7 @@ function drawSvqList(){
   return `<button type="button" class="lr ${home?'hm':'aw'} ${r||''} ${live?'lv':''} ${nx&&nx.id===e.id?'nx':''}" data-id="${esc(e.id)}">
   <span class="lj">${e.lg==='esp.1'?`J${jn.get(e.id)}`:'COPA'}</span>
   <span class="ld"><b>${fD(e.date,{day:'numeric'})}</b>${fD(e.date,{month:'short'}).replace('.','')}</span>
-  <span class="lrv">${R.logo?`<img src="${esc(R.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<b>${esc(abbrOf(R))}</b><small>${home?'en casa':'fuera'} · ${fD(e.date,{weekday:'short'}).replace('.','')}</small></span>
+  <span class="lrv">${img(R.logo,R.name)}<b>${esc(abbrOf(R))}</b><small>${home?'en casa':'fuera'} · ${fD(e.date,{weekday:'short'}).replace('.','')}</small></span>
   ${live?`<b class="ls lv">${us(e).score??0}-${R.score??0}<small>${esc(status(e))}</small></b>`:right}</button>`}).join('');
  cal.innerHTML=`<div class="cin">${calHead(['Temporada',`${all.length} partidos del Sevilla · ${lg.length} de LaLiga`])}<div class="clist" id="clist">${rows||'<p class="dmsg">Cargando partidos…</p>'}</div></div>`;
  const t=cal.querySelector('.lr.nx');if(t)t.scrollIntoView({block:'center'});
