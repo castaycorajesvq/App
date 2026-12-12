@@ -304,7 +304,7 @@ function openSheet(id,play){
   dragToClose(sheet,'.in',closeSheet);
   sheet.addEventListener('click',ev=>{if(ev.target===sheet||ev.target.closest('.x'))closeSheet();const cp=ev.target.closest('.clip');if(cp){sheet.querySelectorAll('.clip').forEach(c=>c.classList.toggle('on',c===cp));const v=$('vplay');if(v){v.poster=cp.dataset.img;v.src=cp.dataset.src;v.nextElementSibling.textContent=cp.dataset.t;v.play().catch(()=>{});v.scrollIntoView({block:'center'})}return}const b=ev.target.closest('[data-act=radio]');if(b){closeSheet();window.CYC&&window.CYC.play()}})}
  const h=e.home,a=e.away,r=res(e);
- sheet.innerHTML=`<div class="in"><div class="grab"></div><button class="x" type="button">Cerrar</button>
+ sheet.innerHTML=`<div class="in"><div class="grab"></div><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="hero" style="padding:8px 0 4px"><div class="k">${esc(e.comp)} · ${fD(e.date,{weekday:'long',day:'numeric',month:'long'})}</div>
  <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${e.state==='pre'?hm(e.date):`${h.score??0} - ${a.score??0}`}<small>${e.state==='pre'?'HORA':r?RES[r].toUpperCase():esc(status(e))}</small></div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${e.venue?`<div class="wh">${esc(e.venue)}</div>`:''}

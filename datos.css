@@ -393,3 +393,9 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
 .lrv .ini{--s:38px}
 .tr .cr2 .ini{--s:27px}
 @media(max-width:400px){.mx .cr .ini{--s:28px}}
+/* Ficha del partido: botón cerrar como icono X fuera del flujo, contenido centrado */
+.sheet .in{position:relative}
+.sheet .x{float:none;position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;z-index:3}
+.sheet .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sheet .hero{text-align:center;padding-top:34px!important}
+.sheet .vs{width:100%;margin-top:10px}
