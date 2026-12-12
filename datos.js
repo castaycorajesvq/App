@@ -455,14 +455,15 @@ function onSwipe(el,fn){
 function slideIn(el,dir){if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function dragToClose(sh,panelSel,close){
  let y0=0,dy=0,drag=false,p=null;
+ const whole=sh.classList.contains('duel');/* el duelo entero baja: se ve la página de atrás por arriba y el panel no se corta */
  sh.addEventListener('touchstart',e=>{p=sh.querySelector(panelSel);if(!p||e.touches.length!==1)return;
   const inPanel=e.target.closest(panelSel);if(!inPanel)return;
   if((p.scrollTop>0||sh.scrollTop>0)&&!e.target.closest('.grab'))return;
-  y0=e.touches[0].clientY;dy=0;drag=true;p.style.transition='none'},{passive:true});
- sh.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;if(dy<0){dy=0}p.style.transform=`translate3d(0,${dy}px,0)`;sh.style.background=`rgba(0,0,0,${Math.max(0,.6-dy/600)})`;if(dy>0&&e.cancelable)e.preventDefault()},{passive:false});
- sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;p.style.transition='transform .22s ease';
-  if(dy>110){p.style.transform='translateY(100%)';setTimeout(()=>{close();p.style.transform='';p.style.transition='';sh.style.background=''},200)}
-  else{p.style.transform='';setTimeout(()=>{p.style.transition='';sh.style.background=''},220)}},{passive:true});
+  y0=e.touches[0].clientY;dy=0;drag=true;(whole?sh:p).style.transition='none'},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;if(dy<0){dy=0}(whole?sh:p).style.transform=`translate3d(0,${dy}px,0)`;if(!whole)sh.style.background=`rgba(0,0,0,${Math.max(0,.6-dy/600)})`;if(dy>0&&e.cancelable)e.preventDefault()},{passive:false});
+ sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;const T=whole?sh:p;T.style.transition='transform .22s ease';
+  if(dy>110){T.style.transform='translateY(100%)';setTimeout(()=>{close();T.style.transform='';T.style.transition='';sh.style.background=''},200)}
+  else{T.style.transform='';setTimeout(()=>{T.style.transition='';sh.style.background=''},220)}},{passive:true});
 }
 
 /* ---------- común ---------- */
