@@ -469,14 +469,19 @@ function dragToClose(sh,panelSel,close){
 const skel=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
 const errBox=()=>'<div class="msg">No se han podido cargar los datos ahora mismo.<br><button type="button" data-act="retry">Reintentar</button></div>';
 /* Escudos de equipos de Copa fuera de primera: se buscan en TheSportsDB por nombre (una vez, con caché) */
-const BK='cycBadges';let bc={};try{bc=JSON.parse(localStorage.getItem(BK)||'{}')}catch(e){}
+const BK='cycBadges2';let bc={};try{bc=JSON.parse(localStorage.getItem(BK)||'{}')}catch(e){}
 const badgeReq=new Map();
 function badgeFor(name){
  if(name in bc)return Promise.resolve(bc[name]);
  if(badgeReq.has(name))return badgeReq.get(name);
- const p=fetch('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t='+encodeURIComponent(name))
-  .then(r=>r.ok?r.json():null).then(j=>{if(!j)return'';const ts=j.teams||[];const t=ts.find(x=>/spain/i.test(x.strCountry||''))||ts[0];const u=t&&t.strTeamBadge?t.strTeamBadge+'/small':'';bc[name]=u;try{localStorage.setItem(BK,JSON.stringify(bc))}catch(e){}return u})
-  .catch(()=>'');
+ const STOP=/^(CD|UD|AD|RCD|SD|CF|FC|CP|CE|UE|AE|Club|de|del|la|el|Real|Atlético|Atletico|Deportivo|Sociedad)$/i;
+ const words=name.replace(/[.()]/g,' ').split(/\s+/).filter(Boolean);
+ const core=words.filter(w=>!STOP.test(w)).join(' ');
+ const variants=[...new Set([name,core,core+' CF',...words.filter(w=>!STOP.test(w)&&w.length>=4).sort((a,b)=>b.length-a.length)].filter(Boolean))];
+ const one=q=>fetch('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t='+encodeURIComponent(q))
+  .then(r=>r.ok?r.json():null).then(j=>{const ts=(j&&j.teams)||[];const t=ts.find(x=>/spain/i.test(x.strCountry||'')&&x.strTeamBadge)||ts.find(x=>x.strTeamBadge);return t?t.strTeamBadge+'/small':''}).catch(()=>'');
+ const seq=async()=>{for(const q of variants){const u=await one(q);if(u)return u}return ''};
+ const p=seq().then(u=>{bc[name]=u;try{localStorage.setItem(BK,JSON.stringify(bc))}catch(e){}return u});
  badgeReq.set(name,p);return p;
 }
 function fillCopaBadges(){
