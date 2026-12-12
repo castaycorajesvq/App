@@ -363,7 +363,7 @@ async function goalsOf(e){
 async function openDuel(id){
  const row=S.standings&&S.standings.rows.find(r=>r.id===id);if(!row)return;
  if(!duel){duel=document.createElement('div');duel.className='duel';duel.setAttribute('role','dialog');duel.setAttribute('aria-modal','true');document.body.appendChild(duel);
-  duel.addEventListener('click',ev=>{if(ev.target.closest('.dx'))duel.hidden=true;const it=ev.target.closest('.dl[data-id]');if(it&&it.dataset.state!=='post')openSheet(it.dataset.id)})}
+  duel.addEventListener('click',ev=>{if(ev.target.closest('.dx'))duel.hidden=true;const it=ev.target.closest('.dl[data-id]');if(it&&it.dataset.state!=='post')openSheet(it.dataset.id)});dragToClose(duel,'.din',()=>{duel.hidden=true})}
  const me=S.standings.rows.find(r=>r.id===SVQ)||{name:'Sevilla',logo:''};
  const c1='#d10a11',c2=teamColor({name:row.name,full:row.name});
  duel.style.setProperty('--c2',c2);duel.style.setProperty('--t2',lum(c2)>.45?'#140f0d':'#fff');
@@ -457,7 +457,7 @@ function dragToClose(sh,panelSel,close){
  let y0=0,dy=0,drag=false,p=null;
  sh.addEventListener('touchstart',e=>{p=sh.querySelector(panelSel);if(!p||e.touches.length!==1)return;
   const inPanel=e.target.closest(panelSel);if(!inPanel)return;
-  if(p.scrollTop>0&&!e.target.closest('.grab'))return;
+  if((p.scrollTop>0||sh.scrollTop>0)&&!e.target.closest('.grab'))return;
   y0=e.touches[0].clientY;dy=0;drag=true;p.style.transition='none'},{passive:true});
  sh.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;if(dy<0){dy=0}p.style.transform=`translateY(${dy}px)`;sh.style.background=`rgba(0,0,0,${Math.max(0,.6-dy/600)})`;if(dy>0&&e.cancelable)e.preventDefault()},{passive:false});
  sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;p.style.transition='transform .22s ease';
