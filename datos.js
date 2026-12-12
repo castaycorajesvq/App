@@ -10,7 +10,8 @@ const fD=(d,o)=>d.toLocaleString('es-ES',Object.assign({timeZone:TZ},o));
 const hm=d=>fD(d,{hour:'2-digit',minute:'2-digit'});
 const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ}).replace(/-/g,'');
 const dayKey=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ});
-const img=(u,a='')=>u?`<img src="${esc(u)}" alt="${esc(a)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:'';
+const ini=a=>{const w=String(a).replace(/\(.*?\)/g,'').trim().split(/\s+/).filter(x=>x&&!/^(CF|CD|UD|AD|RCD|SD|FC|CP)$/i.test(x));return (w.length>1?w.map(x=>x[0]).join(''):(w[0]||'')).slice(0,3).toUpperCase()};
+const img=(u,a='')=>u?`<img src="${esc(u)}" alt="${esc(a)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:(a?`<span class="ini" aria-label="${esc(a)}">${esc(ini(a))}</span>`:'');
 const RADIO_MIN=30;
 const radioOpen=e=>e.state==='in'||(e.state==='pre'&&+e.date-Date.now()<=RADIO_MIN*6e4);
 const radioBtn=(e,live)=>e.state==='post'?'':radioOpen(e)?`<button class="go" type="button" data-act="radio">${PLAY}${live?'Escúchalo en directo':'Escúchalo en la radio'}</button>`:`<button class="go off" type="button" disabled>${PLAY}Radio disponible a las ${hm(new Date(+e.date-RADIO_MIN*6e4))}</button>`;
@@ -25,7 +26,7 @@ const S={standings:null,events:[],svq:[],at:null,err:null,view:null,timer:null,t
 
 /* ---------- parseo ---------- */
 const scoreOf=x=>{const s=x&&x.score;if(s==null||s==='')return null;const v=typeof s==='object'?(s.displayValue??s.value):s;const n=parseInt(v,10);return isNaN(n)?null:n};
-const logoOf=t=>t?(t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||(t.id?`https://a.espncdn.com/i/teamlogos/soccer/500/${t.id}.png`:'')):'';
+const logoOf=t=>t?(t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||''):'';
 function parseEv(e,comp){
  const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];
  const side=k=>{const x=cs.find(z=>z.homeAway===k)||{};const t=x.team||{};return{id:String(t.id||''),name:t.shortDisplayName||t.displayName||t.name||'',full:t.displayName||'',abbr:t.abbreviation||'',logo:logoOf(t),score:scoreOf(x),color:t.color?'#'+String(t.color).replace('#',''):'',alt:t.alternateColor?'#'+String(t.alternateColor).replace('#',''):''}};
