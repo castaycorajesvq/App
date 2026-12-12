@@ -399,3 +399,6 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
 .sheet .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .sheet .hero{text-align:center;padding-top:34px!important}
 .sheet .vs{width:100%;margin-top:10px}
+/* Ficha abierta: el arrastre no selecciona texto ni recarga la página */
+.sheet{overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sheet .in{overscroll-behavior:contain}
