@@ -459,7 +459,7 @@ function dragToClose(sh,panelSel,close){
   const inPanel=e.target.closest(panelSel);if(!inPanel)return;
   if((p.scrollTop>0||sh.scrollTop>0)&&!e.target.closest('.grab'))return;
   y0=e.touches[0].clientY;dy=0;drag=true;p.style.transition='none'},{passive:true});
- sh.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;if(dy<0){dy=0}p.style.transform=`translateY(${dy}px)`;sh.style.background=`rgba(0,0,0,${Math.max(0,.6-dy/600)})`;if(dy>0&&e.cancelable)e.preventDefault()},{passive:false});
+ sh.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;if(dy<0){dy=0}p.style.transform=`translate3d(0,${dy}px,0)`;sh.style.background=`rgba(0,0,0,${Math.max(0,.6-dy/600)})`;if(dy>0&&e.cancelable)e.preventDefault()},{passive:false});
  sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;p.style.transition='transform .22s ease';
   if(dy>110){p.style.transform='translateY(100%)';setTimeout(()=>{close();p.style.transform='';p.style.transition='';sh.style.background=''},200)}
   else{p.style.transform='';setTimeout(()=>{p.style.transition='';sh.style.background=''},220)}},{passive:true});

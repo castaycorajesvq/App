@@ -402,3 +402,6 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
 /* Ficha abierta: el arrastre no selecciona texto ni recarga la página */
 .sheet{overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .sheet .in{overscroll-behavior:contain}
+/* Arrastre para cerrar: capa propia en GPU para que el texto (p. ej. años de los duelos) no desaparezca al moverse */
+.duel .din,.sheet .in{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dyr{transform:translateZ(0)}
