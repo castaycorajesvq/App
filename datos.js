@@ -253,7 +253,7 @@ function pulseHtml(){
   else if(r==='D')d+=` L${cx-8} ${y0} L${cx-4} ${y0-9} L${cx} ${y0+5} L${cx+4} ${y0-3} L${cx+7} ${y0} L${x+step} ${y0}`;
   else d+=` L${cx-8} ${y0} L${cx-4} ${y0-8} L${cx} ${y0+amp*.7} L${cx+4} ${y0-6} L${cx+7} ${y0} L${x+step} ${y0}`;
   const py=r==='W'?y0-amp:r==='L'?y0+amp*.7:y0-9;
-  beats+=`<g class="bt" data-id="${esc(e.id)}"><rect x="${x}" y="0" width="${step}" height="${H}" fill="transparent"/><circle cx="${cx-(r==='W'?1:0)}" cy="${py}" r="4.5" class="b${r}"/><text x="${cx}" y="${H-6}" text-anchor="middle">${esc((rival(e).abbr||rival(e).name).slice(0,3))}</text></g>`;
+  beats+=`<g class="bt" data-id="${esc(e.id)}"><rect x="${x}" y="0" width="${step}" height="${H}" fill="transparent"/><circle cx="${cx-(r==='W'?1:0)}" cy="${py}" r="4.5" class="b${r}"/>${rival(e).logo?`<image href="${esc(rival(e).logo)}" x="${cx-11}" y="${H-30}" width="22" height="22"/>`:`<text x="${cx}" y="${H-6}" text-anchor="middle">${esc((rival(e).abbr||rival(e).name).slice(0,3))}</text>`}</g>`;
   x+=step});
  d+=` L${W} ${y0}`;
  const c={W:0,D:0,L:0};let gf=0,ga=0;pl.forEach(e=>{c[res(e)]++;gf+=us(e).score;ga+=rival(e).score});
