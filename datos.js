@@ -25,7 +25,7 @@ const S={standings:null,events:[],svq:[],at:null,err:null,view:null,timer:null,t
 
 /* ---------- parseo ---------- */
 const scoreOf=x=>{const s=x&&x.score;if(s==null||s==='')return null;const v=typeof s==='object'?(s.displayValue??s.value):s;const n=parseInt(v,10);return isNaN(n)?null:n};
-const logoOf=t=>t?(t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||''):'';
+const logoOf=t=>t?(t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||(t.id?`https://a.espncdn.com/i/teamlogos/soccer/500/${t.id}.png`:'')):'';
 function parseEv(e,comp){
  const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];
  const side=k=>{const x=cs.find(z=>z.homeAway===k)||{};const t=x.team||{};return{id:String(t.id||''),name:t.shortDisplayName||t.displayName||t.name||'',full:t.displayName||'',abbr:t.abbreviation||'',logo:logoOf(t),score:scoreOf(x),color:t.color?'#'+String(t.color).replace('#',''):'',alt:t.alternateColor?'#'+String(t.alternateColor).replace('#',''):''}};
