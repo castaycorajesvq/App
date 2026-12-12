@@ -380,4 +380,16 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
 .st-ev{margin:22px auto 0;max-height:34vh;overflow:auto;font:600 16px/1.6 Barlow,sans-serif;color:#f3ede4}
 .st-ev div{padding:4px 0;border-bottom:1px solid #ffffff1a}
 .st-in small{display:block;margin-top:24px;color:#8f857a;font-size:13px}
-.ini{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;background:linear-gradient(160deg,#3a322c,#1d1814);color:#f3ede4;font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;border:1px solid #ffffff1f}
+/* Sin escudo: círculo con iniciales, del mismo tamaño que el escudo que sustituye */
+.ini{--s:24px;width:var(--s);height:var(--s);flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(160deg,#3a322c,#1d1814);color:#f3ede4;font:800 calc(var(--s)*.36)/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-align:center;border:1px solid #ffffff1f;box-sizing:border-box;overflow:hidden}
+.tm .ini{--s:22px}
+.mt .t .ini{--s:28px}
+.vs .ini{--s:clamp(64px,22vw,96px)}
+.tk .rv .ini{--s:34px}
+.mx .cr .ini{--s:31px}
+.mt1 .ini{--s:min(30px,70%)}
+.dt .ini{--s:calc(clamp(76px,24vw,110px) + 20px)}
+.dteam .ini{--s:40px}
+.lrv .ini{--s:38px}
+.tr .cr2 .ini{--s:27px}
+@media(max-width:400px){.mx .cr .ini{--s:28px}}
