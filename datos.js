@@ -236,13 +236,21 @@ function heroHtml(){
  const mid=live?`${h.score??0}<span style="opacity:.5"> - </span>${a.score??0}<small>${esc(status(e))}</small>`:`VS<small>${esc(e.comp.toUpperCase())}</small>`;
  const evs=live?e.goals.map(g=>`<div>⚽ ${esc(g.min)} ${esc(g.who)}${g.pen?' (p)':''}${g.og?' (pp)':''} · ${g.team===h.id?esc(h.name):esc(a.name)}</div>`).join(''):'';
  return `<div class="hero"><div class="k">${live?'<span class="live">EN DIRECTO</span>':'Próximo partido'}</div>
- <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${mid}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
+ <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid"${live?' data-act="stadium" role="button" tabindex="0" aria-label="Abrir modo estadio"':''}>${mid}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${live?`<div class="ev">${evs}</div>`:`<div class="cd" id="cd" data-t="${+e.date}"></div>`}
  <div class="wh">${fD(e.date,{weekday:'long',day:'numeric',month:'long'})} · ${hm(e.date)}${e.venue?' · '+esc(e.venue):''}</div>
  ${radioBtn(e,live)}</div>`;
 }
 let wasOpen=null;
-function cdTick(){const n=S.view==='sevilla'&&nextOrLive();if(n){const o=radioOpen(n);if(wasOpen!==null&&o!==wasOpen){wasOpen=o;renderSevilla();return}wasOpen=o}const el=$('cd');if(!el)return;let s=Math.max(0,Math.floor((+el.dataset.t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60),x=s%60;const p=n=>String(n).padStart(2,'0');el.innerHTML=[[d,'días'],[p(h),'horas'],[p(m),'min'],[p(x),'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}
+const stOn=()=>{const o=document.getElementById('stadium');return o&&!o.hidden};
+function stadium(){const e=S.svq.find(x=>x.state==='in');if(!e){const o=document.getElementById('stadium');if(o)o.hidden=true;return}
+ let o=document.getElementById('stadium');
+ if(!o){o=document.createElement('div');o.id='stadium';o.className='stadium';o.addEventListener('click',()=>{o.hidden=true});document.body.appendChild(o)}
+ const h=e.home,a=e.away;
+ o.innerHTML=`<div class="st-in"><div class="st-k">EN DIRECTO · ${esc(status(e))}</div><div class="st-sc">${h.score??0}<i>-</i>${a.score??0}</div><div class="st-tm">${esc(h.name)}<span>vs</span>${esc(a.name)}</div><div class="st-ev">${e.goals.map(g=>`<div>⚽ ${esc(g.min)} ${esc(g.who)}${g.pen?' (p)':''}${g.og?' (pp)':''}</div>`).join('')}</div><small>Toca para cerrar</small></div>`;
+ o.hidden=false}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-act=stadium]'))stadium()});
+function cdTick(){if(stOn())stadium();const n=S.view==='sevilla'&&nextOrLive();if(n){const o=radioOpen(n);if(wasOpen!==null&&o!==wasOpen){wasOpen=o;renderSevilla();return}wasOpen=o}const el=$('cd');if(!el)return;let s=Math.max(0,Math.floor((+el.dataset.t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60),x=s%60;const p=n=>String(n).padStart(2,'0');el.innerHTML=[[d,'días'],[p(h),'horas'],[p(m),'min'],[p(x),'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}
 function pulseHtml(){
  const pl=S.svq.filter(e=>res(e));
  if(!pl.length)return '';

@@ -366,3 +366,17 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
 #d-jornada{touch-action:pan-y}
 .sheet .in{touch-action:pan-y;will-change:transform}
 .sheet .grab{width:56px;height:6px;cursor:grab}
+/* Modo estadio: marcador a pantalla completa en directo */
+.stadium{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(120% 70% at 50% 35%,#3a0c0a 0,#0b0807 70%);color:#f3ede4;text-align:center;cursor:pointer;animation:stIn .35s ease-out both}
+.stadium[hidden]{display:none}
+@keyframes stIn{from{opacity:0}to{opacity:1}}
+.st-in{width:100%;max-width:640px}
+.st-k{font:700 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.2em;color:#ff5a4f}
+.st-k::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-right:8px;vertical-align:1px;box-shadow:0 0 10px #ff3b30}
+.st-sc{font:900 clamp(96px,34vw,230px)/0.9 "Barlow Condensed",sans-serif;margin:18px 0 10px;text-shadow:0 0 2px #d7261e,0 0 40px #d7261e88;font-variant-numeric:tabular-nums}
+.st-sc i{font-style:normal;color:#d7261e;margin:0 .08em}
+.st-tm{font:700 clamp(18px,5vw,26px)/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#cfc6ba}
+.st-tm span{color:#d7261e;margin:0 .5em}
+.st-ev{margin:22px auto 0;max-height:34vh;overflow:auto;font:600 16px/1.6 Barlow,sans-serif;color:#f3ede4}
+.st-ev div{padding:4px 0;border-bottom:1px solid #ffffff1a}
+.st-in small{display:block;margin-top:24px;color:#8f857a;font-size:13px}
