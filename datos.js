@@ -469,6 +469,7 @@ function dragToClose(sh,panelSel,close){
 const skel=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
 const errBox=()=>'<div class="msg">No se han podido cargar los datos ahora mismo.<br><button type="button" data-act="retry">Reintentar</button></div>';
 /* Escudos de equipos de Copa fuera de primera: se buscan en TheSportsDB por nombre (una vez, con caché) */
+const COPA_ICO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1d1814"/><path d="M7.5 4.5h9v3.2a4.5 4.5 0 0 1-9 0z" fill="#d4a017"/><path d="M7.5 5.8H5.2v1.2a2.6 2.6 0 0 0 2.6 2.6M16.5 5.8h2.3v1.2a2.6 2.6 0 0 1-2.6 2.6" fill="none" stroke="#d4a017" stroke-width="1.1"/><rect x="10.9" y="12.2" width="2.2" height="4.3" fill="#d4a017"/><rect x="7.8" y="16.5" width="8.4" height="2.4" rx="1" fill="#d4a017"/></svg>');
 const BK='cycBadges2';let bc={};try{bc=JSON.parse(localStorage.getItem(BK)||'{}')}catch(e){}
 const badgeReq=new Map();
 function badgeFor(name){
@@ -489,7 +490,7 @@ function fillCopaBadges(){
  const names=[...new Set(teams.map(t=>t.name))];if(!names.length)return;
  Promise.all(names.map(n=>badgeFor(n).then(u=>[n,u]))).then(res=>{
   let changed=false;
-  res.forEach(([n,u])=>{if(!u)return;[...S.svq,...(S.events||[])].forEach(e=>[e.home,e.away].forEach(t=>{if(t&&t.name===n&&!t.logo){t.logo=u;changed=true}}))});
+  res.forEach(([n,u])=>{const url=u||COPA_ICO;[...S.svq,...(S.events||[])].forEach(e=>[e.home,e.away].forEach(t=>{if(t&&t.name===n&&!t.logo){t.logo=url;changed=true}}))});
   if(changed)render();
  });
 }
