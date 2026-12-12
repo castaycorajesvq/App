@@ -76,7 +76,7 @@ async function refresh(force){
  if(S.loading)return;S.loading=true;
  try{await loadCore();if(force||S.view==='sevilla'||!S.svq.length||Date.now()-S.svqAt>6e5||anyLive())await loadSvq();S.err=null;S.at=new Date()}
  catch(e){S.err=e}
- S.loading=false;render();schedule();
+ S.loading=false;render();schedule();fillCopaBadges();
 }
 const anyLive=()=>S.events.some(e=>e.state==='in')||S.svq.some(e=>e.state==='in');
 function schedule(){clearTimeout(S.timer);if(!S.view)return;S.timer=setTimeout(()=>{if(document.visibilityState==='visible')refresh();else schedule()},anyLive()?30000:300000)}
@@ -468,6 +468,26 @@ function dragToClose(sh,panelSel,close){
 /* ---------- común ---------- */
 const skel=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
 const errBox=()=>'<div class="msg">No se han podido cargar los datos ahora mismo.<br><button type="button" data-act="retry">Reintentar</button></div>';
+/* Escudos de equipos de Copa fuera de primera: se buscan en TheSportsDB por nombre (una vez, con caché) */
+const BK='cycBadges';let bc={};try{bc=JSON.parse(localStorage.getItem(BK)||'{}')}catch(e){}
+const badgeReq=new Map();
+function badgeFor(name){
+ if(name in bc)return Promise.resolve(bc[name]);
+ if(badgeReq.has(name))return badgeReq.get(name);
+ const p=fetch('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t='+encodeURIComponent(name))
+  .then(r=>r.ok?r.json():null).then(j=>{if(!j)return'';const ts=j.teams||[];const t=ts.find(x=>/spain/i.test(x.strCountry||''))||ts[0];const u=t&&t.strTeamBadge?t.strTeamBadge+'/small':'';bc[name]=u;try{localStorage.setItem(BK,JSON.stringify(bc))}catch(e){}return u})
+  .catch(()=>'');
+ badgeReq.set(name,p);return p;
+}
+function fillCopaBadges(){
+ const teams=[...S.svq,...(S.events||[])].filter(e=>e.lg==='esp.copa_del_rey').flatMap(e=>[e.home,e.away]).filter(t=>t&&!t.logo&&t.name);
+ const names=[...new Set(teams.map(t=>t.name))];if(!names.length)return;
+ Promise.all(names.map(n=>badgeFor(n).then(u=>[n,u]))).then(res=>{
+  let changed=false;
+  res.forEach(([n,u])=>{if(!u)return;[...S.svq,...(S.events||[])].forEach(e=>[e.home,e.away].forEach(t=>{if(t&&t.name===n&&!t.logo){t.logo=u;changed=true}}))});
+  if(changed)render();
+ });
+}
 function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla()}
 document.addEventListener('click',ev=>{
  if(!ev.target.closest('#v-datos'))return;
