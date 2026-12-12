@@ -469,7 +469,6 @@ function dragToClose(sh,panelSel,close){
 const skel=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
 const errBox=()=>'<div class="msg">No se han podido cargar los datos ahora mismo.<br><button type="button" data-act="retry">Reintentar</button></div>';
 /* Escudos de equipos de Copa fuera de primera: se buscan en TheSportsDB por nombre (una vez, con caché) */
-const COPA_ICO='copa.png';
 const BK='cycBadges2';let bc={};try{bc=JSON.parse(localStorage.getItem(BK)||'{}')}catch(e){}
 const badgeReq=new Map();
 function badgeFor(name){
@@ -490,7 +489,7 @@ function fillCopaBadges(){
  const names=[...new Set(teams.map(t=>t.name))];if(!names.length)return;
  Promise.all(names.map(n=>badgeFor(n).then(u=>[n,u]))).then(res=>{
   let changed=false;
-  res.forEach(([n,u])=>{const url=u||COPA_ICO;[...S.svq,...(S.events||[])].forEach(e=>[e.home,e.away].forEach(t=>{if(t&&t.name===n&&!t.logo){t.logo=url;changed=true}}))});
+  res.forEach(([n,u])=>{if(!u)return;[...S.svq,...(S.events||[])].forEach(e=>[e.home,e.away].forEach(t=>{if(t&&t.name===n&&!t.logo){t.logo=u;changed=true}}))});
   if(changed)render();
  });
 }
