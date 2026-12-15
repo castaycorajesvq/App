@@ -32,7 +32,7 @@ function parseEv(e,comp){
  const side=k=>{const x=cs.find(z=>z.homeAway===k)||{};const t=x.team||{};return{id:String(t.id||''),name:t.shortDisplayName||t.displayName||t.name||'',full:t.displayName||'',abbr:t.abbreviation||'',logo:logoOf(t),score:scoreOf(x),pso:(x.shootoutScore??null),color:t.color?'#'+String(t.color).replace('#',''):'',alt:t.alternateColor?'#'+String(t.alternateColor).replace('#',''):''}};
  const st=(c.status||e.status||{});const ty=st.type||{};
  const det=(c.details||[]).filter(d=>d.scoringPlay).map(d=>({team:String((d.team||{}).id||''),min:(d.clock||{}).displayValue||'',who:((d.athletesInvolved||[])[0]||{}).displayName||'',og:!!d.ownGoal,pen:!!d.penaltyKick}));
- return{id:String(e.id),date:new Date(e.date||c.date),state:(ty.completed||/FINAL|FULL/i.test(ty.name||''))?'post':(ty.state||'pre'),done:!!ty.completed,detail:ty.shortDetail||ty.detail||'',clock:st.displayClock||'',period:st.period||0,home:side('home'),away:side('away'),venue:(c.venue||{}).fullName||'',comp:comp?comp.name:'LaLiga',lg:comp?comp.lg:'esp.1',goals:det};
+ return{id:String(e.id),date:new Date(e.date||c.date),state:(ty.completed||/FINAL|FULL/i.test(ty.name||'')||/^(FT|AET)|FT-PEN/i.test(ty.shortDetail||ty.detail||'')||(ty.state==='in'&&Date.now()-new Date(e.date||c.date)>210*6e4))?'post':(ty.state||'pre'),done:!!ty.completed,detail:ty.shortDetail||ty.detail||'',clock:st.displayClock||'',period:st.period||0,home:side('home'),away:side('away'),venue:(c.venue||{}).fullName||'',comp:comp?comp.name:'LaLiga',lg:comp?comp.lg:'esp.1',goals:det};
 }
 const statOf=(e,...ns)=>{for(const n of ns){const s=(e.stats||[]).find(x=>x.name===n||x.type===n);if(s&&s.value!=null)return +s.value}return 0};
 function parseStandings(j){
