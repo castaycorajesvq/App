@@ -501,9 +501,20 @@ async function fillPens(){
  for(const e of list){
   try{
    const j=await get(`${B}/site/v2/sports/soccer/${e.lg}/summary?event=${encodeURIComponent(e.id)}`);
-   const t=JSON.stringify(j);const i=t.search(/penal/i);if(i<0)continue;
-   const ms=[...t.slice(i,i+400).matchAll(/(\d+)\((\d+)\)/g)];
-   if(ms.length>=2){e.home.pso=+ms[0][2];e.away.pso=+ms[1][2];changed=true}
+   const ha={};
+   ((j.header&&j.header.competitions&&j.header.competitions[0]&&j.header.competitions[0].competitors)||[]).forEach(c=>{const n=c.team&&(c.team.displayName||c.team.name);if(n)ha[n]=c.homeAway});
+   const sideOf=n=>{if(!n)return null;for(const k in ha){if(n===k||k.includes(n)||n.includes(k))return ha[k]}return null};
+   const cnt={home:0,away:0},seen=new Set();
+   const walk=o=>{
+    if(!o||typeof o!=='object')return;
+    if(Array.isArray(o)){o.forEach(walk);return}
+    if(o.type&&o.type.type==='penalty---scored'&&o.period&&o.period.number===5&&o.id!=null){
+     if(!seen.has(o.id)){seen.add(o.id);const s=sideOf(o.team&&o.team.displayName);if(s)cnt[s]++}
+    }
+    for(const k in o)walk(o[k]);
+   };
+   walk(j);
+   if(cnt.home+cnt.away>0){e.home.pso=cnt.home;e.away.pso=cnt.away;changed=true}
   }catch(_){}
  }
  if(changed)render();
