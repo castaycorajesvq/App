@@ -64,9 +64,14 @@ async function loadCore(){
 }
 async function loadSvq(){
  const urls=[];COMPS.forEach(c=>{urls.push([c,`${B}/site/v2/sports/soccer/${c.lg}/teams/${SVQ}/schedule`]);urls.push([c,`${B}/site/v2/sports/soccer/${c.lg}/teams/${SVQ}/schedule?fixture=true`])});
+ // marcador de Copa de ayer, hoy y mañana: recoge el partido aunque el calendario del equipo no lo traiga
+ const cp=COMPS.find(c=>c.lg==='esp.copa_del_rey');if(cp)for(let o=-1;o<=1;o++)urls.push([cp,`${B}/site/v2/sports/soccer/${cp.lg}/scoreboard?dates=${ymd(new Date(Date.now()+o*864e5))}`]);
  const res=await Promise.allSettled(urls.map(([,u])=>get(u)));
  const map=new Map();
- res.forEach((r,i)=>{if(r.status!=='fulfilled')return;(r.value.events||[]).forEach(e=>{const p=parseEv(e,urls[i][0]);const old=map.get(p.id);if(!old||(p.state!=='pre'&&old.state==='pre'))map.set(p.id,p)})});
+ const rank={pre:0,in:1,post:2};
+ res.forEach((r,i)=>{if(r.status!=='fulfilled')return;(r.value.events||[]).forEach(e=>{const p=parseEv(e,urls[i][0]);if(!(p.home.id===SVQ||p.away.id===SVQ||/^sevilla/i.test(p.home.name+' '+p.home.full)||/^sevilla/i.test(p.away.name+' '+p.away.full)))return;const old=map.get(p.id);if(!old||(rank[p.state]??0)>(rank[old.state]??0))map.set(p.id,p)})});
+ // si alguna petición falla, conserva los partidos que ya teníamos (con su tanda de penaltis)
+ S.svq.forEach(o=>{const n=map.get(o.id);if(!n)map.set(o.id,o);else if(n.home.pso==null&&o.home.pso!=null){n.home.pso=o.home.pso;n.away.pso=o.away.pso}});
  // los partidos de liga del marcador en vivo mandan sobre el calendario
  S.events.forEach(e=>{if(e.home.id===SVQ||e.away.id===SVQ)map.set(e.id,e)});
  if(map.size)S.svq=[...map.values()].sort((x,y)=>x.date-y.date);
