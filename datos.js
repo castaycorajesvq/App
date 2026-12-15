@@ -264,7 +264,7 @@ function pulseHtml(){
  if(!pl.length)return '';
  const n=pl.length,step=34,W=Math.max(n*step+40,340),H=160,y0=78;
  let d=`M0 ${y0} L20 ${y0}`,beats='',x=20;
- pl.forEach((e,i)=>{const r=res(e),gd=Math.abs(us(e).score-rival(e).score),amp=Math.min(58,24+gd*11),cx=x+step/2;
+ pl.forEach((e,i)=>{const pr=penRes(e),r=pr||res(e),gd=pr?1:Math.abs(us(e).score-rival(e).score),amp=Math.min(58,24+gd*11),cx=x+step/2;
   if(r==='W')d+=` L${cx-8} ${y0} L${cx-5} ${y0+6} L${cx-1} ${y0-amp} L${cx+3} ${y0+14} L${cx+6} ${y0} L${x+step} ${y0}`;
   else if(r==='D')d+=` L${cx-8} ${y0} L${cx-4} ${y0-9} L${cx} ${y0+5} L${cx+4} ${y0-3} L${cx+7} ${y0} L${x+step} ${y0}`;
   else d+=` L${cx-8} ${y0} L${cx-4} ${y0-8} L${cx} ${y0+amp*.7} L${cx+4} ${y0-6} L${cx+7} ${y0} L${x+step} ${y0}`;
