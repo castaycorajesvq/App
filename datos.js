@@ -29,7 +29,7 @@ const scoreOf=x=>{const s=x&&x.score;if(s==null||s==='')return null;const v=type
 const logoOf=t=>t?(t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||''):'';
 function parseEv(e,comp){
  const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];
- const side=k=>{const x=cs.find(z=>z.homeAway===k)||{};const t=x.team||{};return{id:String(t.id||''),name:t.shortDisplayName||t.displayName||t.name||'',full:t.displayName||'',abbr:t.abbreviation||'',logo:logoOf(t),score:scoreOf(x),color:t.color?'#'+String(t.color).replace('#',''):'',alt:t.alternateColor?'#'+String(t.alternateColor).replace('#',''):''}};
+ const side=k=>{const x=cs.find(z=>z.homeAway===k)||{};const t=x.team||{};return{id:String(t.id||''),name:t.shortDisplayName||t.displayName||t.name||'',full:t.displayName||'',abbr:t.abbreviation||'',logo:logoOf(t),score:scoreOf(x),pso:(x.shootoutScore??null),color:t.color?'#'+String(t.color).replace('#',''):'',alt:t.alternateColor?'#'+String(t.alternateColor).replace('#',''):''}};
  const st=(c.status||e.status||{});const ty=st.type||{};
  const det=(c.details||[]).filter(d=>d.scoringPlay).map(d=>({team:String((d.team||{}).id||''),min:(d.clock||{}).displayValue||'',who:((d.athletesInvolved||[])[0]||{}).displayName||'',og:!!d.ownGoal,pen:!!d.penaltyKick}));
  return{id:String(e.id),date:new Date(e.date||c.date),state:ty.state||'pre',done:!!ty.completed,detail:ty.shortDetail||ty.detail||'',clock:st.displayClock||'',period:st.period||0,home:side('home'),away:side('away'),venue:(c.venue||{}).fullName||'',comp:comp?comp.name:'LaLiga',lg:comp?comp.lg:'esp.1',goals:det};
@@ -185,7 +185,7 @@ function matchRow(e){
  const H=e.home,A=e.away,c1=teamColor(H),c2=teamColor(A),t1=lum(c1)>.45?'#140f0d':'#fff',t2=lum(c2)>.45?'#140f0d':'#fff';
  const svq=H.id===SVQ||A.id===SVQ||/^sevilla/i.test(H.name)||/^sevilla/i.test(A.name);
  const win=e.state==='post'&&H.score!=null?(H.score>A.score?'wh':H.score<A.score?'wa':'dr'):'';
- const mid=e.state==='pre'?`<div class="sc t">${hm(e.date)}</div><small>${fD(e.date,{weekday:'short'}).replace('.','')}</small>`:`<div class="sc">${H.score??0}<i>-</i>${A.score??0}</div><small>${esc(status(e))}</small>`;
+ const mid=e.state==='pre'?`<div class="sc t">${hm(e.date)}</div><small>${fD(e.date,{weekday:'short'}).replace('.','')}</small>`:`<div class="sc">${H.score??0}<i>-</i>${A.score??0}</div><small>${esc(status(e))}${e.home.pso!=null&&e.away.pso!=null?` · PENALTIS ${e.home.pso}-${e.away.pso}`:''}</small>`;
  const gh=goalsLine(e,H.id),ga=goalsLine(e,A.id);
  return `<article class="mx ${e.state} ${win} ${svq?'svq':''}" ${svq&&e.state!=='pre'?`data-svq="${esc(e.id)}" data-day="${dayKey(e.date)}" role="button" tabindex="0" aria-label="Ver resumen del partido del Sevilla"`:''} style="--c1:${esc(c1)};--c2:${esc(c2)};--t1:${t1};--t2:${t2}">
  <div class="sd h">${H.logo?`<img class="wm" src="${esc(H.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="cr">${img(H.logo,H.name)}</span><b>${esc(abbrOf(H))}</b>${gh?`<em>${gh}</em>`:''}</div>
@@ -227,7 +227,7 @@ function nextOrLive(){const l=S.svq.find(e=>e.state==='in');if(l)return l;return
 function recentPost(){const now=Date.now();return S.svq.filter(e=>e.state==='post'&&+e.date<=now&&+e.date+26*36e5>now).sort((a,b)=>b.date-a.date)[0]}
 function resultHero(e){const h=e.home,a=e.away,r=res(e);
  return `<div class="hero"><div class="k">Resultado final</div>
- <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${h.score??0}<span style="opacity:.5"> - </span>${a.score??0}<small>${esc(r?RES[r].toUpperCase():'FINAL')}</small></div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
+ <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${h.score??0}<span style="opacity:.5"> - </span>${a.score??0}<small>${esc(r?RES[r].toUpperCase():'FINAL')}${h.pso!=null&&a.pso!=null?` · PENALTIS ${h.pso}-${a.pso}`:''}</small></div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  <div class="wh">${fD(e.date,{weekday:'long',day:'numeric',month:'long'})} · ${hm(e.date)}${e.venue?' · '+esc(e.venue):''}</div></div>`}
 function heroHtml(){
  const rec=recentPost();if(rec&&!S.svq.some(e=>e.state==='in'))return resultHero(rec);
