@@ -227,6 +227,8 @@ const rival=e=>e.home.id===SVQ?e.away:e.home;
 const us=e=>e.home.id===SVQ?e.home:e.away;
 const res=e=>{if(e.state!=='post'||us(e).score==null)return null;const f=us(e).score,c=rival(e).score;return f>c?'W':f<c?'L':'D'};
 const RES={W:'Victoria',D:'Empate',L:'Derrota'};
+// tras tanda de penaltis: sello de victoria o derrota por penaltis
+const penRes=e=>{const f=us(e).pso,c=rival(e).pso;return(res(e)==='D'&&f!=null&&c!=null&&f!==c)?(f>c?'W':'L'):null};
 let sel=null;
 function nextOrLive(){const l=S.svq.find(e=>e.state==='in');if(l)return l;return S.svq.find(e=>e.state==='pre'&&+e.date>Date.now()-3*36e5)}
 function recentPost(){const now=Date.now();return S.svq.filter(e=>e.state==='post'&&+e.date<=now&&+e.date+26*36e5>now).sort((a,b)=>b.date-a.date)[0]}
@@ -285,7 +287,7 @@ function ticket(e){
  return `<button class="tk ${home?'':'away'} ${sel===e.id?'on':''}" type="button" data-id="${esc(e.id)}" aria-label="${esc((home?'Sevilla contra ':'Sevilla en campo del ')+R.full)}">
  <span class="stub">${fD(e.date,{month:'short'}).replace('.','')}<b>${fD(e.date,{day:'numeric'})}</b>${fD(e.date,{weekday:'short'}).replace('.','')}</span>
  <span class="bd"><span class="cp">${esc(e.comp)}</span><span class="rv">${img(R.logo,R.name)}${esc(R.name)}</span><span class="res">${main}</span><span class="vn">${esc(e.venue||(home?'Ramón Sánchez-Pizjuán':''))}</span></span>
- ${r?`<span class="stamp ${r}">${RES[r].toUpperCase()}</span><span class="vchip" data-play="1">${PLAY}Resumen</span>`:live?'<span class="stamp N">EN JUEGO</span>':''}</button>`;
+ ${r?`<span class="stamp ${penRes(e)||r}">${penRes(e)?RES[penRes(e)].toUpperCase()+'<br>PENALTIS':RES[r].toUpperCase()}</span><span class="vchip" data-play="1">${PLAY}Resumen</span>`:live?'<span class="stamp N">EN JUEGO</span>':''}</button>`;
 }
 function renderSevilla(){
  const el=$('d-sevilla');
