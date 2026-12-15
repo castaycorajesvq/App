@@ -76,7 +76,7 @@ async function refresh(force){
  if(S.loading)return;S.loading=true;
  try{await loadCore();if(force||S.view==='sevilla'||!S.svq.length||Date.now()-S.svqAt>6e5||anyLive())await loadSvq();S.err=null;S.at=new Date()}
  catch(e){S.err=e}
- S.loading=false;render();schedule();fillCopaBadges();
+ S.loading=false;render();schedule();fillCopaBadges();fillPens();
 }
 const anyLive=()=>S.events.some(e=>e.state==='in')||S.svq.some(e=>e.state==='in');
 function schedule(){clearTimeout(S.timer);if(!S.view)return;S.timer=setTimeout(()=>{if(document.visibilityState==='visible')refresh();else schedule()},anyLive()?30000:300000)}
@@ -493,6 +493,20 @@ function fillCopaBadges(){
   res.forEach(([n,u])=>{if(!u)return;[...S.svq,...(S.events||[])].forEach(e=>[e.home,e.away].forEach(t=>{if(t&&t.name===n&&!t.logo){t.logo=u;changed=true}}))});
   if(changed)render();
  });
+}
+/* Tanda de penaltis: si el marcador de ESPN no la trae, se lee del resumen del partido (texto "Penaltis A 0(4), B 0(5)") */
+async function fillPens(){
+ const list=[...S.svq,...(S.events||[])].filter(e=>e.state==='post'&&e.lg==='esp.copa_del_rey'&&e.home.pso==null&&e.home.score!=null&&e.home.score===e.away.score);
+ let changed=false;
+ for(const e of list){
+  try{
+   const j=await get(`${B}/site/v2/sports/soccer/${e.lg}/summary?event=${encodeURIComponent(e.id)}`);
+   const t=JSON.stringify(j);const i=t.search(/penal/i);if(i<0)continue;
+   const ms=[...t.slice(i,i+400).matchAll(/(\d+)\((\d+)\)/g)];
+   if(ms.length>=2){e.home.pso=+ms[0][2];e.away.pso=+ms[1][2];changed=true}
+  }catch(_){}
+ }
+ if(changed)render();
 }
 function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla()}
 document.addEventListener('click',ev=>{
