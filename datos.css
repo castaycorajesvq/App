@@ -406,3 +406,4 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
 .duel .din,.sheet .in{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .dyr{transform:translateZ(0)}
 .stamp{text-align:center}
+.sheet .mid .pens{display:block;margin-top:4px;font-size:13px;letter-spacing:.06em;opacity:.85;text-transform:uppercase}

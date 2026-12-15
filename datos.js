@@ -313,7 +313,7 @@ function openSheet(id,play){
  const h=e.home,a=e.away,r=res(e);
  sheet.innerHTML=`<div class="in"><div class="grab"></div><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="hero" style="padding:8px 0 4px"><div class="k">${esc(e.comp)} · ${fD(e.date,{weekday:'long',day:'numeric',month:'long'})}</div>
- <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${e.state==='pre'?hm(e.date):`${h.score??0} - ${a.score??0}`}<small>${e.state==='pre'?'HORA':r?RES[r].toUpperCase():esc(status(e))}</small></div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
+ <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${e.state==='pre'?hm(e.date):`${h.score??0} - ${a.score??0}`}<small>${e.state==='pre'?'HORA':penRes(e)?RES[penRes(e)].toUpperCase()+' EN PENALTIS':r?RES[r].toUpperCase():esc(status(e))}</small>${h.pso!=null&&a.pso!=null&&e.state==='post'?`<small class="pens">Penaltis ${h.pso} - ${a.pso}</small>`:''}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${e.venue?`<div class="wh">${esc(e.venue)}</div>`:''}
  ${radioBtn(e,e.state==='in')}</div>
  <div id="sx">${e.state==='pre'?'':'<div class="skel"></div><div class="skel"></div>'}</div></div>`;
