@@ -243,11 +243,43 @@ function heroHtml(){
  const live=e.state==='in',h=e.home,a=e.away;
  const mid=live?`${h.score??0}<span style="opacity:.5"> - </span>${a.score??0}<small>${esc(status(e))}</small>`:`VS<small>${esc(e.comp.toUpperCase())}</small>`;
  const evs=live?e.goals.map(g=>`<div>⚽ ${esc(g.min)} ${esc(g.who)}${g.pen?' (p)':''}${g.og?' (pp)':''} · ${g.team===h.id?esc(h.name):esc(a.name)}</div>`).join(''):'';
- return `<div class="hero"><div class="k">${live?'<span class="live">EN DIRECTO</span>':'Próximo partido'}</div>
+ const vq=e.venue||(h.full||h.name)+' estadio',vb=venueCache()[vq];
+ return `<div class="hero hv" data-venue="${esc(vq)}"><div class="hbg${vb&&vb.u?' in':''}"${vb&&vb.u?` style="background-image:url('${esc(vb.u)}')"`:''}></div>${vb&&vb.f?credit(vb.f):''}<div class="k">${live?'<span class="live">EN DIRECTO</span>':'Próximo partido'}</div>
  <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid"${live?' data-act="stadium" role="button" tabindex="0" aria-label="Abrir modo estadio"':''}>${mid}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${live?`<div class="ev">${evs}</div>`:`<div class="cd" id="cd" data-t="${+e.date}"></div>`}
- <div class="wh">${fD(e.date,{weekday:'long',day:'numeric',month:'long'})} · ${hm(e.date)}${e.venue?' · '+esc(e.venue):''}</div>
+ ${infoHtml(e,live)}
  ${radioBtn(e,live)}</div>`;
+}
+// bloque visual de día, hora y estadio
+function infoHtml(e,live){
+ const d=e.date,t=new Date(),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+ const rel=live?'AHORA':dd===0?'HOY':dd===1?'MAÑANA':dd>1&&dd<7?fD(d,{weekday:'long'}).toUpperCase():`EN ${dd} DÍAS`;
+ const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+ const home=svqSide(e)==='home';
+ return `<div class="info${live?' on':''}">
+  <div class="ib dt"><small>${esc(fD(d,{weekday:'short'}).replace('.','').toUpperCase())}</small><b>${d.getDate()}</b><small>${esc(fD(d,{month:'short'}).replace('.','').toUpperCase())}</small></div>
+  <div class="ib tm"><small class="rl">${esc(rel)}</small><b>${hm(d)}</b><small>HORA</small></div>
+  <div class="ib vn">${pin}<b>${esc(e.venue||'Estadio por confirmar')}</b><small>${home?'EN CASA':'FUERA DE CASA'}</small></div>
+ </div>`;
+}
+const credit=f=>`<a class="hcr" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a>`;
+const VK='cycVenue1';
+const venueCache=()=>{try{return JSON.parse(localStorage.getItem(VK)||'{}')}catch(_){return{}}};
+async function fillVenueBg(){
+ const hv=document.querySelector('.hero.hv');if(!hv)return;const q=hv.dataset.venue;if(!q)return;
+ const c=venueCache();
+ if(!(q in c)){
+  try{
+   const u=`https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=pageimages&piprop=thumbnail|name&pithumbsize=1280&pilicense=free`;
+   const j=await (await fetch(u)).json();
+   const ps=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).filter(p=>p.thumbnail&&p.pageimage&&!/\.svg$/i.test(p.pageimage)&&!/escudo|logo|crest|badge/i.test(p.pageimage));
+   c[q]=ps[0]?{u:ps[0].thumbnail.source,f:ps[0].pageimage}:{};
+  }catch(_){return}
+  try{localStorage.setItem(VK,JSON.stringify(c))}catch(_){}
+ }
+ const v=c[q],el=document.querySelector('.hero.hv'),bg=el&&el.querySelector('.hbg');
+ if(!bg||!v||!v.u||bg.classList.contains('in'))return;
+ const im=new Image();im.onload=()=>{bg.style.backgroundImage=`url('${v.u}')`;requestAnimationFrame(()=>bg.classList.add('in'));if(!el.querySelector('.hcr'))el.insertAdjacentHTML('afterbegin',credit(v.f))};im.src=v.u;
 }
 let wasOpen=null;
 const stOn=()=>{const o=document.getElementById('stadium');return o&&!o.hidden};
@@ -296,7 +328,7 @@ function renderSevilla(){
  el.innerHTML=`<div class="stage">${heroHtml()}${pulseHtml()}
  <div class="tix"><h3>Las entradas</h3><p class="s">Desliza: a la izquierda lo jugado, a la derecha lo que viene. Toca una para ver el partido.</p>
  <div class="trow" id="trow">${S.svq.map(ticket).join('')}</div></div></div>`;
- cdTick();
+ cdTick();fillVenueBg();
  const row=$('trow');
  if(sl!=null)row.scrollLeft=sl;else{const n=nextOrLive();const t=n&&row.querySelector(`[data-id="${CSS.escape(n.id)}"]`);if(t)row.scrollLeft=t.offsetLeft-row.clientWidth/2+t.clientWidth/2}
  const ecg=$('ecg');if(ecg&&sl==null){ecg.scrollLeft=ecg.scrollWidth;const p=$('ecgp');if(p&&p.getTotalLength&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.8s ease-out';p.style.strokeDashoffset=0}}
