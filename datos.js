@@ -126,7 +126,8 @@ function pickCurrent(cl){
  const live=cl.find(c=>c.some(e=>e.state==='in'));if(live)return live;
  const on=cl.find(c=>now>=first(c)&&now<=last(c));if(on)return on;
  const past=cl.filter(c=>last(c)<now).pop(),next=cl.find(c=>first(c)>now);
- if(past&&next)return (now-last(past))<(first(next)-now)?past:next;
+ // la jornada terminada se mantiene hasta el final del día de su último partido; al día siguiente, la próxima
+ if(past&&next){const d=new Date(+past[past.length-1].date);const eod=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);return now<+eod?past:next}
  return past||next||cl[cl.length-1];
 }
 function roundNo(c){
@@ -167,9 +168,10 @@ function merged(n){
   if(best){used.add(best.id);return Object.assign({},best,{video:t.video})}return t}).sort((a,b)=>a.date-b.date);
 }
 function currentRound(){
+ const today=new Date().toDateString();if(J.n0&&J.n0d!==today){if(J.n===J.n0)J.n=0;J.n0=0}
  if(J.n0)return J.n0;
  const cl=clustersOf(S.events);if(!cl.length)return 0;
- const n=roundNo(pickCurrent(cl));if(n>=1&&n<=38){J.n0=n;if(!J.n)J.n=n}return J.n0;
+ const n=roundNo(pickCurrent(cl));if(n>=1&&n<=38){J.n0=n;J.n0d=today;if(!J.n)J.n=n}return J.n0;
 }
 async function goRound(n){
  J.busy=true;renderJornada();
