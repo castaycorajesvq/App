@@ -170,10 +170,17 @@ function merged(n){
 function currentRound(){
  const today=new Date().toDateString();if(J.n0&&J.n0d!==today){if(J.n===J.n0)J.n=0;J.n0=0}
  if(J.n0)return J.n0;
- const cl=clustersOf(S.events);if(!cl.length)return 0;
- const pc=pickCurrent(cl);let n=roundNo(pc);
- // si la jornada elegida ya terminó antes de hoy (la siguiente cae fuera de los días cargados), pasar a la siguiente
- if(pc&&pc.every(e=>e.state==='post')){const d=new Date(+pc[pc.length-1].date);if(Date.now()>=+new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))n=Math.min(38,n+1)}
+ const ev=S.events||[];if(!ev.length||!S.standings)return 0;
+ // 1) partido en juego → su jornada; 2) jornada con partidos terminados hoy → esa;
+ // 3) si no, la jornada del primer partido pendiente (contada desde ese partido, sin mezclar con la anterior)
+ const live=ev.filter(e=>e.state==='in');
+ const todayPost=ev.filter(e=>e.state==='post'&&new Date(+e.date).toDateString()===today);
+ const pre=ev.filter(e=>e.state==='pre'&&+e.date>Date.now()-3*36e5).sort((x,y)=>x.date-y.date);
+ let n=0;
+ if(live.length)n=roundNo(live);
+ else if(todayPost.length)n=roundNo(todayPost);
+ else if(pre.length)n=roundNo(clustersOf(pre)[0]);
+ if(!(n>=1&&n<=38)){const cl=clustersOf(ev);if(cl.length)n=roundNo(pickCurrent(cl))}
  if(n>=1&&n<=38){J.n0=n;J.n0d=today;if(!J.n)J.n=n}return J.n0;
 }
 async function goRound(n){
