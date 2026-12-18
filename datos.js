@@ -32,7 +32,7 @@ function parseEv(e,comp){
  const side=k=>{const x=cs.find(z=>z.homeAway===k)||{};const t=x.team||{};return{id:String(t.id||''),name:t.shortDisplayName||t.displayName||t.name||'',full:t.displayName||'',abbr:t.abbreviation||'',logo:logoOf(t),score:scoreOf(x),pso:(x.shootoutScore??null),color:t.color?'#'+String(t.color).replace('#',''):'',alt:t.alternateColor?'#'+String(t.alternateColor).replace('#',''):''}};
  const st=(c.status||e.status||{});const ty=st.type||{};
  const det=(c.details||[]).filter(d=>d.scoringPlay).map(d=>({team:String((d.team||{}).id||''),min:(d.clock||{}).displayValue||'',who:((d.athletesInvolved||[])[0]||{}).displayName||'',og:!!d.ownGoal,pen:!!d.penaltyKick}));
- return{id:String(e.id),date:new Date(e.date||c.date),state:(ty.completed||/FINAL|FULL/i.test(ty.name||'')||/^(FT|AET)|FT-PEN/i.test(ty.shortDetail||ty.detail||'')||(ty.state==='in'&&Date.now()-new Date(e.date||c.date)>210*6e4))?'post':(ty.state||'pre'),done:!!ty.completed,detail:ty.shortDetail||ty.detail||'',clock:st.displayClock||'',period:st.period||0,home:side('home'),away:side('away'),venue:(c.venue||{}).fullName||'',comp:comp?comp.name:'LaLiga',lg:comp?comp.lg:'esp.1',goals:det};
+ return{id:String(e.id),date:new Date(e.date||c.date),state:(ty.completed||/FINAL|FULL/i.test(ty.name||'')||/^(FT|AET)|FT-PEN/i.test(ty.shortDetail||ty.detail||'')||(ty.state==='in'&&Date.now()-new Date(e.date||c.date)>210*6e4))?'post':(ty.state||'pre'),done:!!ty.completed,detail:ty.shortDetail||ty.detail||'',clock:st.displayClock||'',period:st.period||0,home:side('home'),away:side('away'),venue:(c.venue||{}).fullName||'',city:((c.venue||{}).address||{}).city||'',comp:comp?comp.name:'LaLiga',lg:comp?comp.lg:'esp.1',goals:det};
 }
 const statOf=(e,...ns)=>{for(const n of ns){const s=(e.stats||[]).find(x=>x.name===n||x.type===n);if(s&&s.value!=null)return +s.value}return 0};
 function parseStandings(j){
@@ -244,23 +244,47 @@ function heroHtml(){
  const mid=live?`${h.score??0}<span style="opacity:.5"> - </span>${a.score??0}<small>${esc(status(e))}</small>`:`VS<small>${esc(e.comp.toUpperCase())}</small>`;
  const evs=live?e.goals.map(g=>`<div>⚽ ${esc(g.min)} ${esc(g.who)}${g.pen?' (p)':''}${g.og?' (pp)':''} · ${g.team===h.id?esc(h.name):esc(a.name)}</div>`).join(''):'';
  const vq=e.venue||(h.full||h.name)+' estadio',vb=venueCache()[vq];
- return `<div class="hero hv" data-venue="${esc(vq)}"><div class="hbg${vb&&vb.u?' in':''}"${vb&&vb.u?` style="background-image:url('${esc(vb.u)}')"`:''}></div>${vb&&vb.f?credit(vb.f):''}<div class="k">${live?'<span class="live">EN DIRECTO</span>':'Próximo partido'}</div>
+ return `<div class="hero hv" data-venue="${esc(vq)}"><div class="hbg${vb&&vb.u?' in':''}"${vb&&vb.u?` style="background-image:url('${esc(vb.u)}')"`:''}></div>${vb&&vb.f?credit(vb.f):''}<div class="k">${live?'<span class="live">EN DIRECTO</span>':'Próximo partido'}</div>${e.venue?`<div class="vnl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>${esc(e.venue)}</div>`:''}
  <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid"${live?' data-act="stadium" role="button" tabindex="0" aria-label="Abrir modo estadio"':''}>${mid}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${live?`<div class="ev">${evs}</div>`:`<div class="cd" id="cd" data-t="${+e.date}"></div>`}
  ${infoHtml(e,live)}
  ${radioBtn(e,live)}</div>`;
 }
-// bloque visual de día, hora y estadio (compacto)
+// bloque de día, hora y tiempo previsto
 function infoHtml(e,live){
- const d=e.date,t=new Date(),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
- const rel=live?'HOY':dd===0?'HOY':dd===1?'MAÑANA':'';
- const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
- const wd=fD(d,{weekday:'short'}).replace('.','').toUpperCase(),mo=fD(d,{month:'short'}).replace('.','').toUpperCase();
- return `<div class="info${live?' on':''}">
-  <div class="ib dt">${rel?`<small class="rl">${rel}</small>`:`<small>${esc(wd)}</small>`}<b>${d.getDate()}<i>${esc(mo)}</i></b></div>
-  <div class="ib tm"><small>${live?'EN JUEGO':'HORA'}</small><b>${hm(d)}</b></div>
-  <div class="ib vn">${pin}<div><b>${esc(e.venue||'Estadio por confirmar')}</b><small>${svqSide(e)==='home'?'EN CASA':'FUERA'}</small></div></div>
+ const d=e.date,wd=fD(d,{weekday:'short'}).replace('.','').toUpperCase(),mo=fD(d,{month:'short'}).replace('.','').toUpperCase();
+ const w=wxCache()[wxKey(e)];
+ return `<div class="info${live?' on':''}" data-wx="${esc(e.id)}">
+  <div class="ib dt"><small>${esc(wd)}</small><b>${d.getDate()}<i>${esc(mo)}</i></b></div>
+  <div class="ib tm"><small>${live?'EN JUEGO':'&nbsp;'}</small><b>${hm(d)}</b></div>
+  <div class="ib wx">${w&&w.t!=null?wxHtml(w):'<span class="wx0">—</span>'}</div>
  </div>`;
+}
+// tiempo (Open-Meteo, sin clave)
+const WK='cycWx1';
+const wxCache=()=>{try{return JSON.parse(localStorage.getItem(WK)||'{}')}catch(_){return{}}};
+const wxKey=e=>e.id+'@'+Math.floor(Date.now()/36e5);
+const WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',pc:'<path d="M8 4.5v1.5M3.5 9H5M4.8 5.8l1 1M12.2 5.8l-1 1"/><path d="M5.6 11.5a3.5 3.5 0 0 1 6.4-2.6"/><path d="M7 20h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 20z"/>',cloud:'<path d="M7 19h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.8A3.6 3.6 0 0 0 7 19z"/>',fog:'<path d="M7 14h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M4 18h16M6 21h12"/>',rain:'<path d="M7 15h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',snow:'<path d="M7 15h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 19h.01M12 21h.01M16 19h.01"/>',storm:'<path d="M7 14h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M12.5 15l-2.5 4h3l-2 3"/>'};
+const wxKind=(c,day)=>c===0||c===1?(day?'sun':'moon'):c===2?'pc':c===3?'cloud':c<=48?'fog':c<=67||(c>=80&&c<=82)?'rain':c<=77||c===85||c===86?'snow':'storm';
+const WXT={sun:'Despejado',moon:'Despejado',pc:'Nubes y claros',cloud:'Nublado',fog:'Niebla',rain:'Lluvia',snow:'Nieve',storm:'Tormenta'};
+const wxHtml=w=>{const k=wxKind(w.c,w.d);return `<svg class="wi ${k}" viewBox="0 0 24 24" role="img" aria-label="${WXT[k]}">${WXI[k]}</svg><div><b>${Math.round(w.t)}°</b><small>${WXT[k].toUpperCase()}${w.p>=30?` · ${w.p}%`:''}</small></div>`};
+async function fillWeather(){
+ const el=document.querySelector('.info[data-wx]');if(!el)return;
+ const e=S.svq.find(x=>x.id===el.dataset.wx);if(!e)return;
+ if(+e.date-Date.now()>15*864e5)return;
+ const c=wxCache(),k=wxKey(e);if(c[k])return;
+ try{
+  const q=e.city||e.venue||(e.home.full||e.home.name);
+  const g=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=es&countryCode=ES`)).json();
+  const r=(g.results||[])[0];if(!r)return;
+  const f=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${r.latitude}&longitude=${r.longitude}&hourly=temperature_2m,weather_code,precipitation_probability,is_day&timezone=UTC&forecast_days=16`)).json();
+  const ts=(f.hourly&&f.hourly.time)||[];if(!ts.length)return;
+  const target=+e.date;let bi=0,bd=Infinity;ts.forEach((t,i)=>{const dd=Math.abs(Date.parse(t+'Z')-target);if(dd<bd){bd=dd;bi=i}});
+  if(bd>2*36e5)return;
+  const h=f.hourly;const w={t:h.temperature_2m[bi],c:h.weather_code[bi],p:(h.precipitation_probability||[])[bi]||0,d:!!(h.is_day||[])[bi]};
+  const n={};n[k]=w;try{localStorage.setItem(WK,JSON.stringify(n))}catch(_){}
+  const box=document.querySelector('.info[data-wx] .wx');if(box)box.innerHTML=wxHtml(w);
+ }catch(_){}
 }
 const credit=f=>`<a class="hcr" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a>`;
 const VK='cycVenue2';
@@ -303,6 +327,9 @@ function stadium(){const e=S.svq.find(x=>x.state==='in');if(!e){const o=document
  o.hidden=false}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-act=stadium]'))stadium()});
 function cdTick(){if(stOn())stadium();const n=S.view==='sevilla'&&nextOrLive();if(n){const o=radioOpen(n);if(wasOpen!==null&&o!==wasOpen){wasOpen=o;renderSevilla();return}wasOpen=o}const el=$('cd');if(!el)return;let s=Math.max(0,Math.floor((+el.dataset.t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60),x=s%60;const p=n=>String(n).padStart(2,'0');el.innerHTML=[[d,'días'],[p(h),'horas'],[p(m),'min'],[p(x),'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}
+let ecgUser=null;
+// el pulso se abre con el último partido a la vista
+function focusEcg(){const go=()=>{const ecg=$('ecg');if(!ecg||!ecg.clientWidth)return;ecg.scrollLeft=ecgUser!=null?ecgUser:ecg.scrollWidth};go();requestAnimationFrame(go);setTimeout(go,350)}
 function pulseHtml(){
  const pl=S.svq.filter(e=>res(e));
  if(!pl.length)return '';
@@ -340,10 +367,10 @@ function renderSevilla(){
  el.innerHTML=`<div class="stage">${heroHtml()}${pulseHtml()}
  <div class="tix"><h3>Las entradas</h3><p class="s">Desliza: a la izquierda lo jugado, a la derecha lo que viene. Toca una para ver el partido.</p>
  <div class="trow" id="trow">${S.svq.map(ticket).join('')}</div></div></div>`;
- cdTick();fillVenueBg();
+ cdTick();fillVenueBg();fillWeather();
  const row=$('trow');
  if(sl!=null)row.scrollLeft=sl;else{const n=nextOrLive();const t=n&&row.querySelector(`[data-id="${CSS.escape(n.id)}"]`);if(t)row.scrollLeft=t.offsetLeft-row.clientWidth/2+t.clientWidth/2}
- const ecg=$('ecg');if(ecg&&sl==null){ecg.scrollLeft=ecg.scrollWidth;const p=$('ecgp');if(p&&p.getTotalLength&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.8s ease-out';p.style.strokeDashoffset=0}}
+ const ecg=$('ecg');if(ecg){ecg.addEventListener('pointerdown',()=>{ecg.dataset.u=1},{passive:true});ecg.addEventListener('touchstart',()=>{ecg.dataset.u=1},{passive:true});ecg.addEventListener('scroll',()=>{if(ecg.dataset.u)ecgUser=ecg.scrollLeft},{passive:true});focusEcg()}if(ecg&&sl==null){const p=$('ecgp');if(p&&p.getTotalLength&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.8s ease-out';p.style.strokeDashoffset=0}}
 }
 
 /* ---------- ficha del partido ---------- */
@@ -587,7 +614,7 @@ function jSticky(){jq=false;const jn=$('jnav'),st=$('stabs');if(!jn||!st)return;
  const top=st.getBoundingClientRect().bottom;jn.classList.toggle('mini',scrollY>60&&jn.getBoundingClientRect().top<=top+1)}
 addEventListener('scroll',()=>{if(S.view==='jornada'&&!jq){jq=true;requestAnimationFrame(jSticky)}},{passive:true});
 window.CYCDatos={show(v){
- S.view=v;clearInterval(S.tick);
+ S.view=v;clearInterval(S.tick);if(v==='sevilla')ecgUser=null;
  if(!v){clearTimeout(S.timer);return}
  render();
  if(v==='sevilla')S.tick=setInterval(cdTick,1000);

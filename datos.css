@@ -457,3 +457,23 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
 @media (prefers-color-scheme: light){.info .dt b i{color:#8a6a5e}.info .dt .rl{color:#fff}}
 /* pulso sin descripción: el electro sube */
 .pulse h3{margin-bottom:0}.pulse .ecg{margin-top:0}
+/* ===== Estadio bajo "Próximo partido" + panel fecha · hora · tiempo ===== */
+.hero .vnl{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font:700 13px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f4ead6}
+.hero .vnl svg{width:14px;height:14px;fill:none;stroke:#e3241b;stroke-width:2.4;flex:none}
+.info{grid-template-columns:1fr 1fr 1.25fr}
+.info .ib{align-items:center;justify-content:center;padding:9px 8px}
+.info .dt{padding-left:14px}
+.info b{font-size:30px}
+.info .dt b i{font-size:15px}
+.info small{font-size:10px}
+.info .wx{flex-direction:row;gap:8px}
+.info .wx>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.info .wx small{margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.info .wi{width:32px;height:32px;flex:none;fill:none;stroke:#f4ead6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.info .wi.sun{stroke:#ffc23d}.info .wi.moon{stroke:#c9d4ff}.info .wi.rain,.info .wi.storm{stroke:#7cc4ff}
+.info .wx0{font:700 26px "Barlow Condensed",sans-serif;opacity:.4}
+@media (max-width:380px){.info b{font-size:26px}.info .wi{width:28px;height:28px}.info .wx small{font-size:9px}}
+@media (prefers-color-scheme: light){
+ .hero .vnl{color:#1a1210}
+ .info .wi{stroke:#3a2a24}.info .wi.sun{stroke:#e39a00}.info .wi.moon{stroke:#5a6aa8}.info .wi.rain,.info .wi.storm{stroke:#2a7cc4}
+}
