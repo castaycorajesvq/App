@@ -477,3 +477,26 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
  .hero .vnl{color:#1a1210}
  .info .wi{stroke:#3a2a24}.info .wi.sun{stroke:#e39a00}.info .wi.moon{stroke:#5a6aa8}.info .wi.rain,.info .wi.storm{stroke:#2a7cc4}
 }
+/* ===== Panel a sangre: números que llenan el alto ===== */
+.info{grid-template-columns:auto auto 1fr;align-items:stretch;margin:14px auto 2px;border-radius:14px}
+.info .ib{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:6px 12px}
+.info .dt{padding-left:16px}
+.info b{font:800 46px/.82 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+.info .dt .st{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.info .dt .st small{font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;margin:0;color:#fff}
+.info .dt .st small+small{color:#e3241b}
+.info .tm{flex-direction:column;gap:2px}
+.info .tm b{font-size:42px}
+.info .tm .lv{font:800 10px/1 Barlow,sans-serif;letter-spacing:.12em;color:#ff6b5e;margin:0;animation:blink 1.4s infinite}
+.info .wx{gap:6px;padding-right:12px;background:linear-gradient(90deg,transparent,#e3241b26)}
+.info .wi{width:40px;height:40px;stroke-width:1.6}
+.info .wx>div{gap:3px}
+.info .wx b{font-size:40px}
+.info .wx small{font:700 9px/1 Barlow,sans-serif;letter-spacing:.1em;margin:0;color:#e9b7a9}
+.info .wx0{font-size:40px;line-height:.82}
+@media (max-width:390px){.info b{font-size:38px}.info .tm b{font-size:35px}.info .wx b{font-size:33px}.info .wi{width:32px;height:32px}.info .ib{padding:6px 8px}.info .dt .st small{font-size:11px}}
+@media (max-width:350px){.info b{font-size:32px}.info .tm b{font-size:30px}.info .wx b{font-size:28px}.info .wx small{display:none}}
+@media (prefers-color-scheme: light){
+ .info .dt .st small{color:#1a1210}.info .dt .st small+small{color:#c8160d}
+ .info .wx{background:linear-gradient(90deg,transparent,#e3241b1a)}.info .wx small{color:#8a6a5e}
+}

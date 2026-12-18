@@ -255,8 +255,8 @@ function infoHtml(e,live){
  const d=e.date,wd=fD(d,{weekday:'short'}).replace('.','').toUpperCase(),mo=fD(d,{month:'short'}).replace('.','').toUpperCase();
  const w=wxCache()[wxKey(e)];
  return `<div class="info${live?' on':''}" data-wx="${esc(e.id)}">
-  <div class="ib dt"><small>${esc(wd)}</small><b>${d.getDate()}<i>${esc(mo)}</i></b></div>
-  <div class="ib tm"><small>${live?'EN JUEGO':'&nbsp;'}</small><b>${hm(d)}</b></div>
+  <div class="ib dt"><b>${d.getDate()}</b><span class="st"><small>${esc(wd)}</small><small>${esc(mo)}</small></span></div>
+  <div class="ib tm">${live?'<small class="lv">EN JUEGO</small>':''}<b>${hm(d)}</b></div>
   <div class="ib wx">${w&&w.t!=null?wxHtml(w):'<span class="wx0">—</span>'}</div>
  </div>`;
 }
@@ -267,7 +267,7 @@ const wxKey=e=>e.id+'@'+Math.floor(Date.now()/36e5);
 const WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',pc:'<path d="M8 4.5v1.5M3.5 9H5M4.8 5.8l1 1M12.2 5.8l-1 1"/><path d="M5.6 11.5a3.5 3.5 0 0 1 6.4-2.6"/><path d="M7 20h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 20z"/>',cloud:'<path d="M7 19h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.8A3.6 3.6 0 0 0 7 19z"/>',fog:'<path d="M7 14h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M4 18h16M6 21h12"/>',rain:'<path d="M7 15h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',snow:'<path d="M7 15h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 19h.01M12 21h.01M16 19h.01"/>',storm:'<path d="M7 14h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M12.5 15l-2.5 4h3l-2 3"/>'};
 const wxKind=(c,day)=>c===0||c===1?(day?'sun':'moon'):c===2?'pc':c===3?'cloud':c<=48?'fog':c<=67||(c>=80&&c<=82)?'rain':c<=77||c===85||c===86?'snow':'storm';
 const WXT={sun:'Despejado',moon:'Despejado',pc:'Nubes y claros',cloud:'Nublado',fog:'Niebla',rain:'Lluvia',snow:'Nieve',storm:'Tormenta'};
-const wxHtml=w=>{const k=wxKind(w.c,w.d);return `<svg class="wi ${k}" viewBox="0 0 24 24" role="img" aria-label="${WXT[k]}">${WXI[k]}</svg><div><b>${Math.round(w.t)}°</b><small>${WXT[k].toUpperCase()}${w.p>=30?` · ${w.p}%`:''}</small></div>`};
+const wxHtml=w=>{const k=wxKind(w.c,w.d);return `<svg class="wi ${k}" viewBox="0 0 24 24" role="img" aria-label="${WXT[k]}">${WXI[k]}</svg><div><b>${Math.round(w.t)}°</b><small>${WXT[k].toUpperCase()}${w.p>=30?` ${w.p}%`:''}</small></div>`};
 async function fillWeather(){
  const el=document.querySelector('.info[data-wx]');if(!el)return;
  const e=S.svq.find(x=>x.id===el.dataset.wx);if(!e)return;
