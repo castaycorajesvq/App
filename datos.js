@@ -251,20 +251,23 @@ function heroHtml(){
  const vq=e.venue||(h.full||h.name)+' estadio',vb=venueCache()[vq];
  return `<div class="hero hv" data-venue="${esc(vq)}"><div class="hbg${vb&&vb.u?' in':''}"${vb&&vb.u?` style="background-image:url('${esc(vb.u)}')"`:''}></div>${vb&&vb.f?credit(vb.f):''}<div class="k">${live?'<span class="live">EN DIRECTO</span>':'Próximo partido'}</div>${e.venue?`<div class="vnl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>${esc(e.venue)}</div>`:''}
  <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid"${live?' data-act="stadium" role="button" tabindex="0" aria-label="Abrir modo estadio"':''}>${mid}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
- ${live?`<div class="ev">${evs}</div>`:`<div class="cd" id="cd" data-t="${+e.date}"></div>`}
- ${infoHtml(e,live)}
+ ${live?`<div class="ev">${evs}</div>`:''}
+ <div class="mcard">${live?'':`<div class="cd" id="cd" data-t="${+e.date}"></div><div class="hl"></div>`}${infoHtml(e,live)}</div>
  ${radioBtn(e,live)}</div>`;
 }
 // bloque de día, hora y tiempo previsto
 function infoHtml(e,live){
- const d=e.date,wd=fD(d,{weekday:'short'}).replace('.','').toUpperCase(),mo=fD(d,{month:'short'}).replace('.','').toUpperCase();
+ const d=e.date,wd=fD(d,{weekday:'long'}).toUpperCase(),mo=fD(d,{month:'short'}).replace('.','').toUpperCase();
  const w=wxCache()[wxKey(e)];
+ const cal='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+ const clk='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
  return `<div class="info${live?' on':''}" data-wx="${esc(e.id)}">
-  <div class="ib dt"><b>${d.getDate()}</b><span class="st"><small>${esc(wd)}</small><small>${esc(mo)}</small></span></div>
-  <div class="ib tm">${live?'<small class="lv">EN JUEGO</small>':''}<b>${hm(d)}</b></div>
-  <div class="ib wx">${w&&w.t!=null?wxHtml(w):'<span class="wx0">—</span>'}</div>
+  <div class="ib">${cal}<b>${d.getDate()} <i>${esc(mo)}</i></b><small>${esc(wd)}</small></div>
+  <div class="ib">${clk}<b>${hm(d)}</b><small>${live?'<span class="lv">EN JUEGO</span>':'INICIO'}</small></div>
+  <div class="ib wx">${w&&w.t!=null?wxHtml(w):wxNone()}</div>
  </div>`;
 }
+const wxNone=()=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+'<path d="M7 19h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.8A3.6 3.6 0 0 0 7 19z"/>'+'</svg><b>—</b><small>SIN PREVISIÓN</small>';
 // tiempo (Open-Meteo, sin clave)
 const WK='cycWx1';
 const wxCache=()=>{try{return JSON.parse(localStorage.getItem(WK)||'{}')}catch(_){return{}}};
@@ -272,7 +275,7 @@ const wxKey=e=>e.id+'@'+Math.floor(Date.now()/36e5);
 const WXI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',pc:'<path d="M8 4.5v1.5M3.5 9H5M4.8 5.8l1 1M12.2 5.8l-1 1"/><path d="M5.6 11.5a3.5 3.5 0 0 1 6.4-2.6"/><path d="M7 20h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 20z"/>',cloud:'<path d="M7 19h10a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.8A3.6 3.6 0 0 0 7 19z"/>',fog:'<path d="M7 14h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M4 18h16M6 21h12"/>',rain:'<path d="M7 15h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',snow:'<path d="M7 15h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 19h.01M12 21h.01M16 19h.01"/>',storm:'<path d="M7 14h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M12.5 15l-2.5 4h3l-2 3"/>'};
 const wxKind=(c,day)=>c===0||c===1?(day?'sun':'moon'):c===2?'pc':c===3?'cloud':c<=48?'fog':c<=67||(c>=80&&c<=82)?'rain':c<=77||c===85||c===86?'snow':'storm';
 const WXT={sun:'Despejado',moon:'Despejado',pc:'Nubes y claros',cloud:'Nublado',fog:'Niebla',rain:'Lluvia',snow:'Nieve',storm:'Tormenta'};
-const wxHtml=w=>{const k=wxKind(w.c,w.d);return `<svg class="wi ${k}" viewBox="0 0 24 24" role="img" aria-label="${WXT[k]}">${WXI[k]}</svg><div><b>${Math.round(w.t)}°</b><small>${WXT[k].toUpperCase()}${w.p>=30?` ${w.p}%`:''}</small></div>`};
+const wxHtml=w=>{const k=wxKind(w.c,w.d);return `<svg class="ic wi ${k}" viewBox="0 0 24 24" role="img" aria-label="${WXT[k]}">${WXI[k]}</svg><b>${Math.round(w.t)}°</b><small>${WXT[k].toUpperCase()}${w.p>=30?` · ${w.p}%`:''}</small>`};
 async function fillWeather(){
  const el=document.querySelector('.info[data-wx]');if(!el)return;
  const e=S.svq.find(x=>x.id===el.dataset.wx);if(!e)return;
@@ -331,7 +334,7 @@ function stadium(){const e=S.svq.find(x=>x.state==='in');if(!e){const o=document
  o.innerHTML=`<div class="st-in"><div class="st-k">EN DIRECTO · ${esc(status(e))}</div><div class="st-sc">${h.score??0}<i>-</i>${a.score??0}</div><div class="st-tm">${esc(h.name)}<span>vs</span>${esc(a.name)}</div><div class="st-ev">${e.goals.map(g=>`<div>⚽ ${esc(g.min)} ${esc(g.who)}${g.pen?' (p)':''}${g.og?' (pp)':''}</div>`).join('')}</div><small>Toca para cerrar</small></div>`;
  o.hidden=false}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-act=stadium]'))stadium()});
-function cdTick(){if(stOn())stadium();const n=S.view==='sevilla'&&nextOrLive();if(n){const o=radioOpen(n);if(wasOpen!==null&&o!==wasOpen){wasOpen=o;renderSevilla();return}wasOpen=o}const el=$('cd');if(!el)return;let s=Math.max(0,Math.floor((+el.dataset.t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60),x=s%60;const p=n=>String(n).padStart(2,'0');el.innerHTML=[[d,'días'],[p(h),'horas'],[p(m),'min'],[p(x),'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}
+function cdTick(){if(stOn())stadium();const n=S.view==='sevilla'&&nextOrLive();if(n){const o=radioOpen(n);if(wasOpen!==null&&o!==wasOpen){wasOpen=o;renderSevilla();return}wasOpen=o}const el=$('cd');if(!el)return;let s=Math.max(0,Math.floor((+el.dataset.t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60),x=s%60;const p=n=>String(n).padStart(2,'0');el.innerHTML=[[p(d),d===1?'DÍA':'DÍAS'],[p(h),'HORAS'],[p(m),'MIN'],[p(x),'SEG']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('<i>:</i>')}
 let ecgUser=null;
 // el pulso se abre con el último partido a la vista
 function focusEcg(){const go=()=>{const ecg=$('ecg');if(!ecg||!ecg.clientWidth)return;ecg.scrollLeft=ecgUser!=null?ecgUser:ecg.scrollWidth};go();requestAnimationFrame(go);setTimeout(go,350)}
