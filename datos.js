@@ -250,37 +250,49 @@ function heroHtml(){
  ${infoHtml(e,live)}
  ${radioBtn(e,live)}</div>`;
 }
-// bloque visual de día, hora y estadio
+// bloque visual de día, hora y estadio (compacto)
 function infoHtml(e,live){
  const d=e.date,t=new Date(),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
- const rel=live?'AHORA':dd===0?'HOY':dd===1?'MAÑANA':dd>1&&dd<7?fD(d,{weekday:'long'}).toUpperCase():`EN ${dd} DÍAS`;
+ const rel=live?'HOY':dd===0?'HOY':dd===1?'MAÑANA':'';
  const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
- const home=svqSide(e)==='home';
+ const wd=fD(d,{weekday:'short'}).replace('.','').toUpperCase(),mo=fD(d,{month:'short'}).replace('.','').toUpperCase();
  return `<div class="info${live?' on':''}">
-  <div class="ib dt"><small>${esc(fD(d,{weekday:'short'}).replace('.','').toUpperCase())}</small><b>${d.getDate()}</b><small>${esc(fD(d,{month:'short'}).replace('.','').toUpperCase())}</small></div>
-  <div class="ib tm"><small class="rl">${esc(rel)}</small><b>${hm(d)}</b><small>HORA</small></div>
-  <div class="ib vn">${pin}<b>${esc(e.venue||'Estadio por confirmar')}</b><small>${home?'EN CASA':'FUERA DE CASA'}</small></div>
+  <div class="ib dt">${rel?`<small class="rl">${rel}</small>`:`<small>${esc(wd)}</small>`}<b>${d.getDate()}<i>${esc(mo)}</i></b></div>
+  <div class="ib tm"><small>${live?'EN JUEGO':'HORA'}</small><b>${hm(d)}</b></div>
+  <div class="ib vn">${pin}<div><b>${esc(e.venue||'Estadio por confirmar')}</b><small>${svqSide(e)==='home'?'EN CASA':'FUERA'}</small></div></div>
  </div>`;
 }
 const credit=f=>`<a class="hcr" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a>`;
-const VK='cycVenue1';
+const VK='cycVenue2';
 const venueCache=()=>{try{return JSON.parse(localStorage.getItem(VK)||'{}')}catch(_){return{}}};
+// fotos de estadios de la galería de LaLiga (laliga.com/multimedia/los-estadios-de-la-liga-bbva-en-imagenes)
+const LLS=[[/anoeta|reale arena/i,'09132508estadio-anoeta'],[/madrigal|cer[aá]mica/i,'09132510estadio-el-madrigal'],[/villamar/i,'09132512estadio-benito-villamar--n'],[/gran canaria/i,'09132514estadio-gran-canaria'],[/molin/i,'09132517estadio-el-molin--n'],[/rosaleda/i,'09132519estadio-la-rosaleda'],[/mestalla/i,'09132521estadio-mestalla'],[/c[aá]rmenes/i,'09132523estadio-nuevo-los-c--rmenes'],[/pizju/i,'09132525estadio-ram--n-s--nchez-pizju--n'],[/rcde|cornell/i,'09132526estadio-rcde-estadium'],[/riazor/i,'09132528estadio-riazor'],[/mam[eé]s/i,'09132530estadio-san-mames'],[/bernab/i,'09132532estadio-santiago-bernabeu'],[/vallecas/i,'09132534estadio-vallecas'],[/ciutat de val/i,'09132538estadio-ciutat-de-valencia'],[/alfonso p/i,'09132538estadio-alfonso-p--rez'],[/bala[ií]dos|abanca/i,'09132539estadio-balaidos'],[/camp nou|spotify/i,'09132539estadio-camp-nou'],[/ipur/i,'09132539estadio-ipur--a']];
+const LLB='https://assets.laliga.com/assets/201605/';
+const loadImg=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>40?u:null);im.onerror=()=>r(null);im.src=u});
 async function fillVenueBg(){
- const hv=document.querySelector('.hero.hv');if(!hv)return;const q=hv.dataset.venue;if(!q)return;
- const c=venueCache();
- if(!(q in c)){
-  try{
-   const u=`https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=pageimages&piprop=thumbnail|name&pithumbsize=1280&pilicense=free`;
-   const j=await (await fetch(u)).json();
-   const ps=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).filter(p=>p.thumbnail&&p.pageimage&&!/\.svg$/i.test(p.pageimage)&&!/escudo|logo|crest|badge/i.test(p.pageimage));
-   c[q]=ps[0]?{u:ps[0].thumbnail.source,f:ps[0].pageimage}:{};
-  }catch(_){return}
-  try{localStorage.setItem(VK,JSON.stringify(c))}catch(_){}
+ const el=document.querySelector('.hero.hv');if(!el)return;const q=el.dataset.venue;if(!q)return;
+ const c=venueCache();let v=c[q];
+ if(!v){
+  const m=LLS.find(([re])=>re.test(q));let u=null;
+  if(m)for(const pre of ['900x700_','','140x79_']){u=await loadImg(LLB+pre+m[1]+'.jpg');if(u)break}
+  if(u)v={u,src:'LaLiga'};
+  else{
+   try{
+    const w=`https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=pageimages&piprop=thumbnail|name&pithumbsize=1280&pilicense=free`;
+    const j=await (await fetch(w)).json();
+    const ps=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).filter(p=>p.thumbnail&&p.pageimage&&!/\.svg$/i.test(p.pageimage)&&!/escudo|logo|crest|badge/i.test(p.pageimage));
+    v=ps[0]?{u:ps[0].thumbnail.source,f:ps[0].pageimage}:{};
+   }catch(_){return}
+  }
+  c[q]=v;try{localStorage.setItem(VK,JSON.stringify(c))}catch(_){}
  }
- const v=c[q],el=document.querySelector('.hero.hv'),bg=el&&el.querySelector('.hbg');
+ const cur=document.querySelector('.hero.hv'),bg=cur&&cur.querySelector('.hbg');
  if(!bg||!v||!v.u||bg.classList.contains('in'))return;
- const im=new Image();im.onload=()=>{bg.style.backgroundImage=`url('${v.u}')`;requestAnimationFrame(()=>bg.classList.add('in'));if(!el.querySelector('.hcr'))el.insertAdjacentHTML('afterbegin',credit(v.f))};im.src=v.u;
+ if(!(await loadImg(v.u)))return;
+ bg.style.backgroundImage=`url('${v.u}')`;requestAnimationFrame(()=>bg.classList.add('in'));
+ if(v.f&&!cur.querySelector('.hcr'))cur.insertAdjacentHTML('afterbegin',credit(v.f));
 }
+
 let wasOpen=null;
 const stOn=()=>{const o=document.getElementById('stadium');return o&&!o.hidden};
 function stadium(){const e=S.svq.find(x=>x.state==='in');if(!e){const o=document.getElementById('stadium');if(o)o.hidden=true;return}
@@ -307,7 +319,7 @@ function pulseHtml(){
  const c={W:0,D:0,L:0};let gf=0,ga=0;pl.forEach(e=>{c[res(e)]++;gf+=us(e).score;ga+=rival(e).score});
  const last5=pl.slice(-5).map(e=>`<i class="${res(e)}">${{W:'V',D:'E',L:'D'}[res(e)]}</i>`).join('');
  const tb=S.standings&&liveTable(),me=tb&&tb.find(r=>r.id===SVQ);
- return `<div class="pulse"><h3>El pulso de la temporada</h3><p>Cada partido, un latido. Cuando gana el Sevilla, el corazón se dispara; cuando pierde, se encoge. Pero nunca deja de latir.</p>
+ return `<div class="pulse"><h3>El pulso de la temporada</h3>
  <div class="ecg" id="ecg"><svg width="${W}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Resultados de la temporada del Sevilla como un electrocardiograma">
  ${[22,50,78,106,134].map(y=>`<line class="gr" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`).join('')}
  <path class="ln" id="ecgp" d="${d}"/>${beats}</svg></div>
