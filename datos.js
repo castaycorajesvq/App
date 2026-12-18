@@ -171,7 +171,10 @@ function currentRound(){
  const today=new Date().toDateString();if(J.n0&&J.n0d!==today){if(J.n===J.n0)J.n=0;J.n0=0}
  if(J.n0)return J.n0;
  const cl=clustersOf(S.events);if(!cl.length)return 0;
- const n=roundNo(pickCurrent(cl));if(n>=1&&n<=38){J.n0=n;J.n0d=today;if(!J.n)J.n=n}return J.n0;
+ const pc=pickCurrent(cl);let n=roundNo(pc);
+ // si la jornada elegida ya terminó antes de hoy (la siguiente cae fuera de los días cargados), pasar a la siguiente
+ if(pc&&pc.every(e=>e.state==='post')){const d=new Date(+pc[pc.length-1].date);if(Date.now()>=+new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))n=Math.min(38,n+1)}
+ if(n>=1&&n<=38){J.n0=n;J.n0d=today;if(!J.n)J.n=n}return J.n0;
 }
 async function goRound(n){
  J.busy=true;renderJornada();
