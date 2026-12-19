@@ -617,6 +617,9 @@ const SK='cycSecs';
 const secClosed=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(_){return{}}};
 function sec(t,k,body){return `<details class="sec" data-k="${k}"${secClosed()[k]?'':' open'}><summary><h4>${t}</h4><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="sb">${body}</div></details>`}
 document.addEventListener('toggle',ev=>{const d=ev.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('sec'))return;const c=secClosed();if(d.open)delete c[d.dataset.k];else c[d.dataset.k]=1;try{localStorage.setItem(SK,JSON.stringify(c))}catch(_){}if(!d.open)d.querySelectorAll('video').forEach(v=>v.pause())},true);
+// cuentas de X de los rivales (las que no estén aquí no se etiquetan)
+const XH=[[/real madrid/,'@realmadrid'],[/barcelona|barça/,'@FCBarcelona'],[/atl[eé]tico|atleti/,'@Atleti'],[/athletic/,'@AthleticClub'],[/real sociedad/,'@RealSociedad'],[/betis/,'@RealBetis'],[/villarreal/,'@VillarrealCF'],[/valencia/,'@valenciacf'],[/celta/,'@RCCelta'],[/osasuna/,'@CAOsasuna'],[/getafe/,'@GetafeCF'],[/rayo/,'@RayoVallecano'],[/mallorca/,'@RCD_Mallorca'],[/girona/,'@GironaFC'],[/espanyol/,'@RCDEspanyol'],[/alav[eé]s/,'@Alaves'],[/las palmas/,'@UDLP_Oficial'],[/legan[eé]s/,'@CDLeganes'],[/valladolid/,'@realvalladolid'],[/elche/,'@elchecf'],[/levante/,'@LevanteUD'],[/oviedo/,'@RealOviedo'],[/racing/,'@realracingclub'],[/deportivo|coru[ñn]a/,'@RCDeportivo'],[/granada/,'@GranadaCdeF'],[/c[aá]diz/,'@Cadiz_CF'],[/m[aá]laga/,'@MalagaCF'],[/almer[ií]a/,'@UDAlmeriaSAD'],[/sporting/,'@RealSporting'],[/eibar/,'@SDEibar'],[/zaragoza/,'@RealZaragoza'],[/c[oó]rdoba/,'@CordobaCF'],[/cartagena/,'@FCCartagena_efs']];
+const xHandle=t=>{const n=((t.full||'')+' '+(t.name||'')).toLowerCase();const m=XH.find(([re])=>re.test(n));return m?m[1]:''};
 // tarjeta para compartir el partido (imagen 1080x1350 + hoja de compartir del sistema)
 function loadCrest(u){return new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u+(u.includes('?')?'&':'?')+'cyc=1'})}
 function drawCard(e,crests,logo){
@@ -674,7 +677,8 @@ async function shareCard(e,btn){
   const cr=await Promise.all([loadCrest(e.home.logo),loadCrest(e.away.logo)]);
   const toBlob=c=>new Promise((ok,ko)=>{try{c.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/png')}catch(err){ko(err)}});
   let blob;try{blob=await toBlob(drawCard(e,cr,lg))}catch(_){blob=await toBlob(drawCard(e,[null,null],lg))}
-  const h=e.home,a=e.away,text=`${h.name} ${h.score??0}-${a.score??0} ${a.name}${h.pso!=null&&a.pso!=null?` (pen. ${h.pso}-${a.pso})`:''} · ${e.comp} #VamosMiSevilla`;
+  const h=e.home,a=e.away,R=rival(e),rh=xHandle(R),cm=e.lg==='esp.copa_del_rey'?'@rfef #CopaDelRey':'@LaLiga';
+  const text=`${h.name} ${h.score??0}-${a.score??0} ${a.name}${h.pso!=null&&a.pso!=null?` (pen. ${h.pso}-${a.pso})`:''}\n\n@SevillaFC${rh?' '+rh:''} ${cm} #VamosMiSevilla`;
   const file=new File([blob],`${h.name}-${a.name}.png`.replace(/\s+/g,'_'),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text}).catch(()=>{})}
   else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);window.open('https://x.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener')}
