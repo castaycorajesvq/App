@@ -395,9 +395,9 @@ function openSheet(id,play){
  sel=id;document.querySelectorAll('.tk,.bt').forEach(t=>t.classList.toggle('on',t.dataset.id===id));
  if(!sheet){sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');document.body.appendChild(sheet);
   dragToClose(sheet,'.in',closeSheet);
-  sheet.addEventListener('click',ev=>{if(ev.target===sheet||ev.target.closest('.x'))closeSheet();const cp=ev.target.closest('.clip');if(cp){sheet.querySelectorAll('.clip').forEach(c=>c.classList.toggle('on',c===cp));const v=$('vplay');if(v){v.poster=cp.dataset.img;v.src=cp.dataset.src;v.nextElementSibling.textContent=cp.dataset.t;v.play().catch(()=>{});v.scrollIntoView({block:'center'})}return}const b=ev.target.closest('[data-act=radio]');if(b){closeSheet();window.CYC&&window.CYC.play()}})}
+  sheet.addEventListener('click',ev=>{if(ev.target===sheet||ev.target.closest('.x'))closeSheet();if(ev.target.closest('.shr')){const se=S.svq.find(x=>x.id===sel);if(se)shareCard(se,ev.target.closest('.shr'));return}const cp=ev.target.closest('.clip');if(cp){sheet.querySelectorAll('.clip').forEach(c=>c.classList.toggle('on',c===cp));const v=$('vplay');if(v){v.poster=cp.dataset.img;v.src=cp.dataset.src;v.nextElementSibling.textContent=cp.dataset.t;v.play().catch(()=>{});v.scrollIntoView({block:'center'})}return}const b=ev.target.closest('[data-act=radio]');if(b){closeSheet();window.CYC&&window.CYC.play()}})}
  const h=e.home,a=e.away,r=res(e);
- sheet.innerHTML=`<div class="in"><div class="grab"></div><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ sheet.innerHTML=`<div class="in"><div class="grab"></div><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${e.state!=='pre'?'<button class="shr" type="button" aria-label="Compartir en X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/></svg></button>':''}
  <div class="hero" style="padding:8px 0 4px"><div class="k">${esc(e.comp)} · ${fD(e.date,{weekday:'long',day:'numeric',month:'long'})}</div>
  <div class="vs"><div class="tm2">${img(h.logo,h.name)}${esc(h.name)}</div><div class="mid">${e.state==='pre'?hm(e.date):`${h.score??0} - ${a.score??0}`}<small>${e.state==='pre'?'HORA':penRes(e)?RES[penRes(e)].toUpperCase()+' EN PENALTIS':r?RES[r].toUpperCase():esc(status(e))}</small>${h.pso!=null&&a.pso!=null&&e.state==='post'?`<small class="pens">Penaltis ${h.pso} - ${a.pso}</small>`:''}</div><div class="tm2">${img(a.logo,a.name)}${esc(a.name)}</div></div>
  ${e.venue?`<div class="wh">${esc(e.venue)}</div>`:''}
@@ -617,6 +617,56 @@ const SK='cycSecs';
 const secClosed=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(_){return{}}};
 function sec(t,k,body){return `<details class="sec" data-k="${k}"${secClosed()[k]?'':' open'}><summary><h4>${t}</h4><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="sb">${body}</div></details>`}
 document.addEventListener('toggle',ev=>{const d=ev.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('sec'))return;const c=secClosed();if(d.open)delete c[d.dataset.k];else c[d.dataset.k]=1;try{localStorage.setItem(SK,JSON.stringify(c))}catch(_){}if(!d.open)d.querySelectorAll('video').forEach(v=>v.pause())},true);
+// tarjeta para compartir el partido (imagen 1080x1350 + hoja de compartir del sistema)
+function loadCrest(u){return new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u+(u.includes('?')?'&':'?')+'cyc=1'})}
+function drawCard(e,crests){
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const BC='"Barlow Condensed",sans-serif',BA='Barlow,sans-serif';
+ let g=x.createRadialGradient(W/2,0,40,W/2,0,H*1.1);g.addColorStop(0,'#6a120d');g.addColorStop(.5,'#1b0c0a');g.addColorStop(1,'#0d0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#e3241b';x.fillRect(0,0,W,10);
+ const h=e.home,a=e.away;x.textAlign='center';x.textBaseline='alphabetic';
+ x.fillStyle='#e9b7a9';x.font=`600 30px ${BA}`;x.letterSpacing='6px';
+ x.fillText(`${e.comp} · ${fD(e.date,{weekday:'long',day:'numeric',month:'long'})}`.toUpperCase(),W/2,96);x.letterSpacing='0px';
+ const side=(t,cx,im)=>{
+  if(im){const s=230,r=Math.min(s/im.naturalWidth,s/im.naturalHeight);const w=im.naturalWidth*r,hh=im.naturalHeight*r;x.save();x.shadowColor='#000a';x.shadowBlur=30;x.shadowOffsetY=10;x.drawImage(im,cx-w/2,150+(s-hh)/2,w,hh);x.restore()}
+  else{x.fillStyle='#2a2320';x.beginPath();x.arc(cx,265,105,0,7);x.fill();x.strokeStyle='#ffffff33';x.lineWidth=3;x.stroke();x.fillStyle='#f3ede4';x.font=`800 84px ${BC}`;x.textBaseline='middle';x.fillText(ini(t.name),cx,268);x.textBaseline='alphabetic'}
+  x.fillStyle='#fff';x.font=`700 46px ${BC}`;x.fillText(t.name,cx,450);
+ };
+ side(h,230,crests[0]);side(a,W-230,crests[1]);
+ x.fillStyle='#fff';x.font=`700 190px ${BC}`;x.fillText(`${h.score??0}-${a.score??0}`,W/2,345);
+ const r=res(e),pr=penRes(e);
+ x.fillStyle='#e9b7a9';x.font=`700 30px ${BA}`;x.letterSpacing='5px';
+ x.fillText(e.state==='in'?status(e).toUpperCase():pr?RES[pr].toUpperCase()+' EN PENALTIS':r?RES[r].toUpperCase():'FINAL',W/2,400);
+ if(h.pso!=null&&a.pso!=null){x.fillStyle='#fff';x.font=`700 34px ${BA}`;x.fillText(`PENALTIS ${h.pso} - ${a.pso}`,W/2,446)}
+ x.letterSpacing='0px';
+ let y=520;x.strokeStyle='#ffffff26';x.lineWidth=2;x.beginPath();x.moveTo(90,y);x.lineTo(W-90,y);x.stroke();y+=70;
+ const gs=(e.goals||[]);const hg=gs.filter(z=>z.team===h.id),ag=gs.filter(z=>z.team===a.id);
+ x.font=`500 34px ${BA}`;x.fillStyle='#f4ead6';
+ const gl=z=>`${z.min} ${z.who}${z.pen?' (p)':''}${z.og?' (pp)':''}`;
+ const rows=Math.min(6,Math.max(hg.length,ag.length));
+ for(let i=0;i<rows;i++){x.textAlign='left';if(hg[i])x.fillText('⚽ '+gl(hg[i]),90,y);x.textAlign='right';if(ag[i])x.fillText(gl(ag[i])+' ⚽',W-90,y);y+=52}
+ x.textAlign='center';
+ const st=[...(sheet?sheet.querySelectorAll('.stt>div'):[])].slice(0,5).map(d=>[...d.querySelectorAll('.l span')].map(s=>s.textContent));
+ if(st.length){if(rows)y+=20;x.beginPath();x.moveTo(90,y-34);x.lineTo(W-90,y-34);x.stroke();y+=20;
+  st.forEach(([hv,l,av])=>{x.fillStyle='#fff';x.font=`700 38px ${BC}`;x.textAlign='left';x.fillText(hv,90,y);x.textAlign='right';x.fillText(av,W-90,y);x.textAlign='center';x.fillStyle='#e9b7a9';x.font=`600 26px ${BA}`;x.fillText(l.toUpperCase(),W/2,y-4);
+   const hn=parseFloat(hv)||0,an=parseFloat(av)||0,t=hn+an||1,bw=W-180,by=y+16;x.fillStyle='#ffffff1a';x.fillRect(90,by,bw,10);x.fillStyle='#e3241b';x.fillRect(90,by,bw*hn/t-3,10);x.fillStyle='#f4ead6';x.fillRect(90+bw*hn/t+3,by,bw*an/t-3,10);y+=96})}
+ x.fillStyle='#ffffff8c';x.font=`600 28px ${BA}`;x.letterSpacing='4px';x.fillText('CASTAYCORAJESVQ',W/2,H-60);x.letterSpacing='0px';
+ x.fillStyle='#e3241b';x.fillRect(0,H-10,W,10);
+ return c;
+}
+async function shareCard(e,btn){
+ if(btn){btn.disabled=true;btn.classList.add('busy')}
+ try{
+  try{await document.fonts.ready}catch(_){}
+  const cr=await Promise.all([loadCrest(e.home.logo),loadCrest(e.away.logo)]);
+  const toBlob=c=>new Promise((ok,ko)=>{try{c.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/png')}catch(err){ko(err)}});
+  let blob;try{blob=await toBlob(drawCard(e,cr))}catch(_){blob=await toBlob(drawCard(e,[null,null]))}
+  const h=e.home,a=e.away,text=`${h.name} ${h.score??0}-${a.score??0} ${a.name}${h.pso!=null&&a.pso!=null?` (pen. ${h.pso}-${a.pso})`:''} · ${e.comp} #VamosMiSevilla`;
+  const file=new File([blob],`${h.name}-${a.name}.png`.replace(/\s+/g,'_'),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text}).catch(()=>{})}
+  else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);window.open('https://x.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener')}
+ }finally{if(btn){btn.disabled=false;btn.classList.remove('busy')}}
+}
 function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla()}
 document.addEventListener('click',ev=>{
  if(!ev.target.closest('#v-datos'))return;
