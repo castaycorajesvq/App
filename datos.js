@@ -619,11 +619,22 @@ function sec(t,k,body){return `<details class="sec" data-k="${k}"${secClosed()[k
 document.addEventListener('toggle',ev=>{const d=ev.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('sec'))return;const c=secClosed();if(d.open)delete c[d.dataset.k];else c[d.dataset.k]=1;try{localStorage.setItem(SK,JSON.stringify(c))}catch(_){}if(!d.open)d.querySelectorAll('video').forEach(v=>v.pause())},true);
 // tarjeta para compartir el partido (imagen 1080x1350 + hoja de compartir del sistema)
 function loadCrest(u){return new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u+(u.includes('?')?'&':'?')+'cyc=1'})}
-function drawCard(e,crests){
- const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+function drawCard(e,crests,logo){
+ const T=210,gN=Math.min(6,Math.max(0,...[e.home.id,e.away.id].map(id=>(e.goals||[]).filter(z=>z.team===id).length))),sN=Math.min(5,sheet?sheet.querySelectorAll('.stt>div').length:0);
+ const W=1080,H=Math.max(1350,T+600+gN*52+(sN?60+sN*96:0)+110),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const BC='"Barlow Condensed",sans-serif',BA='Barlow,sans-serif';
  let g=x.createRadialGradient(W/2,0,40,W/2,0,H*1.1);g.addColorStop(0,'#6a120d');g.addColorStop(.5,'#1b0c0a');g.addColorStop(1,'#0d0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle='#e3241b';x.fillRect(0,0,W,10);
+ // cabecera castaycorajesvq
+ const hg=x.createLinearGradient(0,0,0,T);hg.addColorStop(0,'#120d0b');hg.addColorStop(1,'#120d0bcc');x.fillStyle=hg;x.fillRect(0,0,W,T);
+ x.fillStyle='#e3241b';x.fillRect(0,T-4,W,4);
+ const BF='Federant,serif';x.font=`400 66px ${BF}`;const tt='CASTAYCORAJESVQ',tw=x.measureText(tt).width,ls=130,gap=26,bx=(W-(ls+gap+tw))/2;
+ if(logo){x.save();x.shadowColor='#0008';x.shadowBlur=16;x.shadowOffsetY=6;x.drawImage(logo,bx,(T-ls)/2-6,ls,ls);x.restore()}
+ const tx=logo?bx+ls+gap:(W-tw)/2;x.textAlign='left';
+ x.fillStyle='#a50f17';x.fillText(tt,tx,108);x.save();x.shadowColor='#d7261e';x.shadowBlur=18;x.fillStyle='#f4ead6';x.fillText(tt,tx,104);x.restore();
+ x.fillStyle='#e9b7a9';x.font=`500 30px ${BA}`;x.fillText('Me late tu escudo',tx,152);
+ const lw=x.measureText('Me late tu escudo ').width,lx=tx+lw+6,ly=144;x.strokeStyle='#d7261e';x.lineWidth=3;x.lineJoin='round';x.lineCap='round';
+ x.beginPath();[[0,0],[40,0],[47,-9],[54,9],[60,0],[78,0],[84,-18],[90,0],[130,0]].forEach(([dx,dy],i)=>i?x.lineTo(lx+dx,ly+dy):x.moveTo(lx+dx,ly+dy));x.stroke();
+ x.translate(0,T);
  const h=e.home,a=e.away;x.textAlign='center';x.textBaseline='alphabetic';
  x.fillStyle='#e9b7a9';x.font=`600 30px ${BA}`;x.letterSpacing='6px';
  x.fillText(`${e.comp} · ${fD(e.date,{weekday:'long',day:'numeric',month:'long'})}`.toUpperCase(),W/2,96);x.letterSpacing='0px';
@@ -650,7 +661,7 @@ function drawCard(e,crests){
  if(st.length){if(rows)y+=20;x.beginPath();x.moveTo(90,y-34);x.lineTo(W-90,y-34);x.stroke();y+=20;
   st.forEach(([hv,l,av])=>{x.fillStyle='#fff';x.font=`700 38px ${BC}`;x.textAlign='left';x.fillText(hv,90,y);x.textAlign='right';x.fillText(av,W-90,y);x.textAlign='center';x.fillStyle='#e9b7a9';x.font=`600 26px ${BA}`;x.fillText(l.toUpperCase(),W/2,y-4);
    const hn=parseFloat(hv)||0,an=parseFloat(av)||0,t=hn+an||1,bw=W-180,by=y+16;x.fillStyle='#ffffff1a';x.fillRect(90,by,bw,10);x.fillStyle='#e3241b';x.fillRect(90,by,bw*hn/t-3,10);x.fillStyle='#f4ead6';x.fillRect(90+bw*hn/t+3,by,bw*an/t-3,10);y+=96})}
- x.fillStyle='#ffffff8c';x.font=`600 28px ${BA}`;x.letterSpacing='4px';x.fillText('CASTAYCORAJESVQ',W/2,H-60);x.letterSpacing='0px';
+ x.setTransform(1,0,0,1,0,0);x.textAlign='center';x.fillStyle='#ffffff8c';x.font=`600 28px ${BA}`;x.letterSpacing='3px';x.fillText('@castaycorajesvq',W/2,H-50);x.letterSpacing='0px';
  x.fillStyle='#e3241b';x.fillRect(0,H-10,W,10);
  return c;
 }
@@ -658,9 +669,11 @@ async function shareCard(e,btn){
  if(btn){btn.disabled=true;btn.classList.add('busy')}
  try{
   try{await document.fonts.ready}catch(_){}
+  try{await document.fonts.load('66px Federant')}catch(_){}
+  const lg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='logo.png'});
   const cr=await Promise.all([loadCrest(e.home.logo),loadCrest(e.away.logo)]);
   const toBlob=c=>new Promise((ok,ko)=>{try{c.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/png')}catch(err){ko(err)}});
-  let blob;try{blob=await toBlob(drawCard(e,cr))}catch(_){blob=await toBlob(drawCard(e,[null,null]))}
+  let blob;try{blob=await toBlob(drawCard(e,cr,lg))}catch(_){blob=await toBlob(drawCard(e,[null,null],lg))}
   const h=e.home,a=e.away,text=`${h.name} ${h.score??0}-${a.score??0} ${a.name}${h.pso!=null&&a.pso!=null?` (pen. ${h.pso}-${a.pso})`:''} · ${e.comp} #VamosMiSevilla`;
   const file=new File([blob],`${h.name}-${a.name}.png`.replace(/\s+/g,'_'),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text}).catch(()=>{})}
