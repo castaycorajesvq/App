@@ -530,3 +530,15 @@ body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
  .hero .mcard .info b i{color:#c8160d}
  .hero .mcard .info .wi.sun{stroke:#e39a00}.hero .mcard .info .wi.moon{stroke:#5a6aa8}.hero .mcard .info .wi.rain,.hero .mcard .info .wi.storm{stroke:#2a7cc4}
 }
+/* ===== Apartados plegables del resumen del partido ===== */
+.sheet .sec{border-top:.5px solid #ffffff1f;margin-top:6px}
+.sheet .sec:first-of-type{border-top:0}
+.sheet .sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sheet .sec>summary::-webkit-details-marker{display:none}
+.sheet .sec>summary h4{margin:0}
+.sheet .sec .chev{width:18px;height:18px;flex:none;fill:none;stroke:#e9b7a9;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}
+.sheet .sec:not([open]) .chev{transform:rotate(-90deg)}
+.sheet .sec .sb{padding-bottom:6px}
+.sheet .sec[open] .sb{animation:secIn .22s ease-out}
+@keyframes secIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-color-scheme: light){.sheet .sec{border-top-color:#0000001a}.sheet .sec .chev{stroke:#b0261b}}

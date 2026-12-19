@@ -423,10 +423,10 @@ async function loadSummary(e,play){
   const bars=[['possessionPct','Posesión','%'],['totalShots','Tiros',''],['shotsOnTarget','A puerta',''],['wonCorners','Córners',''],['foulsCommitted','Faltas','']].filter(([k])=>!isNaN(H[k])&&!isNaN(A[k]));
   const list=(arr,icon)=>arr.map(g=>`<div class="${g.team===e.away.id?'a':''}">${g.team===e.away.id?`${esc(g.who)} <b>${esc(g.min)}</b>`:`<b>${esc(g.min)}</b> ${icon} ${esc(g.who)}`}</div>`).join('');
   if(!box())return;
-  box().innerHTML=`${vids.length?`<h4>Resumen</h4><div class="vid"><video id="vplay" controls playsinline preload="metadata" poster="${esc(vids[0].img)}"><source src="${esc(vids[0].mp4||vids[0].hls)}" type="${vids[0].mp4?'video/mp4':'application/x-mpegURL'}"></video><p>${esc(vids[0].t)}</p></div>${vids.length>1?`<div class="clips">${vids.slice(0,6).map((v,i)=>`<button type="button" class="clip${i?'':' on'}" data-src="${esc(v.mp4||v.hls)}" data-img="${esc(v.img)}" data-t="${esc(v.t)}">${img(v.img)}<span>${i?esc(v.t):'▶ Resumen del partido'}</span></button>`).join('')}</div>`:''}`:(e.state==='post'?'<h4>Resumen</h4><p style="color:#cfb3a7">Todavía no hay vídeo resumen de este partido.</p>':'')}
-  ${goals.length?`<h4>Goles</h4><div class="gls">${list(goals,'')}</div>`:''}
-  ${reds.length?`<h4>Expulsiones</h4><div class="gls">${list(reds,'🟥')}</div>`:''}
-  ${bars.length?`<h4>Estadísticas</h4><div class="stt">${bars.map(([k,l,u])=>{const t=H[k]+A[k]||1;return `<div><div class="l"><span>${H[k]}${u}</span><span>${l}</span><span>${A[k]}${u}</span></div><div class="br"><i style="width:${H[k]/t*100}%"></i><i style="width:${A[k]/t*100}%"></i></div></div>`}).join('')}</div>`:''}
+  box().innerHTML=`${vids.length?sec('Resumen','res',`<div class="vid"><video id="vplay" controls playsinline preload="metadata" poster="${esc(vids[0].img)}"><source src="${esc(vids[0].mp4||vids[0].hls)}" type="${vids[0].mp4?'video/mp4':'application/x-mpegURL'}"></video><p>${esc(vids[0].t)}</p></div>${vids.length>1?`<div class="clips">${vids.slice(0,6).map((v,i)=>`<button type="button" class="clip${i?'':' on'}" data-src="${esc(v.mp4||v.hls)}" data-img="${esc(v.img)}" data-t="${esc(v.t)}">${img(v.img)}<span>${i?esc(v.t):'▶ Resumen del partido'}</span></button>`).join('')}</div>`:''}`):(e.state==='post'?sec('Resumen','res','<p style="color:#cfb3a7">Todavía no hay vídeo resumen de este partido.</p>'):'')}
+  ${goals.length?sec('Goles','gol',`<div class="gls">${list(goals,'')}</div>`):''}
+  ${reds.length?sec('Expulsiones','exp',`<div class="gls">${list(reds,'🟥')}</div>`):''}
+  ${bars.length?sec('Estadísticas','est',`<div class="stt">${bars.map(([k,l,u])=>{const t=H[k]+A[k]||1;return `<div><div class="l"><span>${H[k]}${u}</span><span>${l}</span><span>${A[k]}${u}</span></div><div class="br"><i style="width:${H[k]/t*100}%"></i><i style="width:${A[k]/t*100}%"></i></div></div>`}).join('')}</div>`):''}
   ${!goals.length&&!bars.length&&!vids.length?'<p class="wh" style="color:#cfb3a7">Sin más detalles para este partido.</p>':''}`;
   const vp=$('vplay');if(vp){vp.addEventListener('play',()=>{window.CYC&&window.CYC.pause&&window.CYC.pause()});vp.addEventListener('error',()=>{const c=vp.nextElementSibling;if(c)c.textContent='Este vídeo no se puede reproducir aquí (puede que no esté disponible en tu país). Prueba con otro.'},true);if(play){vp.scrollIntoView({block:'center'});vp.play().catch(()=>{})}}
  }catch(err){if(box())box().innerHTML='<p style="color:#cfb3a7">No se han podido cargar los detalles. Prueba en un rato.</p>'}
@@ -612,6 +612,11 @@ async function fillPens(){
  }
  if(changed)render();
 }
+// apartados plegables del resumen del partido (recuerda si los dejaste cerrados)
+const SK='cycSecs';
+const secClosed=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(_){return{}}};
+function sec(t,k,body){return `<details class="sec" data-k="${k}"${secClosed()[k]?'':' open'}><summary><h4>${t}</h4><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="sb">${body}</div></details>`}
+document.addEventListener('toggle',ev=>{const d=ev.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('sec'))return;const c=secClosed();if(d.open)delete c[d.dataset.k];else c[d.dataset.k]=1;try{localStorage.setItem(SK,JSON.stringify(c))}catch(_){}if(!d.open)d.querySelectorAll('video').forEach(v=>v.pause())},true);
 function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla()}
 document.addEventListener('click',ev=>{
  if(!ev.target.closest('#v-datos'))return;
