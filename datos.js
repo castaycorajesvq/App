@@ -625,7 +625,7 @@ function drawCard(e,crests,logo){
  const BC='"Barlow Condensed",sans-serif',BA='Barlow,sans-serif';
  let g=x.createRadialGradient(W/2,0,40,W/2,0,H*1.1);g.addColorStop(0,'#6a120d');g.addColorStop(.5,'#1b0c0a');g.addColorStop(1,'#0d0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
  // cabecera castaycorajesvq
- const hg=x.createLinearGradient(0,0,0,T);hg.addColorStop(0,'#120d0b');hg.addColorStop(1,'#120d0bcc');x.fillStyle=hg;x.fillRect(0,0,W,T);
+ const hdg=x.createLinearGradient(0,0,0,T);hdg.addColorStop(0,'#120d0b');hdg.addColorStop(1,'#120d0bcc');x.fillStyle=hdg;x.fillRect(0,0,W,T);
  x.fillStyle='#e3241b';x.fillRect(0,T-4,W,4);
  const BF='Federant,serif';x.font=`400 66px ${BF}`;const tt='CASTAYCORAJESVQ',tw=x.measureText(tt).width,ls=130,gap=26,bx=(W-(ls+gap+tw))/2;
  if(logo){x.save();x.shadowColor='#0008';x.shadowBlur=16;x.shadowOffsetY=6;x.drawImage(logo,bx,(T-ls)/2-6,ls,ls);x.restore()}
