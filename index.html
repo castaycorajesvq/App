@@ -171,8 +171,8 @@ html.pub #d-sevilla:not([hidden])~.codeln{display:block}
 </nav>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Fondo de pantalla">
   <img id="lbImg" alt="">
-  <p>En iPhone: mantén pulsada la imagen y elige «Guardar en Fotos».</p>
-  <div class="row"><a id="lbDl" download>Descargar</a><button id="lbX" type="button">Cerrar</button></div>
+  <p>Pulsa «Guardar en Fotos» y elige «Guardar imagen».</p>
+  <div class="row"><a id="lbDl" download>Guardar en Fotos</a><button id="lbX" type="button">Cerrar</button></div>
 </div>
 <audio id="au" preload="none" playsinline></audio>
 <script src="datos.js?v=20261220185907" defer></script>
@@ -310,6 +310,19 @@ async function loadWp(){
  }catch(e){grid.innerHTML='<p class="empty">No se han podido cargar los fondos ahora mismo. Prueba en un rato.</p>'}
 }
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbDl=document.getElementById('lbDl');
+// guardar en Fotos: en iPhone se abre el menú de compartir con «Guardar imagen»
+lbDl.addEventListener('click',async e=>{
+ if(!navigator.canShare)return;
+ e.preventDefault();
+ const t=lbDl.textContent;lbDl.textContent='Preparando…';
+ try{
+  const bl=await (await fetch(lbDl.href)).blob();
+  const f=new File([bl],lbDl.getAttribute('download')||'fondo.png',{type:bl.type||'image/png'});
+  if(navigator.canShare({files:[f]}))await navigator.share({files:[f]}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=lbDl.href;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+ }catch(_){window.open(lbDl.href,'_blank')}
+ finally{lbDl.textContent=t}
+});
 grid.addEventListener('click',e=>{const b=e.target.closest('.wp');if(!b)return;lbImg.src=b.dataset.u;lbImg.alt=title(b.dataset.n);lbDl.href=b.dataset.u;lbDl.setAttribute('download',b.dataset.n);lb.hidden=false});
 const closeLb=()=>{lb.hidden=true;lbImg.removeAttribute('src')};
 document.getElementById('lbX').addEventListener('click',closeLb);
