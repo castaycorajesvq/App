@@ -301,9 +301,11 @@ const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 async function loadWp(){
  grid.innerHTML='<p class="empty">Cargando fondos…</p>';
  try{
-  const r=await fetch('https://api.github.com/repos/castaycorajesvq/App/contents/fondos',{headers:{Accept:'application/vnd.github+json'}});
-  if(!r.ok)throw r.status;
-  const files=(await r.json()).filter(f=>f.type==='file'&&/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
+  // lista de fondos desde un archivo de la propia web (sin límite de consultas); si falta, se pregunta a GitHub
+  let files;
+  try{const r=await fetch('fondos/fondos.json?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw 0;files=(await r.json()).map(n=>({name:n}))}
+  catch(_){const r=await fetch('https://api.github.com/repos/castaycorajesvq/App/contents/fondos',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw r.status;files=(await r.json()).filter(f=>f.type==='file')}
+  files=files.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
   wpLoaded=true;
   if(!files.length){grid.innerHTML='<p class="empty">Todavía no hay fondos. ¡Pronto!</p>';return}
   grid.innerHTML=files.map(f=>{const u='fondos/'+encodeURIComponent(f.name);return `<button class="wp" type="button" data-u="${u}" data-n="${esc(f.name)}"><img src="fondos/miniaturas/${encodeURIComponent(f.name)}.webp" data-full="${u}" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=''}" alt="${esc(title(f.name))}" loading="lazy"><span>${esc(title(f.name))}</span></button>`}).join('');
