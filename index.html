@@ -13,8 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<script>try{window.CYC_MODE=localStorage.getItem('cycMode')||'';window.CYC_PUB=window.CYC_MODE!=='full';if(window.CYC_PUB)document.documentElement.classList.add('pub')}catch(e){window.CYC_PUB=true}</script>
 <script>try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('app')}catch(e){}</script>
-<link rel="stylesheet" href="datos.css?v=20261219155843">
+<link rel="stylesheet" href="datos.css?v=20261220185907">
 <link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#14110f);--panel:light-dark(#fffdf8,#1f1b18);--ink:light-dark(#1a1612,#f3ede4);--mute:light-dark(#6d645a,#a99f93);--red:#d7261e;--line:light-dark(#d9d0c3,#3a332d);--dial:light-dark(#f7f0e1,#231e1a)}
@@ -107,9 +108,34 @@ body.gl .gbar{pointer-events:auto}
 body.gl .stabs{top:var(--gh);padding-top:8px;background:var(--bg);box-shadow:0 10px 14px -12px rgba(0,0,0,.45)}
 body.gl .stabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:var(--bg);pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* acceso con código */
+.gate{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#5a0f0b,#1b0c0a 55%,#0d0a09);color:#f4ead6}
+.gate[hidden]{display:none}
+html.gated,html.gated body{overflow:hidden}
+.gate-in{width:min(360px,100%);text-align:center}
+.gate-in img{width:96px;height:96px;filter:drop-shadow(0 8px 20px #000a)}
+.gate-in h2{margin:10px 0 4px;font:400 30px/1 Federant,serif;text-transform:uppercase;color:#f4ead6;text-shadow:0 0 1px #d7261e,0 2px 0 #a50f17}
+.gate-in p{margin:8px 0 18px;font:500 14px Barlow,sans-serif;color:#e9b7a9}
+.gate-in form{display:flex;gap:8px}
+.gate-in input{flex:1;min-width:0;height:50px;padding:0 16px;border-radius:14px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font:600 18px Barlow,sans-serif;letter-spacing:.12em;text-align:center;outline:none}
+.gate-in input:focus{border-color:#e3241b}
+.gate-in form button{height:50px;padding:0 18px;border-radius:14px;border:0;background:#e3241b;color:#fff;font:700 16px Barlow,sans-serif}
+.gate-err{color:#ff6b5e!important;margin:10px 0 0!important}
+.gate-no{margin-top:22px;background:none;border:0;color:#e9b7a9;font:600 14px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px}
+html.pub .pi svg{width:18px;height:18px}
 </style>
 </head>
 <body>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT">
+ <div class="gate-in">
+  <img src="logo.png" alt="" width="96" height="96">
+  <h2 id="gateT">castaycorajesvq</h2>
+  <p>Introduce tu código de acceso</p>
+  <form id="gateF" autocomplete="off"><input id="gateC" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código de acceso"><button type="submit">Entrar</button></form>
+  <p class="gate-err" id="gateE" hidden>Código incorrecto</p>
+  <button type="button" class="gate-no" id="gateN">No tengo código de acceso</button>
+ </div>
+</div>
 <button class="gbar" id="gbar" type="button" aria-label="Volver arriba" tabindex="-1"></button>
 <div class="wrap">
   <a class="hd" href="https://x.com/castaycorajesvq" target="_blank" rel="noopener" aria-label="castaycorajesvq en X"><img src="logo.png" alt="" width="72" height="72"><h1>castaycorajesvq<small>Me late tu escudo <svg class="beat" viewBox="0 0 120 28" aria-hidden="true"><path d="M1 17h34l4-6 4 10 4-4h8l3-13h18l3 13h6l3-6 3 6h29" fill="none" stroke="#d7261e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 4h18v7c0 6-4 10-9 13-5-3-9-7-9-13z" fill="none" stroke="#d7261e" stroke-width="2" stroke-linejoin="round"/></svg></small></h1></a>
@@ -145,19 +171,19 @@ body.gl .stabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;h
   <div class="row"><a id="lbDl" download>Descargar</a><button id="lbX" type="button">Cerrar</button></div>
 </div>
 <audio id="au" preload="none" playsinline></audio>
-<script src="datos.js?v=20261219155843" defer></script>
+<script src="datos.js?v=20261220185907" defer></script>
 
 <script>
 {
 const S=[
- {id:'cope',logo:'https://graph.facebook.com/COPE/picture?width=200&height=200',name:'COPE Sevilla',fm:99.6,c:'#1e5bd8',ab:'COPE',note:'El Partidazo · Tiempo de Juego',src:['https://sevilla-copesedes-rrcast.flumotion.com/copesedes/sevilla-low.mp3','https://wecast-b03-04.flumotion.com/copesedes/sevilla.mp3','https://wecast-m01-03.flumotion.com/copesedes/sevilla.mp3']},
- {id:'ser',logo:'https://graph.facebook.com/cadenaser/picture?width=200&height=200',name:'Radio Sevilla SER',fm:103.2,c:'#0b0b0b',ab:'SER',note:'SER Deportivos · Carrusel',src:['https://playerservices.streamtheworld.com/api/livestream-redirect/SER_SEVILLA.mp3','https://21223.live.streamtheworld.com/SER_SEVILLA.mp3']},
- {id:'csr',logo:'https://graph.facebook.com/CanalSurRadioAndalucia/picture?width=200&height=200',name:'Canal Sur Radio',fm:105.1,c:'#0a8a43',ab:'CSR',note:'La Gran Jugada',src:['https://rtva-live-radio.flumotion.com/rtva/csr.mp3','https://cdnlive.shooowit.net/rtvalive/smil:channel9.smil/master.m3u8']},
- {id:'marca',logo:'https://graph.facebook.com/RadioMARCA/picture?width=200&height=200',name:'Radio MARCA Sevilla',fm:94.0,c:'#c3141b',ab:'MARCA',note:'Directo Marca Sevilla',src:['https://relay.stream.enacast-cloud.com:40219/radiomarcasevillaHD.mp3','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3'],alt:['Radio MARCA Sevilla','Radio MARCA (señal nacional)']},
- {id:'sfc',logo:'https://graph.facebook.com/sevillafc/picture?width=200&height=200',name:'Sevilla FC Radio',fm:91.6,c:'#a50f17',ab:'SFC',note:'La radio del club',src:['https://livesg.sevillafc.hiway.media/restreamer/sevillafc_client/gpu-f-c1-7/restreamer/outgest/77e28a19-40d0-4940-8524-d2fab3d287e6/audio_manifest.m3u8','https://open.http.mp.streamamg.com/p/3001314/sp/300131400/playManifest/entryId/0_ye0b8tc0/format/applehttp/protocol/https/uiConfId/30026292/a.m3u8']}
+ {id:'cope',web:'https://www.cope.es/',logo:'https://graph.facebook.com/COPE/picture?width=200&height=200',name:'COPE Sevilla',fm:99.6,c:'#1e5bd8',ab:'COPE',note:'El Partidazo · Tiempo de Juego',src:['https://sevilla-copesedes-rrcast.flumotion.com/copesedes/sevilla-low.mp3','https://wecast-b03-04.flumotion.com/copesedes/sevilla.mp3','https://wecast-m01-03.flumotion.com/copesedes/sevilla.mp3']},
+ {id:'ser',web:'https://cadenaser.com/',logo:'https://graph.facebook.com/cadenaser/picture?width=200&height=200',name:'Radio Sevilla SER',fm:103.2,c:'#0b0b0b',ab:'SER',note:'SER Deportivos · Carrusel',src:['https://playerservices.streamtheworld.com/api/livestream-redirect/SER_SEVILLA.mp3','https://21223.live.streamtheworld.com/SER_SEVILLA.mp3']},
+ {id:'csr',web:'https://www.canalsur.es/radio-555.html',logo:'https://graph.facebook.com/CanalSurRadioAndalucia/picture?width=200&height=200',name:'Canal Sur Radio',fm:105.1,c:'#0a8a43',ab:'CSR',note:'La Gran Jugada',src:['https://rtva-live-radio.flumotion.com/rtva/csr.mp3','https://cdnlive.shooowit.net/rtvalive/smil:channel9.smil/master.m3u8']},
+ {id:'marca',web:'https://www.marca.com/radio.html',logo:'https://graph.facebook.com/RadioMARCA/picture?width=200&height=200',name:'Radio MARCA Sevilla',fm:94.0,c:'#c3141b',ab:'MARCA',note:'Directo Marca Sevilla',src:['https://relay.stream.enacast-cloud.com:40219/radiomarcasevillaHD.mp3','https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3'],alt:['Radio MARCA Sevilla','Radio MARCA (señal nacional)']},
+ {id:'sfc',web:'https://sevillafc.es/',logo:'https://graph.facebook.com/sevillafc/picture?width=200&height=200',name:'Sevilla FC Radio',fm:91.6,c:'#a50f17',ab:'SFC',note:'La radio del club',src:['https://livesg.sevillafc.hiway.media/restreamer/sevillafc_client/gpu-f-c1-7/restreamer/outgest/77e28a19-40d0-4940-8524-d2fab3d287e6/audio_manifest.m3u8','https://open.http.mp.streamamg.com/p/3001314/sp/300131400/playManifest/entryId/0_ye0b8tc0/format/applehttp/protocol/https/uiConfId/30026292/a.m3u8']}
 ];
 S.sort((a,b)=>a.fm-b.fm);
-const P='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const P=window.CYC_PUB?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const Z='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
 const au=document.getElementById('au'),list=document.getElementById('list'),tg=document.getElementById('toggle'),nN=document.getElementById('nowName'),nS=document.getElementById('nowState');
 list.innerHTML=S.map(s=>`<button class="card" id="c-${s.id}" data-id="${s.id}"><span class="badge" style="background:${s.c};font-size:${s.ab.length>4?12:15}px">${s.ab}<img src="${s.logo}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><h2>${s.name}</h2><span class="meta">${s.fm.toFixed(1)} FM · ${s.note}</span><span class="pi" id="p-${s.id}">${P}</span></button>`).join('');
@@ -181,6 +207,8 @@ function ui(){
 }
 async function start(){
  const s=S.find(x=>x.id===cur);if(!s)return;
+ // versión sin código: la emisora se escucha en su propia web
+ if(window.CYC_PUB){want=false;window.open(s.web,'_blank','noopener');st('Abriendo '+s.name+' en su web…');ui();return}
  const u=s.src[idx];sw=true;stopHls();want=true;ui();
  st(idx?'Probando señal alternativa…':'Conectando…');
  try{
@@ -293,6 +321,20 @@ gbar.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 window.addEventListener('hashchange',route);window.addEventListener('cycdatos',route);route();dial.addEventListener('pointercancel',dragEnd);
 ui();
 }
+</script>
+<script>
+(function(){
+ const H='3eb72d6af07da32f2899ad5c8f5eed18407ec3b9e882306f1a3d777c0931541d';
+ const g=document.getElementById('gate'),f=document.getElementById('gateF'),c=document.getElementById('gateC'),er=document.getElementById('gateE');
+ const set=m=>{try{localStorage.setItem('cycMode',m)}catch(e){}location.reload()};
+ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const open=()=>{g.hidden=false;document.documentElement.classList.add('gated');setTimeout(()=>c.focus(),50)};
+ if(!window.CYC_MODE)open();
+ f.addEventListener('submit',async e=>{e.preventDefault();const v=c.value.trim().toUpperCase();if(v&&await sha(v)===H)set('full');else{er.hidden=false;c.select()}});
+ document.getElementById('gateN').addEventListener('click',()=>set('pub'));
+ // cambiar de versión: tocar 5 veces seguidas el logo de la cabecera
+ let n=0,t=0;const hd=document.querySelector('.hd img');if(hd)hd.addEventListener('click',e=>{const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){e.preventDefault();n=0;er.hidden=true;c.value='';open()}},true);
+})();
 </script>
 </body>
 </html>

@@ -395,7 +395,7 @@ function openSheet(id,play){
  sel=id;document.querySelectorAll('.tk,.bt').forEach(t=>t.classList.toggle('on',t.dataset.id===id));
  if(!sheet){sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');document.body.appendChild(sheet);
   dragToClose(sheet,'.in',closeSheet);
-  sheet.addEventListener('click',ev=>{if(ev.target===sheet||ev.target.closest('.x'))closeSheet();if(ev.target.closest('.shr')){const se=S.svq.find(x=>x.id===sel);if(se)shareCard(se,ev.target.closest('.shr'));return}const cp=ev.target.closest('.clip');if(cp){sheet.querySelectorAll('.clip').forEach(c=>c.classList.toggle('on',c===cp));const v=$('vplay');if(v){v.poster=cp.dataset.img;v.src=cp.dataset.src;v.nextElementSibling.textContent=cp.dataset.t;v.play().catch(()=>{});v.scrollIntoView({block:'center'})}return}const b=ev.target.closest('[data-act=radio]');if(b){closeSheet();window.CYC&&window.CYC.play()}})}
+  sheet.addEventListener('click',ev=>{if(ev.target===sheet||ev.target.closest('.x'))closeSheet();if(ev.target.closest('.shr')){const se=S.svq.find(x=>x.id===sel);if(se)shareCard(se,ev.target.closest('.shr'));return}const cp=ev.target.closest('.clip');if(cp&&window.CYC_PUB){window.open(cp.dataset.web,'_blank','noopener');return}if(cp){sheet.querySelectorAll('.clip').forEach(c=>c.classList.toggle('on',c===cp));const v=$('vplay');if(v){v.poster=cp.dataset.img;v.src=cp.dataset.src;v.nextElementSibling.textContent=cp.dataset.t;v.play().catch(()=>{});v.scrollIntoView({block:'center'})}return}const b=ev.target.closest('[data-act=radio]');if(b){closeSheet();window.CYC&&window.CYC.play()}})}
  const h=e.home,a=e.away,r=res(e);
  sheet.innerHTML=`<div class="in"><div class="grab"></div><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${e.state!=='pre'?'<button class="shr" type="button" aria-label="Compartir en X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/></svg></button>':''}
  <div class="hero" style="padding:8px 0 4px"><div class="k">${esc(e.comp)} · ${fD(e.date,{weekday:'long',day:'numeric',month:'long'})}</div>
@@ -415,7 +415,8 @@ async function loadSummary(e,play){
   const ke=(j.keyEvents||[]).filter(k=>k.scoringPlay||/goal|gol/i.test(((k.type||{}).text)||''));
   const goals=ke.map(k=>({team:String((k.team||{}).id||''),min:(k.clock||{}).displayValue||'',who:(((k.participants||[])[0]||{}).athlete||{}).displayName||((k.text||'').split('(')[0])}));
   const reds=(j.keyEvents||[]).filter(k=>/red card|roja/i.test(((k.type||{}).text)||'')).map(k=>({team:String((k.team||{}).id||''),min:(k.clock||{}).displayValue||'',who:(((k.participants||[])[0]||{}).athlete||{}).displayName||''}));
-  const vids=(j.videos||[]).map(v=>{const L=v.links||{},src=L.source||{},mob=L.mobile||{};const mp4=(src.HD&&src.HD.href)||src.href||(mob.source&&mob.source.href)||'';const hls=(src.HLS&&src.HLS.href)||'';return{t:v.headline||v.title||'',img:v.thumbnail||'',mp4,hls}}).filter(v=>v.mp4||v.hls);
+  const gameWeb=`https://www.espn.com/soccer/match/_/gameId/${encodeURIComponent(e.id)}`;
+  const vids=(j.videos||[]).map(v=>{const L=v.links||{},src=L.source||{},mob=L.mobile||{};const mp4=(src.HD&&src.HD.href)||src.href||(mob.source&&mob.source.href)||'';const hls=(src.HLS&&src.HLS.href)||'';const web=(L.web&&L.web.href)||(L.mobile&&L.mobile.href)||gameWeb;return{t:v.headline||v.title||'',img:v.thumbnail||'',mp4,hls,web}}).filter(v=>v.mp4||v.hls);
   vids.sort((a,b)=>(/highlights|resumen/i.test(b.t)?1:0)-(/highlights|resumen/i.test(a.t)?1:0));
   const tms=((j.boxscore||{}).teams)||[];
   const st=id=>{const t=tms.find(x=>String((x.team||{}).id)===id);const o={};((t&&t.statistics)||[]).forEach(s=>o[s.name]=parseFloat(s.displayValue));return o};
@@ -428,6 +429,8 @@ async function loadSummary(e,play){
   ${reds.length?sec('Expulsiones','exp',`<div class="gls">${list(reds,'🟥')}</div>`):''}
   ${bars.length?sec('Estadísticas','est',`<div class="stt">${bars.map(([k,l,u])=>{const t=H[k]+A[k]||1;return `<div><div class="l"><span>${H[k]}${u}</span><span>${l}</span><span>${A[k]}${u}</span></div><div class="br"><i style="width:${H[k]/t*100}%"></i><i style="width:${A[k]/t*100}%"></i></div></div>`}).join('')}</div>`):''}
   ${!goals.length&&!bars.length&&!vids.length?'<p class="wh" style="color:#cfb3a7">Sin más detalles para este partido.</p>':''}`;
+  // versión sin código: los vídeos se abren en la web de ESPN
+  if(window.CYC_PUB&&vids.length){const vp=$('vplay');if(vp){const a=document.createElement('a');a.className='vext';a.href=vids[0].web;a.target='_blank';a.rel='noopener';a.innerHTML=`${vids[0].img?`<img src="${esc(vids[0].img)}" alt="">`:''}<span class="pl">${PLAY}</span><span class="lb">Ver en ESPN</span>`;vp.replaceWith(a)}box().querySelectorAll('.clip').forEach((b,k)=>{b.dataset.web=vids[k]?vids[k].web:vids[0].web})}
   const vp=$('vplay');if(vp){vp.addEventListener('play',()=>{window.CYC&&window.CYC.pause&&window.CYC.pause()});vp.addEventListener('error',()=>{const c=vp.nextElementSibling;if(c)c.textContent='Este vídeo no se puede reproducir aquí (puede que no esté disponible en tu país). Prueba con otro.'},true);if(play){vp.scrollIntoView({block:'center'});vp.play().catch(()=>{})}}
  }catch(err){if(box())box().innerHTML='<p style="color:#cfb3a7">No se han podido cargar los detalles. Prueba en un rato.</p>'}
 }
