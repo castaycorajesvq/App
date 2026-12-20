@@ -311,19 +311,20 @@ async function loadWp(){
 }
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbDl=document.getElementById('lbDl');
 // guardar en Fotos: en iPhone se abre el menú de compartir con «Guardar imagen»
+let lbBlob=null;
 lbDl.addEventListener('click',async e=>{
  if(!navigator.canShare)return;
  e.preventDefault();
  const t=lbDl.textContent;lbDl.textContent='Preparando…';
  try{
-  const bl=await (await fetch(lbDl.href)).blob();
+  const bl=lbBlob||await (await fetch(lbDl.href)).blob();
   const f=new File([bl],lbDl.getAttribute('download')||'fondo.png',{type:bl.type||'image/png'});
   if(navigator.canShare({files:[f]}))await navigator.share({files:[f]}).catch(()=>{});
   else{const a=document.createElement('a');a.href=lbDl.href;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
  }catch(_){window.open(lbDl.href,'_blank')}
  finally{lbDl.textContent=t}
 });
-grid.addEventListener('click',e=>{const b=e.target.closest('.wp');if(!b)return;lbImg.src=b.dataset.u;lbImg.alt=title(b.dataset.n);lbDl.href=b.dataset.u;lbDl.setAttribute('download',b.dataset.n);lb.hidden=false});
+grid.addEventListener('click',e=>{const b=e.target.closest('.wp');if(!b)return;lbImg.src=b.dataset.u;lbImg.alt=title(b.dataset.n);lbDl.href=b.dataset.u;lbDl.setAttribute('download',b.dataset.n);lb.hidden=false;lbBlob=null;const u0=b.dataset.u;fetch(u0).then(r=>r.blob()).then(x=>{if(lbDl.href.endsWith(u0)||lbDl.getAttribute('href')===u0)lbBlob=x}).catch(()=>{})});
 const closeLb=()=>{lb.hidden=true;lbImg.removeAttribute('src')};
 document.getElementById('lbX').addEventListener('click',closeLb);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
