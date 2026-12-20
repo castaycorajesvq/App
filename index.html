@@ -324,7 +324,7 @@ ui();
 </script>
 <script>
 (function(){
- const H='3eb72d6af07da32f2899ad5c8f5eed18407ec3b9e882306f1a3d777c0931541d';
+ const H='d27a10ee72cc262f2ad2b201f6906667a7707885e755b95820f1ff201a368b53';
  const g=document.getElementById('gate'),f=document.getElementById('gateF'),c=document.getElementById('gateC'),er=document.getElementById('gateE');
  const set=m=>{try{localStorage.setItem('cycMode',m)}catch(e){}location.reload()};
  const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
