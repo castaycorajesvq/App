@@ -123,6 +123,9 @@ html.gated,html.gated body{overflow:hidden}
 .gate-err{color:#ff6b5e!important;margin:10px 0 0!important}
 .gate-no{margin-top:22px;background:none;border:0;color:#e9b7a9;font:600 14px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px}
 html.pub .pi svg{width:18px;height:18px}
+.codeln{display:none;text-align:center;margin:6px 0 18px}
+html.pub .codeln{display:block}
+.codeln button{background:none;border:0;color:inherit;opacity:.6;font:600 13px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -145,6 +148,7 @@ html.pub .pi svg{width:18px;height:18px}
   <p class="knobhint"><span>Desliza el dial para sintonizar</span><b id="tuneTo"></b></p>
   <main class="list" id="list"></main>
   <p class="tips"><b>Consejo:</b> en Safari, pulsa Compartir → «Añadir a pantalla de inicio» y tendrás las radios como una app más. Si una emisora no conecta, la página prueba sola su señal alternativa.</p>
+  <p class="codeln"><button type="button" id="codeBtn">¿Tienes código de acceso?</button></p>
   </section>
   <section id="v-datos" hidden>
     <div id="d-clasificacion" class="dv"></div>
@@ -332,8 +336,7 @@ ui();
  if(!window.CYC_MODE)open();
  f.addEventListener('submit',async e=>{e.preventDefault();const v=c.value.trim().toUpperCase();if(v&&await sha(v)===H)set('full');else{er.hidden=false;c.select()}});
  document.getElementById('gateN').addEventListener('click',()=>set('pub'));
- // cambiar de versión: tocar 5 veces seguidas el logo de la cabecera
- let n=0,t=0;const hd=document.querySelector('.hd img');if(hd)hd.addEventListener('click',e=>{const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){e.preventDefault();n=0;er.hidden=true;c.value='';open()}},true);
+ document.getElementById('codeBtn').addEventListener('click',()=>{er.hidden=true;c.value='';open()});
 })();
 </script>
 </body>
