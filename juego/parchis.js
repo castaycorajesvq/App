@@ -278,7 +278,7 @@ function buildBoard(){
  c.save(); rr(c,8,8,6,6,.2); c.clip();
  for(let i=0;i<6;i++){ c.fillStyle=i%2?'#2f9b46':'#36ab4f'; c.fillRect(8+i,8,1,6); }
  for(let k=0;k<4;k++){ const a=turn90(k,8,14),b=turn90(k,14,14); c.fillStyle=T[k].a; c.globalAlpha=.8; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.lineTo(11,11); c.fill(); }
- c.globalAlpha=1; for(let k=0;k<4;k++){ const p=turn90(k,11,12.98); drawCrest(c,k,p.x,p.y,1.5); }
+ c.globalAlpha=1;
  c.strokeStyle='#fff'; c.lineWidth=.12;
  c.beginPath(); c.moveTo(8,8); c.lineTo(14,14); c.moveTo(14,8); c.lineTo(8,14); c.stroke();
  c.fillStyle='#36ab4f'; c.beginPath(); c.arc(11,11,.85,0,7); c.fill(); c.stroke();
