@@ -66,3 +66,15 @@ html.pub #v-juegos{display:none!important}
 .jg-locked{cursor:default;border-style:dashed;box-shadow:0 0 0 3px #000,6px 6px 0 3px #444}
 .jg-locked:hover{transform:none}
 .jg-q{display:flex;align-items:center;justify-content:center;background:#0b0b18;color:#444;font:42px 'Press Start 2P',monospace;border-style:dashed}
+
+/* Marcador de la tanda completa */
+.jg-board{max-width:340px;margin:0 auto 8px;padding:8px 10px;background:#0b0b18;border:3px solid #f3ecd9;box-sizing:border-box}
+.jg-board[hidden]{display:none}
+.jg-row{display:grid;grid-template-columns:86px 1fr 30px;align-items:center;gap:8px;padding:4px 0}
+.jg-name{font:9px 'Press Start 2P',monospace;color:#f3ecd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jg-dots{display:flex;gap:5px;flex-wrap:wrap}
+.jg-dot{width:12px;height:12px;border:2px solid #000;background:#2a2a40;display:inline-block}
+.jg-dot.g{background:#ffd400}
+.jg-dot.x{background:#c8102e}
+.jg-sc{font:12px 'Press Start 2P',monospace;color:#ffd400;text-align:right}
+.jg-tip{min-height:40px}
