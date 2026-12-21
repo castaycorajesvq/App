@@ -783,7 +783,7 @@ function build(){
     '<span class="cyc-btn">JUGAR ▶︎</span>'+
    '</button>'+
    '<button type="button" class="jg-card" data-game="parchis">'+
-    '<span class="jg-art"><img src="juego/parchis-cover.jpg?v=1" alt="Parchís, la guerra del sur" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+    '<span class="jg-art"><img src="juego/parchis-cover.jpg?v=2" alt="Parchís, la guerra del sur" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
     '<span class="jg-card-t">PARCHÍS</span>'+
     '<span class="jg-card-d">Sevilla, Betis, Cádiz y Málaga a mamporros. De 1 a 4 jugadores en el mismo móvil.</span>'+
     '<span class="cyc-btn">JUGAR ▶︎</span>'+

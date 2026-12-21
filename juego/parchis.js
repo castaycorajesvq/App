@@ -497,7 +497,7 @@ const MODES=[['human','Jugador'],['cpu','Máquina'],['off','Fuera']];
 function menu(){
  halt(); G=null; $('parGame').hidden=true; $('parEnd').hidden=true; const h=$('parMenu'); h.hidden=false;
  root.dataset.team='sev'; const sv=store.get(SAVE);
- h.innerHTML='<img class="par-cover" src="juego/parchis-cover.jpg?v=1" width="1200" height="1200" alt="Parchís, la guerra del sur: cuatro escudos peleándose">'+
+ h.innerHTML='<img class="par-cover" src="juego/parchis-cover.jpg?v=2" width="1024" height="1024" alt="Parchís, la guerra del sur: cuatro escudos peleándose">'+
   '<div class="par-form"><h2 class="par-h">¿Quién juega?</h2>'+
   T.map((t,k)=>'<div class="par-row" style="--c:'+t.a+';--i:'+t.ink+'"><b><em class="par-cr" data-crest="'+k+'">'+crestTag(k)+'</em>'+t.n+'</b><div class="par-seg" role="group" aria-label="'+t.n+'">'+MODES.map(m=>'<button type="button" data-k="'+k+'" data-m="'+m[0]+'" aria-pressed="'+(conf.modes[k]===m[0])+'">'+m[1]+'</button>').join('')+'</div></div>').join('')+
   '<div class="par-row len"><b>Fichas</b><div class="par-seg" role="group" aria-label="Fichas por equipo">'+[[4,'4 · Clásica'],[2,'2 · Rápida']].map(m=>'<button type="button" data-n="'+m[0]+'" aria-pressed="'+(conf.n===m[0])+'">'+m[1]+'</button>').join('')+'</div></div>'+
