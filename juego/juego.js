@@ -771,7 +771,7 @@ function build(){
    '</div>'+
    '<div class="jg-grid">'+
     '<button type="button" class="jg-card" data-game="penaltis">'+
-     '<span class="jg-art"><img src="juego/banner.png?v=1" alt="Penalty Shootout" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-art"><img src="juego/banner.png?v=2" alt="Penalty Shootout" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">PENALTY SHOOTOUT</span>'+
      '<span class="jg-card-d">Tanda completa contra un portero de LaLiga: tiras y paras. Encadena goles y sube al ranking.</span>'+
      '<span class="jg-btn-s">JUGAR ▶</span>'+
