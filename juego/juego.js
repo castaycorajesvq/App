@@ -262,21 +262,46 @@ function aimAt(s,x,y){
   a.wide=true; a.x=clamp(x,1,W-1); a.y=clamp(y,1,H-1);
  }
 }
+function drawTarget(g,sh,p){
+ const x=clamp(sh.x,4,W-4), y=clamp(sh.y,4,H-4);
+ if(sh.wide){ g.lineStyle(2,0xff6b6b,p); g.strokeCircle(x,y,6); return; }
+ g.lineStyle(3,0xffd400,p); g.strokeCircle(x,y,10);
+ g.fillStyle(0xffd400,p).fillCircle(x,y,3);
+}
 function drawAim(s){
  const g=s.ret; g.clear();
  const st=s.st; if(!st) return;
- const cpuPick=st.phase==='cpu'&&!st.commit;
- if(st.phase!=='me'&&!cpuPick) return;
- const a=st.aim, t=targetOf(a), p=.6+.4*Math.sin(s.time.now/110);
- const col=st.phase==='me'?0xffd400:0x7cf7ff;
- g.lineStyle(2,col,p);
- if(!a.wide) g.strokeRect(GX0+CELLW*a.col+3,GY0+CELLH*a.row+3,CELLW-6,CELLH-6);
- else g.strokeRect(t.x-6,t.y-6,12,12);
- g.fillStyle(col,p).fillCircle(t.x,t.y,2.5);
+ const p=.6+.4*Math.sin(s.time.now/110);
+ if(st.phase==='me'){
+  const k=st.stroke;
+  if(k){
+   const pts=k.pts;
+   for(let i=1;i<pts.length;i++){ g.lineStyle(2+4*i/pts.length,0xffd400,.25+.7*i/pts.length); g.lineBetween(pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y); }
+   drawTarget(g,strokeShot(pts,s.time.now-k.t0),p);
+  }else if(st.keyAim){
+   const a=st.aim;
+   drawTarget(g,a.wide?{x:a.x,y:a.y,wide:true}:{x:cellX(a.col),y:cellY(a.row)},p);
+  }
+  return;
+ }
+ if(st.phase==='cpu'&&!st.commit){
+  const a=st.aim, t=targetOf(a), col=0x7cf7ff;
+  g.lineStyle(2,col,p);
+  if(!a.wide) g.strokeRect(GX0+CELLW*a.col+3,GY0+CELLH*a.row+3,CELLW-6,CELLH-6);
+  else g.strokeRect(t.x-6,t.y-6,12,12);
+  g.fillStyle(col,p).fillCircle(t.x,t.y,2.5);
+ }
 }
 function drawBar(s){
  const g=s.bar; g.clear();
- const st=s.st; if(!st||st.phase!=='cpu'||st.commit) return;
+ const st=s.st; if(!st) return;
+ if(st.phase==='me'&&st.stroke){
+  const pv=strokeShot(st.stroke.pts,s.time.now-st.stroke.t0);
+  g.fillStyle(0x000000,.6).fillRect(110,450,140,12);
+  g.fillStyle(pv.power>.75?0xff6b6b:0xffd400).fillRect(113,453,134*pv.power,6);
+  return;
+ }
+ if(st.phase!=='cpu'||st.commit) return;
  const k=clamp(1-(s.time.now-st.t0)/KICK_T,0,1);
  g.fillStyle(0x000000,.6).fillRect(110,450,140,12);
  g.fillStyle(0xffd400).fillRect(113,453,134*k,6);
@@ -312,11 +337,11 @@ function keeperMove(s,col,row){
 }
 
 function startMe(s){
- const st=s.st; st.phase='me'; st.commit=false; st.choice=null;
+ const st=s.st; st.phase='me'; st.commit=false; st.choice=null; st.stroke=null; st.keyAim=false;
  st.aim={wide:false,col:1,row:1,x:W/2,y:150};
  setKit(s,'me'); resetBall(s);
  say(s,'TIRO DEL SEVILLA','#ffd400');
- tip('Arrastra para apuntar y suelta para tirar.');
+ tip('Desliza hacia la portería: la dirección apunta, la longitud da fuerza y la curva da efecto.');
  emit(s,'Tira el Sevilla FC');
 }
 function startCpu(s){
@@ -339,18 +364,41 @@ function commitDive(s){
  tip('¡Te lanzas!');
 }
 
-function shootMe(s){
+/* Tiro del Sevilla. sh = {x,y,row,power,curve,wide}: destino en la portería, potencia 0..1, efecto -1..1. */
+function shootMe(s,sh){
  const st=s.st; if(st.phase!=='me') return;
- st.phase='busy'; st.down=false;
- const a={...st.aim}, t=targetOf(a), lvl=levelFor(s), guess=keeperGuess(st,lvl);
- const saved=!a.wide && guess===a.col && Math.random()<saveP(lvl,a.row);
- const res=a.wide?'miss':saved?'save':'goal';
- st.last=a.wide?-1:a.col;
- tip('');
+ st.phase='busy'; st.stroke=null; tip('');
+ const lvl=levelFor(s), guess=keeperGuess(st,lvl);
+ const col=sh.wide?-1:clamp(Math.floor((sh.x-GX0)/CELLW),0,2);
+ let pSave=saveP(lvl,sh.row);
+ if(sh.power>.8) pSave*=.75;
+ if(sh.power<.35) pSave*=1.3;
+ pSave*=1-.15*Math.abs(sh.curve);
+ const saved=!sh.wide && guess===col && Math.random()<clamp(pSave,0,.95);
+ const res=sh.wide?'miss':saved?'save':'goal';
+ st.last=col;
  sfx('kick');
  s.tweens.add({targets:s.shooter,x:SHX+4,duration:150,yoyo:true});
- keeperMove(s,guess,saved?a.row:1);
- flight(s,t,a.wide,saved,()=>conclude(s,'me',res));
+ keeperMove(s,guess,saved?sh.row:1);
+ flightCurve(s,sh,saved,()=>conclude(s,'me',res));
+}
+/* Interpreta el trazo del dedo: dirección, potencia y efecto. */
+function strokeShot(pts,dt){
+ const a=pts[0], b=pts[pts.length-1];
+ const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy);
+ if(len<16) return {x:cellX(1),y:cellY(1),row:1,power:.45,curve:0,wide:false};
+ const speed=len/Math.max(60,dt);
+ const power=clamp(len/260*.6+clamp(speed/1.1,0,1)*.4,.15,1);
+ const ux=dx/len, uy=dy/len;
+ let dev=0;
+ for(const p of pts){ const px=p.x-a.x, py=p.y-a.y; const d=px*uy-py*ux; if(Math.abs(d)>Math.abs(dev)) dev=d; }
+ const curve=clamp(dev/45,-1,1);
+ const row=power>.55?0:1;
+ if(dy>-20) return {x:clamp(SPOT.x+dx*2,1,W-1),y:GY1+40,row,power,curve,wide:true};
+ const k=(SPOT.y-GY1)/(-dy);
+ const x=SPOT.x+dx*k+curve*30;
+ const wide=x<GX0-6||x>GX1+6;
+ return {x:clamp(x,1,W-1),y:cellY(row),row,power,curve,wide};
 }
 function cpuShoot(s){
  const st=s.st; if(st.phase!=='cpu') return;
@@ -383,6 +431,22 @@ function flight(s,t,wide,saved,done){
  }
 }
 
+function flightCurve(s,sh,saved,done){
+ const p0={x:SPOT.x,y:SPOT.y}, t={x:sh.x,y:sh.y};
+ const cx=(p0.x+t.x)/2+sh.curve*70, cy=Math.min(p0.y,t.y)-30-sh.power*30;
+ const prog={p:0};
+ s.tweens.add({targets:prog,p:1,duration:560-300*sh.power,ease:'Sine.easeIn',
+  onUpdate:()=>{
+   const p=prog.p, q=1-p;
+   s.ball.setPosition(q*q*p0.x+2*q*p*cx+p*p*t.x, q*q*p0.y+2*q*p*cy+p*p*t.y);
+   s.ball.setScale(1-.3*p);
+  },
+  onComplete:()=>{
+   if(sh.wide){ s.tweens.add({targets:s.ball,alpha:0,duration:300,onComplete:done}); return; }
+   if(saved){ s.tweens.add({targets:s.ball,x:t.x+(t.x<W/2?20:-20),y:t.y+26,duration:260,ease:'Quad.easeOut',onComplete:done}); }
+   else done();
+  }});
+}
 function decided(st){
  const meTaken=Math.ceil(st.n/2), cpuTaken=Math.floor(st.n/2);
  if(st.n<=10){
@@ -452,11 +516,31 @@ function makeScene(){
    s.msg=s.add.text(W/2,255,'',{fontFamily:"'Press Start 2P', monospace",fontSize:'12px',color:'#ffd400',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5).setDepth(9).setAlpha(0);
    s.st={phase:'idle',n:0,me:[],them:[],myGoals:0,cpuGoals:0,saves:0,streak:0,score:0,last:-1,down:false,commit:false,choice:null,t0:0,
          aim:{wide:false,col:1,row:1,x:W/2,y:150}};
-   s.input.on('pointerdown',p=>{ const ph=s.st.phase; if(ph!=='me'&&ph!=='cpu')return; s.st.down=true; aimAt(s,p.worldX,p.worldY); });
-   s.input.on('pointermove',p=>{ const st=s.st; if(st.phase==='me'||(st.phase==='cpu'&&!st.commit)) aimAt(s,p.worldX,p.worldY); });
-   s.input.on('pointerup',()=>{
-    const st=s.st; if(!st.down) return; st.down=false;
-    if(st.phase==='me') shootMe(s); else if(st.phase==='cpu') commitDive(s);
+   s.input.on('pointerdown',p=>{
+    const st=s.st;
+    if(st.phase==='me'){ st.keyAim=false; st.stroke={pts:[{x:p.worldX,y:p.worldY}],t0:s.time.now}; return; }
+    if(st.phase!=='cpu') return;
+    st.down=true; aimAt(s,p.worldX,p.worldY);
+   });
+   s.input.on('pointermove',p=>{
+    const st=s.st;
+    if(st.phase==='me'&&st.stroke){
+     const pts=st.stroke.pts, q={x:p.worldX,y:p.worldY}, l=pts[pts.length-1];
+     if(Math.hypot(q.x-l.x,q.y-l.y)>2){ pts.push(q); if(pts.length>80) pts.shift(); }
+     return;
+    }
+    if(st.phase==='cpu'&&st.down&&!st.commit) aimAt(s,p.worldX,p.worldY);
+   });
+   s.input.on('pointerup',p=>{
+    const st=s.st;
+    if(st.phase==='me'&&st.stroke){
+     const pts=st.stroke.pts.concat([{x:p.worldX,y:p.worldY}]);
+     shootMe(s,strokeShot(pts,s.time.now-st.stroke.t0));
+     return;
+    }
+    if(!st.down) return;
+    st.down=false;
+    if(st.phase==='cpu') commitDive(s);
    });
    ACTIVE=s;
    s.events.once('shutdown',()=>{ s.input.removeAllListeners(); if(ACTIVE===s) ACTIVE=null; s.st.phase='idle'; });
@@ -471,13 +555,19 @@ function onKey(e){
  const s=ACTIVE; if(!s||!s.st) return;
  const st=s.st, ph=st.phase; if(ph!=='me'&&ph!=='cpu') return;
  const a=st.aim;
- const mv=(dc,dr)=>{ if(a.wide){ a.wide=false; a.col=1; a.row=1; } a.col=clamp(a.col+dc,0,2); a.row=clamp(a.row+dr,0,1); };
+ const mv=(dc,dr)=>{ if(a.wide){ a.wide=false; a.col=1; a.row=1; } a.col=clamp(a.col+dc,0,2); a.row=clamp(a.row+dr,0,1); if(ph==='me') st.keyAim=true; };
  const free=!(ph==='cpu'&&st.commit);
  if(e.key==='ArrowLeft'){ if(free) mv(-1,0); e.preventDefault(); }
  else if(e.key==='ArrowRight'){ if(free) mv(1,0); e.preventDefault(); }
  else if(e.key==='ArrowUp'){ if(free) mv(0,-1); e.preventDefault(); }
  else if(e.key==='ArrowDown'){ if(free) mv(0,1); e.preventDefault(); }
- else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if(ph==='me') shootMe(s); else commitDive(s); }
+ else if(e.key===' '||e.key==='Enter'){
+  e.preventDefault();
+  if(ph==='me'){
+   shootMe(s,a.wide?{x:a.x,y:a.y,wide:true,row:1,power:.7,curve:0}
+                   :{x:cellX(a.col),y:cellY(a.row),wide:false,row:a.row,power:.7,curve:0});
+  }else commitDive(s);
+ }
 }
 window.addEventListener('keydown',onKey);
 
