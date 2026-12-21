@@ -243,6 +243,23 @@ function makeScene(){
  };
 }
 
+/* Portada de minijuegos: arte pixel de la portería con balón animado. */
+function goalArt(){
+ let net='';
+ for(let x=13;x<51;x+=4) net+='<rect x="'+x+'" y="8" width="1" height="18" fill="#fff" opacity=".28"/>';
+ for(let y=12;y<26;y+=4) net+='<rect x="12" y="'+y+'" width="40" height="1" fill="#fff" opacity=".28"/>';
+ let stripes='';
+ for(let x=0;x<64;x+=8) stripes+='<rect x="'+x+'" y="0" width="8" height="5" fill="'+(x%16?'#f2f2f2':'#c8102e')+'"/>';
+ return '<svg viewBox="0 0 64 40" shape-rendering="crispEdges" aria-hidden="true">'+
+  '<rect width="64" height="40" fill="#34883b"/>'+
+  stripes+
+  '<rect x="12" y="8" width="40" height="18" fill="#0f2a12"/>'+net+
+  '<rect x="10" y="6" width="2" height="21" fill="#fff"/><rect x="52" y="6" width="2" height="21" fill="#fff"/><rect x="10" y="6" width="44" height="2" fill="#fff"/>'+
+  '<rect x="4" y="30" width="56" height="1" fill="#fff" opacity=".8"/>'+
+  '<g class="jg-ball"><rect x="30" y="31" width="4" height="4" fill="#fff"/><rect x="31" y="32" width="2" height="2" fill="#111"/></g>'+
+  '</svg>';
+}
+
 /* ---------- ranking: local y Firestore ---------- */
 function localRank(){ try{ return JSON.parse(localStorage.getItem(LKEY)||'{}'); }catch(e){ return {}; } }
 function saveLocal(mode,e){
@@ -277,7 +294,7 @@ async function fbTop(mode){
 
 /* ---------- interfaz DOM ---------- */
 function panel(name){
- const map={menu:'jgMenu',game:'jgGame',end:'jgEnd',rank:'jgRankBox'};
+ const map={hub:'jgHub',menu:'jgMenu',game:'jgGame',end:'jgEnd',rank:'jgRankBox'};
  Object.values(map).forEach(id=>{ $(id).hidden=id!==map[name]; });
 }
 function setMode(m){
@@ -383,8 +400,29 @@ function build(){
  built=true;
  root.innerHTML=
  '<div class="jg">'+
-  '<div class="jg-h"><h2 class="jg-title">PENALTIS</h2><p class="jg-sub">Tu tanda contra el portero del rival</p></div>'+
+  '<div id="jgHub">'+
+   '<div class="jg-banner"><div class="jg-scan"></div>'+
+    '<p class="jg-kicker">CASTAYCORAJESVQ · ARCADE</p>'+
+    '<h2 class="jg-banner-t">MINI<br>JUEGOS</h2>'+
+    '<p class="jg-press">▶ PRESS START</p>'+
+   '</div>'+
+   '<div class="jg-grid">'+
+    '<button type="button" class="jg-card" data-game="penaltis">'+
+     '<span class="jg-tag">NUEVO</span>'+
+     '<span class="jg-art">'+goalArt()+'</span>'+
+     '<span class="jg-card-t">PENALTIS</span>'+
+     '<span class="jg-card-d">Tanda contra un portero rival. Encadena goles y sube al ranking.</span>'+
+     '<span class="jg-btn-s">JUGAR ▶</span>'+
+    '</button>'+
+    '<div class="jg-card jg-locked" aria-hidden="true">'+
+     '<span class="jg-art jg-q">?</span>'+
+     '<span class="jg-card-t">PRÓXIMAMENTE</span>'+
+     '<span class="jg-card-d">Nuevo minijuego en camino.</span>'+
+    '</div>'+
+   '</div>'+
+  '</div>'+
   '<div class="jg-box" id="jgMenu">'+
+   '<div class="jg-h"><h2 class="jg-title">PENALTIS</h2><p class="jg-sub">Tu tanda contra el portero del rival</p></div>'+
    '<span class="jg-lbl">Modo</span>'+
    '<div class="jg-seg" role="group" aria-label="Modo de juego">'+
     '<button type="button" data-jmode="tanda" aria-pressed="true">TANDA DE 5</button>'+
@@ -395,6 +433,7 @@ function build(){
    '<select class="jg-sel" id="jgRival"></select>'+
    '<button type="button" class="jg-btn" id="jgPlay">JUGAR</button>'+
    '<p class="jg-center"><button type="button" class="jg-link" id="jgRankBtn">Ver ranking</button></p>'+
+   '<p class="jg-center"><button type="button" class="jg-link" id="jgHubBack">← Todos los juegos</button></p>'+
   '</div>'+
   '<div id="jgGame" hidden>'+
    '<div class="jg-hud"><span class="jg-score" id="jgScore">0</span><span class="jg-info" id="jgInfo"></span></div>'+
@@ -440,6 +479,8 @@ function build(){
  $('jgRankBtn').addEventListener('click',()=>showRank());
  $('jgRank2').addEventListener('click',()=>showRank());
  $('jgSave').addEventListener('click',saveScore);
+ root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.game==='penaltis') panel('menu'); }));
+ $('jgHubBack').addEventListener('click',()=>panel('hub'));
 }
 
 let shownNow=false;
@@ -449,7 +490,8 @@ function show(){
  build();
  if(!built||shownNow) return;
  shownNow=true;
- showMenu();
+ if(GAME) GAME.scene.stop('match');
+ panel('hub');
 }
 function hide(){
  shownNow=false;
