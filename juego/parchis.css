@@ -99,3 +99,16 @@
  .par-game{max-width:none;display:grid;grid-template-columns:auto minmax(220px,1fr);grid-template-rows:auto auto 1fr;padding-left:calc(env(safe-area-inset-left) + 10px)}
  .par-board{grid-row:1/4;height:100%;aspect-ratio:1}.par-top,.par-teams,.par-tray{grid-column:2}.par-teams{grid-auto-flow:row;grid-template-columns:1fr 1fr}.par-tray{align-self:end}}
 @media (prefers-reduced-motion:reduce){.par-kit i{transition:none!important}.par-die.ready::before,.par-die.ready .par-cube,.par-card{animation:none}}
+
+/* Escudos (se cargan de la misma fuente que Jornada) */
+.par-cr{display:block;font-style:normal}
+.par-cr:empty{display:none}
+.par-cr img{display:block;width:100%;height:100%;object-fit:contain}
+.par-row .par-cr{flex:0 0 30px;width:30px;height:32px;margin-right:7px}
+.par[data-crests] .par-row{grid-template-columns:120px 1fr}
+.par[data-crests] .par-row>b{padding-left:7px}
+.par-team{position:relative}
+.par-team .par-cr{position:absolute;right:5px;top:5px;width:21px;height:24px}
+.par-card{position:relative}
+.par-card>.par-cr{position:absolute;right:16px;top:18px;width:82px;height:92px;filter:drop-shadow(0 4px 0 #0006)}
+@media (max-width:380px){.par[data-crests] .par-team b{font-size:15px;padding-right:18px}.par-team .par-cr{width:18px;height:21px;right:3px}.par-seg button{font-size:14px}}

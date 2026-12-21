@@ -139,6 +139,42 @@ function sfx(k,a){
 }
 const buzz=p=>{ try{ if(!mute&&navigator.vibrate) navigator.vibrate(p); }catch(_){} };
 
+/* ---------- escudos: los sirve la misma fuente que Jornada y Clasificación (ESPN). Si no llegan, se juega sin ellos ---------- */
+const CREST=[null,null,null,null],CKEY='parchisEscudos';
+const WHO=[/^sevilla( fc)?$/,/^(real )?betis$/,/^cadiz( cf)?$/,/^malaga( cf)?$/];
+const API='https://site.api.espn.com/apis/',LIGAS=['esp.1','esp.2','esp.copa_del_rey'];
+const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+let crestUrl=(store.get(CKEY)||[]).slice(0,4),crestP=null;
+function findCrests(o){                                 // recorre la respuesta y apunta los equipos que buscamos
+ if(!o||typeof o!=='object') return;
+ const u=o.logo||(o.logos&&o.logos[0]&&o.logos[0].href);
+ if(typeof u==='string'&&/^https:/.test(u)) WHO.forEach((r,k)=>{ if(!crestUrl[k]&&[o.displayName,o.shortDisplayName,o.name].some(n=>r.test(plain(n)))) crestUrl[k]=u; });
+ Object.values(o).forEach(findCrests);
+}
+function loadImg(k){
+ if(CREST[k]||!crestUrl[k]) return;
+ const im=new Image(); im.referrerPolicy='no-referrer';
+ im.onload=()=>{ CREST[k]=im; root.dataset.crests='1'; if(G&&board){ buildBoard(); paintTeams(); } root.querySelectorAll('[data-crest="'+k+'"]').forEach(e=>{ e.innerHTML=crestTag(k); }); };
+ im.onerror=()=>{ crestUrl[k]=null; store.set(CKEY,null); };
+ im.src=crestUrl[k];
+}
+function loadCrests(){
+ [0,1,2,3].forEach(loadImg);
+ if(crestP||[0,1,2,3].every(k=>crestUrl[k])) return;
+ crestP=(async()=>{
+  for(const l of LIGAS){
+   if([0,1,2,3].every(k=>crestUrl[k])) break;
+   try{ const r=await fetch(API+'site/v2/sports/soccer/'+l+'/teams'); if(r.ok){ findCrests(await r.json()); [0,1,2,3].forEach(loadImg); } }catch(_){}
+  }
+  store.set(CKEY,[0,1,2,3].map(k=>crestUrl[k]||null)); crestP=null;
+ })();
+}
+const crestTag=k=>CREST[k]?'<img src="'+CREST[k].src.replace(/"/g,'&quot;')+'" alt="" referrerpolicy="no-referrer">':'';
+function drawCrest(c,k,x,y,z){                          // encaja el escudo en un cuadro de lado z sin deformarlo
+ const im=CREST[k]; if(!im) return; const q=z/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*q,h=im.naturalHeight*q;
+ c.imageSmoothingQuality='high'; c.drawImage(im,x-w/2,y-h/2,w,h);
+}
+
 /* ---------- geometría: tablero de 22 × 22, casillas de 2 × 1 como en el parchís clásico ---------- */
 const S=22, MG=.62;                                   // MG: margen para que no se corten las fichas del borde
 function turn90(k,x,y){ let dx=x-11,dy=y-11; for(let i=0;i<k;i++){ const a=dx; dx=dy; dy=-a; } return {x:11+dx,y:11+dy}; }
@@ -154,7 +190,7 @@ const laneXY=(k,c)=>{ const p=turn90(k,11,20.5-c); p.v=k%2===1; return p; };
 const HOME=[[18,18],[18,4],[4,4],[4,18]];
 function restOf(k,i){
  const p=G.t[k].pos[i];
- if(p<0) return {x:HOME[k][0]+(i%2?1.25:-1.25),y:HOME[k][1]+(i>1?1.35:-1.2),s:1.18};
+ if(p<0) return {x:HOME[k][0]+(i%2?1.72:-1.72),y:HOME[k][1]+(i>1?1.92:-1.62),s:1};
  if(p===META){ const j=G.t[k].pos.slice(0,i).filter(q=>q===META).length; const q=turn90(k,11+[-.95,.95,-.0,0][j],[13.15,13.15,12.45,13.55][j]); return {x:q.x,y:q.y,s:.72}; }
  const c=p<=FIN?cellXY(sq(k,p)):laneXY(k,p-FIN-1);
  let g; if(p<=FIN) g=at(G,sq(k,p)); else g=G.t[k].pos.map((q,j)=>({k,i:j,q})).filter(o=>o.q===p);
@@ -213,7 +249,8 @@ function buildBoard(){
   c.fillStyle='#f6ecd8'; rr(c,x-2.55,y-2.75,5.1,5.5,.6); c.fill();
   c.save(); rr(c,x-2.55,y-2.75,5.1,5.5,.6); c.clip(); c.globalAlpha=.16; c.translate(x,y); kit(c,t,3.2); c.restore();
   c.strokeStyle=t.a; c.lineWidth=.2; rr(c,x-2.55,y-2.75,5.1,5.5,.6); c.stroke();
-  for(let i=0;i<4;i++){ c.fillStyle='rgba(22,11,18,.13)'; c.beginPath(); c.ellipse(x+(i%2?1.25:-1.25),y+(i>1?1.95:-.6),.72,.26,0,0,7); c.fill(); }
+  for(let i=0;i<4;i++){ c.fillStyle='rgba(22,11,18,.13)'; c.beginPath(); c.ellipse(x+(i%2?1.72:-1.72),y+(i>1?2.32:-1.22),.6,.2,0,0,7); c.fill(); }
+  drawCrest(c,k,x,y,2.9);
   c.restore();
  });
  // recorrido
@@ -227,7 +264,8 @@ function buildBoard(){
  c.save(); rr(c,8,8,6,6,.2); c.clip();
  for(let i=0;i<6;i++){ c.fillStyle=i%2?'#2f9b46':'#36ab4f'; c.fillRect(8+i,8,1,6); }
  for(let k=0;k<4;k++){ const a=turn90(k,8,14),b=turn90(k,14,14); c.fillStyle=T[k].a; c.globalAlpha=.8; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.lineTo(11,11); c.fill(); }
- c.globalAlpha=1; c.strokeStyle='#fff'; c.lineWidth=.12;
+ c.globalAlpha=1; for(let k=0;k<4;k++){ const p=turn90(k,11,12.98); drawCrest(c,k,p.x,p.y,1.5); }
+ c.strokeStyle='#fff'; c.lineWidth=.12;
  c.beginPath(); c.moveTo(8,8); c.lineTo(14,14); c.moveTo(14,8); c.lineTo(8,14); c.stroke();
  c.fillStyle='#36ab4f'; c.beginPath(); c.arc(11,11,.85,0,7); c.fill(); c.stroke();
  c.fillStyle='#fff'; c.beginPath(); c.arc(11,11,.16,0,7); c.fill(); c.strokeRect(8.06,8.06,5.88,5.88); c.restore();
@@ -415,7 +453,7 @@ function setTurn(k){
 function paintTeams(){
  $('parTeams').innerHTML=T.map((t,k)=>{ const g=G.t[k]; if(g.mode==='off') return '';
   const n=g.pos.filter(p=>p===META).length;
-  return '<div class="par-team'+(G.turn===k?' on':'')+'" style="--c:'+t.a+';--i:'+t.ink+'"><b>'+t.n+'</b><span aria-label="'+n+' de '+g.pos.length+' en la meta">'+g.pos.map((_,i)=>'<i class="'+(i<n?'f':'')+'"></i>').join('')+'</span></div>'; }).join('');
+  return '<div class="par-team'+(G.turn===k?' on':'')+'" style="--c:'+t.a+';--i:'+t.ink+'"><em class="par-cr">'+crestTag(k)+'</em><b>'+t.n+'</b><span aria-label="'+n+' de '+g.pos.length+' en la meta">'+g.pos.map((_,i)=>'<i class="'+(i<n?'f':'')+'"></i>').join('')+'</span></div>'; }).join('');
 }
 async function loop(id){
  for(;;){
@@ -450,7 +488,7 @@ async function finish(k){
  const sum=t=>t.pos.reduce((a,p)=>a+p,0);
  const R=G.t.map((t,j)=>({j,t})).filter(o=>o.t.mode!=='off').sort((a,b)=>(b.j===k)-(a.j===k)||sum(b.t)-sum(a.t));
  const e=$('parEnd'); e.hidden=false; e.style.setProperty('--c',T[k].a); e.style.setProperty('--i',T[k].ink);
- e.innerHTML='<div class="par-card"><p class="par-k">Gana el derbi</p><h3>'+T[k].n+'</h3><ol>'+R.map(o=>'<li style="--c:'+T[o.j].a+';--i:'+T[o.j].ink+'"><b>'+T[o.j].n+'</b><span>'+o.t.pos.filter(p=>p===META).length+' de '+o.t.pos.length+' en meta</span></li>').join('')+'</ol>'+
+ e.innerHTML='<div class="par-card"><em class="par-cr">'+crestTag(k)+'</em><p class="par-k">Gana el derbi</p><h3>'+T[k].n+'</h3><ol>'+R.map(o=>'<li style="--c:'+T[o.j].a+';--i:'+T[o.j].ink+'"><b>'+T[o.j].n+'</b><span>'+o.t.pos.filter(p=>p===META).length+' de '+o.t.pos.length+' en meta</span></li>').join('')+'</ol>'+
   '<button type="button" class="cyc-btn" data-p="again">OTRA VEZ</button><button type="button" class="cyc-btn alt" data-p="menu">MENÚ</button></div>';
 }
 
@@ -461,7 +499,7 @@ function menu(){
  root.dataset.team='sev'; const sv=store.get(SAVE);
  h.innerHTML='<img class="par-cover" src="juego/parchis-cover.jpg?v=1" width="1200" height="1200" alt="Parchís, la guerra del sur: cuatro escudos peleándose">'+
   '<div class="par-form"><h2 class="par-h">¿Quién juega?</h2>'+
-  T.map((t,k)=>'<div class="par-row" style="--c:'+t.a+';--i:'+t.ink+'"><b>'+t.n+'</b><div class="par-seg" role="group" aria-label="'+t.n+'">'+MODES.map(m=>'<button type="button" data-k="'+k+'" data-m="'+m[0]+'" aria-pressed="'+(conf.modes[k]===m[0])+'">'+m[1]+'</button>').join('')+'</div></div>').join('')+
+  T.map((t,k)=>'<div class="par-row" style="--c:'+t.a+';--i:'+t.ink+'"><b><em class="par-cr" data-crest="'+k+'">'+crestTag(k)+'</em>'+t.n+'</b><div class="par-seg" role="group" aria-label="'+t.n+'">'+MODES.map(m=>'<button type="button" data-k="'+k+'" data-m="'+m[0]+'" aria-pressed="'+(conf.modes[k]===m[0])+'">'+m[1]+'</button>').join('')+'</div></div>').join('')+
   '<div class="par-row len"><b>Fichas</b><div class="par-seg" role="group" aria-label="Fichas por equipo">'+[[4,'4 · Clásica'],[2,'2 · Rápida']].map(m=>'<button type="button" data-n="'+m[0]+'" aria-pressed="'+(conf.n===m[0])+'">'+m[1]+'</button>').join('')+'</div></div>'+
   '<p class="par-warn" id="parWarn" role="status"></p>'+
   (sv?'<button type="button" class="cyc-btn" data-p="resume">CONTINUAR ▶︎</button><button type="button" class="cyc-btn alt" data-p="new">PARTIDA NUEVA</button>':'<button type="button" class="cyc-btn" data-p="new">JUGAR ▶︎</button>')+
@@ -516,7 +554,7 @@ function ensure(){
  root.addEventListener('click',click); cv.addEventListener('pointerdown',onTap);
  if(window.ResizeObserver) new ResizeObserver(()=>size()).observe($('parBoard')); else window.addEventListener('resize',size);
 }
-function open(){ ensure(); root.hidden=false; document.documentElement.classList.add('par-lock'); menu(); }
+function open(){ ensure(); root.hidden=false; document.documentElement.classList.add('par-lock'); loadCrests(); menu(); }
 function stop(){ if(!root||root.hidden) return; halt(); G=null; root.hidden=true; document.documentElement.classList.remove('par-lock'); }
 function close(){ stop(); if(window.CYCJuego&&CYCJuego.showHub) CYCJuego.showHub(); }
 
