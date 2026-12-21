@@ -159,13 +159,32 @@ function drawCrest(c,k,x,y,z){                          // encaja el escudo en u
  c.imageSmoothingQuality='high'; c.drawImage(im,x-w/2,y-h/2,w,h);
 }
 
-function silhouette(c,k,x,y,z,col,edge){                // silueta del escudo en un solo color, con reborde opcional
+/* Contorno interior: resta el escudo consigo mismo desplazado y deja solo los cambios de color. Todo con mezclas del
+   lienzo, sin leer píxeles, porque la imagen viene de otro dominio. Devuelve líneas claras sobre negro. */
+function innerLines(k,n){
+ const mk=()=>{ const m=document.createElement('canvas'); m.width=m.height=n; return m; },d=Math.max(1,n*.0085);
+ const base=mk(),b=base.getContext('2d'); b.fillStyle='#777'; b.fillRect(0,0,n,n); drawCrest(b,k,n/2,n/2,n*.92);
+ const out=mk(),o=out.getContext('2d'); o.fillStyle='#000'; o.fillRect(0,0,n,n);
+ for(const [dx,dy] of [[d,0],[0,d],[d*.7,d*.7],[d*.7,-d*.7]]){
+  const m=mk(),g=m.getContext('2d'); g.drawImage(base,-dx/2,-dy/2); g.globalCompositeOperation='difference'; g.drawImage(base,dx/2,dy/2);
+  o.globalCompositeOperation='lighten'; o.drawImage(m,0,0);
+ }
+ const self=(op,t)=>{ for(let i=0;i<t;i++){ const m=mk(); m.getContext('2d').drawImage(out,0,0); o.globalCompositeOperation=op; o.drawImage(m,0,0); } };
+ self('lighter',1); o.globalCompositeOperation='saturation'; o.fillStyle='#808080'; o.fillRect(0,0,n,n); self('multiply',1); self('lighter',3);
+ return out;
+}
+function silhouette(c,k,x,y,z,col,edge,line){           // silueta del escudo en un solo color, con reborde y líneas interiores opcionales
  const im=CREST[k],n=Math.max(8,Math.round(z*U*DPR*1.5)),m=document.createElement('canvas'); m.width=m.height=n; const g=m.getContext('2d');
  if(im) drawCrest(g,k,n/2,n/2,n*.92);
  else{ g.translate(n/2,n*.48); g.scale(n/390,n/390); g.fill(SHIELD); g.setTransform(1,0,0,1,0,0); }  // mientras no llega, un escudo genérico
  g.globalCompositeOperation='source-in';
  const put=(f,o)=>{ g.fillStyle=f; g.fillRect(0,0,n,n); const w=z/.92; if(o) for(let i=0;i<16;i++) c.drawImage(m,x-w/2+Math.cos(i*.3927)*o,y-w/2+Math.sin(i*.3927)*o,w,w); else c.drawImage(m,x-w/2,y-w/2,w,w); };
  if(edge) put(edge,z*.032); put(col,0);
+ if(line&&im){
+  const L=innerLines(k,n),tint=(base,neg)=>{ const q=document.createElement('canvas'); q.width=q.height=n; const h=q.getContext('2d'); h.drawImage(L,0,0); if(neg){ h.globalCompositeOperation='difference'; h.fillStyle='#fff'; h.fillRect(0,0,n,n); } h.globalCompositeOperation='multiply'; h.fillStyle=base; h.fillRect(0,0,n,n); return q; };
+  const f=tint(col,true),h=f.getContext('2d'); h.globalCompositeOperation='lighter'; h.drawImage(tint(line,false),0,0); h.globalCompositeOperation='destination-in'; h.drawImage(m,0,0);
+  const w=z/.92; c.drawImage(f,x-w/2,y-w/2,w,w);
+ }
 }
 
 /* ---------- geometría: tablero de 22 × 22, casillas de 2 × 1 como en el parchís clásico ---------- */
@@ -244,7 +263,7 @@ function buildBoard(){
   c.save(); rr(c,x-2.55,y-2.75,5.1,5.5,.6); c.clip(); c.globalAlpha=.16; c.translate(x,y); kit(c,t,3.2); c.restore();
   c.strokeStyle=t.a; c.lineWidth=.2; rr(c,x-2.55,y-2.75,5.1,5.5,.6); c.stroke();
   for(let i=0;i<4;i++){ c.fillStyle='rgba(22,11,18,.13)'; c.beginPath(); c.ellipse(x+(i%2?1.72:-1.72),y+(i>1?2.32:-1.22),.6,.2,0,0,7); c.fill(); }
-  silhouette(c,k,x,y,4.7,t.a,'#fff');
+  silhouette(c,k,x,y,4.7,t.a,'#fff',k===2?t.b:'#fff');
   c.restore();
  });
  // recorrido
