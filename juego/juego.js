@@ -762,11 +762,17 @@ function build(){
  root.innerHTML=
  '<div class="jg">'+
   '<div id="jgHub">'+
-   '<img class="jg-banner-img" src="juego/banner.png?v=1" alt="Penalty Shootout, edición Sevilla FC" width="1254" height="1254">'+
+   '<div class="jg-banner">'+
+    '<p class="jg-ribbon">CASTAYCORAJESVQ PRESENTA</p>'+
+    '<h2 class="jg-logo">MINI<br>JUEGOS</h2>'+
+    '<p class="jg-subl">Edición Sevilla FC · 5 cartuchos</p>'+
+    '<span class="jg-sticker">NUEVO</span>'+
+    '<p class="jg-press">▶ PRESS START</p>'+
+   '</div>'+
    '<div class="jg-grid">'+
     '<button type="button" class="jg-card" data-game="penaltis">'+
-     '<span class="jg-art">'+penCover()+'</span>'+
-     '<span class="jg-card-t">PENALTIS</span>'+
+     '<span class="jg-art"><img src="juego/banner.png?v=1" alt="Penalty Shootout" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-card-t">PENALTY SHOOTOUT</span>'+
      '<span class="jg-card-d">Tanda completa contra un portero de LaLiga: tiras y paras. Encadena goles y sube al ranking.</span>'+
      '<span class="jg-btn-s">JUGAR ▶</span>'+
     '</button>'+
@@ -778,7 +784,7 @@ function build(){
    '</div>'+
   '</div>'+
   '<div class="jg-box" id="jgMenu">'+
-   '<div class="jg-h"><h2 class="jg-title">PENALTIS</h2><p class="jg-sub">El Sevilla FC contra el portero del rival</p></div>'+
+   '<div class="jg-h"><h2 class="jg-title">PENALTY SHOOTOUT</h2><p class="jg-sub">El Sevilla FC contra el portero del rival</p></div>'+
    '<span class="jg-lbl">Modo</span>'+
    '<div class="jg-seg" role="group" aria-label="Modo de juego">'+
     '<button type="button" data-jmode="tanda" aria-pressed="true">TANDA COMPLETA</button>'+
