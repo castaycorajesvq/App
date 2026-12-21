@@ -16,7 +16,8 @@
 <script>try{window.CYC_MODE=localStorage.getItem('cycMode')||'';window.CYC_PUB=window.CYC_MODE!=='full';if(window.CYC_PUB)document.documentElement.classList.add('pub')}catch(e){window.CYC_PUB=true}</script>
 <script>try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('app')}catch(e){}</script>
 <link rel="stylesheet" href="datos.css?v=20261220185907">
-<link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="juego/juego.css?v=20261221090500">
+<link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#14110f);--panel:light-dark(#fffdf8,#1f1b18);--ink:light-dark(#1a1612,#f3ede4);--mute:light-dark(#6d645a,#a99f93);--red:#d7261e;--line:light-dark(#d9d0c3,#3a332d);--dial:light-dark(#f7f0e1,#231e1a)}
 *{box-sizing:border-box;min-width:0}
@@ -155,6 +156,7 @@ html.pub #d-sevilla:not([hidden])~.codeln{display:block}
     <div id="d-sevilla" class="dv" hidden></div>
     <p class="codeln"><button type="button" id="codeBtn">¿Tienes código de acceso?</button></p>
   </section>
+  <section id="v-juegos" hidden></section>
   <section id="v-fondos" hidden>
     <div class="grid" id="grid"></div>
   </section>
@@ -167,6 +169,7 @@ html.pub #d-sevilla:not([hidden])~.codeln{display:block}
 <nav class="nav" aria-label="Menú principal">
   <a href="#sevilla" data-m="datos" aria-label="Datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5h15v7.5c0 5.2-3.6 8.4-7.5 10-3.9-1.6-7.5-4.8-7.5-10z"/><path d="M4.8 12h3.4l1.6-3 2.4 6 1.8-4.5 1.2 1.5h3.9"/></svg></a>
   <a href="#radios" data-m="radios" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8 17 3.5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h3M6.5 15.5h3"/></svg></a>
+  <a href="#juegos" data-m="juegos" class="fo" aria-label="Juegos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9h10a4 4 0 0 1 3.7 5.5l-1 2.3a2 2 0 0 1-3.6.2L14.4 14H9.6l-1.7 3a2 2 0 0 1-3.6-.2l-1-2.3A4 4 0 0 1 7 9z"/><path d="M7.5 12v2.5M6.25 13.25h2.5"/><circle cx="15.5" cy="12.5" r=".6"/><circle cx="17.5" cy="14.5" r=".6"/></svg></a>
   <a href="#fondos" data-m="fondos" aria-label="Fondos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10.5" cy="8.5" r="1.4"/><path d="m6.5 16 3.5-3.5 3 3 2-2 2.5 2.5"/></svg></a>
 </nav>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Fondo de pantalla">
@@ -176,6 +179,7 @@ html.pub #d-sevilla:not([hidden])~.codeln{display:block}
 </div>
 <audio id="au" preload="none" playsinline></audio>
 <script src="datos.js?v=20261220185907" defer></script>
+<script src="juego/juego.js?v=20261221090500" defer></script>
 
 <script>
 {
@@ -279,19 +283,21 @@ dial.addEventListener('pointermove',e=>{if(dragF!=null)dragMove(e)});
 const dragEnd=()=>{if(dragF==null)return;const n=nearest(dragF);dragF=null;dial.classList.remove('drag');tuneTo.textContent='';
  if(n.id!==cur||!want)pick(n.id);else draw()};
 dial.addEventListener('pointerup',dragEnd);
-const vR=document.getElementById('v-radios'),vF=document.getElementById('v-fondos'),vD=document.getElementById('v-datos'),grid=document.getElementById('grid'),stabs=document.getElementById('stabs');
+const vR=document.getElementById('v-radios'),vF=document.getElementById('v-fondos'),vJ=document.getElementById('v-juegos'),vD=document.getElementById('v-datos'),grid=document.getElementById('grid'),stabs=document.getElementById('stabs');
 let wpLoaded=false,lastData='sevilla';
 const DATA=['clasificacion','jornada','sevilla'];
 function route(){
  const h=(location.hash||'#sevilla').slice(1);
- const m=DATA.includes(h)?'datos':(h==='fondos'?'fondos':'radios');
+ if(h==='juegos'&&window.CYC_PUB){location.hash='#sevilla';return}
+ const m=DATA.includes(h)?'datos':(h==='fondos'?'fondos':h==='juegos'?'juegos':'radios');
  if(m==='datos')lastData=h;
- document.body.dataset.m=m;vR.hidden=m!=='radios';vF.hidden=m!=='fondos';vD.hidden=m!=='datos';stabs.hidden=m!=='datos';
+ document.body.dataset.m=m;vR.hidden=m!=='radios';vF.hidden=m!=='fondos';vJ.hidden=m!=='juegos';vD.hidden=m!=='datos';stabs.hidden=m!=='datos';
  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.m==='datos')a.href='#'+lastData;a.toggleAttribute('aria-current',a.dataset.m===m);if(a.dataset.m===m)a.setAttribute('aria-current','page')});
  stabs.querySelectorAll('a').forEach(a=>{a.toggleAttribute('aria-current',a.dataset.v===h);if(a.dataset.v===h)a.setAttribute('aria-current','page')});
  DATA.forEach(v=>document.getElementById('d-'+v).hidden=v!==h);
  if(m==='fondos'&&!wpLoaded)loadWp();
  if(m==='radios')draw();
+ if(window.CYCJuego){if(m==='juegos')window.CYCJuego.show();else window.CYCJuego.hide()}
  if(window.CYCDatos)window.CYCDatos.show(m==='datos'?h:null);
  window.scrollTo(0,0);glass&&setTimeout(glass,0);
 }
