@@ -95,7 +95,7 @@ const store={get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(_){
              set(k,v){ try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }};
 
 let root=null,cv=null,cx=null,G=null,V=null,U=0,DPR=1,raf=0,last=0;
-let tw=[],parts=[],stars=[],cheer=[0,0,0,0],shakeT=0,choose=null,rollWait=null,fast=false,mute=false,game=0;
+let tw=[],parts=[],stars=[],cheer=[0,0,0,0],shakeT=0,choose=null,rollWait=null,fast=false,game=0;
 let conf=store.get(CONF)||{modes:['human','cpu','cpu','cpu'],n:4};
 
 /* ---------- reloj: todo pasa por el bucle, así al salir se corta sin restos ---------- */
@@ -104,22 +104,7 @@ const wait=ms=>tween(ms);
 const ease=t=>1-Math.pow(1-t,3);
 
 /* ---------- sonido ---------- */
-let AC=null;
-function tone(f,d,type,when,vol,to){
- const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();
- o.type=type; o.frequency.setValueAtTime(f,t); if(to) o.frequency.exponentialRampToValueAtTime(to,t+d);
- g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0008,t+d);
- o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.02);
-}
-function noise(d,f,when,vol,q,swell){
- const t=AC.currentTime+when,n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);
- for(let i=0;i<n;i++) c[i]=Math.random()*2-1;
- const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
- s.buffer=b; fl.type='bandpass'; fl.frequency.value=f; fl.Q.value=q||.8;
- g.gain.setValueAtTime(swell?.001:vol,t); if(swell) g.gain.exponentialRampToValueAtTime(vol,t+d*.3);
- g.gain.exponentialRampToValueAtTime(.0008,t+d);
- s.connect(fl); fl.connect(g); g.connect(AC.destination); s.start(t);
-}
+const A=window.CYCAudio, tone=A.tone, noise=A.noise;
 const SFX={
  tap(){ tone(520,.05,'square',0,.05); },
  roll(){ for(let i=0;i<7;i++) noise(.05,1800+Math.random()*1500,i*.085,.32,2); noise(.12,500,.66,.5,1); },
@@ -133,11 +118,8 @@ const SFX={
  none(){ tone(200,.12,'triangle',0,.16); tone(150,.18,'triangle',.12,.16); },
  win(){ noise(3.4,850,0,.45,.5,true); [523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.2,'square',i*.14,.1)); }
 };
-function sfx(k,a){
- if(mute) return;
- try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); SFX[k](a||0); }catch(_){}
-}
-const buzz=p=>{ try{ if(!mute&&navigator.vibrate) navigator.vibrate(p); }catch(_){} };
+function sfx(k,a){ A.play(()=>SFX[k](a||0)); }
+const buzz=p=>{ try{ if(!A.mute&&navigator.vibrate) navigator.vibrate(p); }catch(_){} };
 
 /* ---------- escudos: los sirve la misma fuente que Jornada y Clasificación (ESPN). Si no llegan, se juega sin ellos ---------- */
 const CREST=[null,null,null,null],CKEY='parchisEscudos';
@@ -530,7 +512,7 @@ function click(e){
   case 'menu': menu(); break;
   case 'hub': close(); break;
   case 'fast': fast=!fast; b.setAttribute('aria-pressed',String(fast)); break;
-  case 'mute': mute=!mute; b.setAttribute('aria-pressed',String(!mute)); break;
+  case 'mute': b.setAttribute('aria-pressed',String(!A.toggle())); break;
   case 'roll': if(rollWait) rollWait(); break;
  }
 }
@@ -554,8 +536,8 @@ function ensure(){
  root.addEventListener('click',click); cv.addEventListener('pointerdown',onTap);
  if(window.ResizeObserver) new ResizeObserver(()=>size()).observe($('parBoard')); else window.addEventListener('resize',size);
 }
-function open(){ ensure(); root.hidden=false; document.documentElement.classList.add('par-lock'); loadCrests(); menu(); }
-function stop(){ if(!root||root.hidden) return; halt(); G=null; root.hidden=true; document.documentElement.classList.remove('par-lock'); }
+function open(){ A.enter(); ensure(); root.querySelector('[data-p=mute]').setAttribute('aria-pressed',String(!A.mute)); root.hidden=false; document.documentElement.classList.add('par-lock'); loadCrests(); menu(); }
+function stop(){ if(!root||root.hidden) return; halt(); G=null; root.hidden=true; document.documentElement.classList.remove('par-lock'); A.leave(); }
 function close(){ stop(); if(window.CYCJuego&&CYCJuego.showHub) CYCJuego.showHub(); }
 
 window.CYCParchis={open,close,stop,_e:ENGINE,_s:()=>({G,V,U,choose,rollWait,start,play})};
