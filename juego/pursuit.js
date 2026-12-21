@@ -84,8 +84,26 @@ function drawWheel(){
   g.classList.toggle('ch', !!S && S.challenge===k);
  });
 }
+/* Panel de categorías: progreso de aciertos por color (3 para el reto) y quesitos ganados. */
+function drawCats(){
+ const w=$('purCats'); if(!w) return;
+ if(!w.dataset.built){
+  w.innerHTML=ORDER.map(k=>'<div class="pc" data-k="'+k+'" style="--c:'+COL[k].c+'"><span class="pc-n"></span><span class="pips"><i></i><i></i><i></i></span></div>').join('');
+  w.dataset.built='1';
+ }
+ w.querySelectorAll('.pc').forEach(el=>{
+  const k=el.dataset.k, n=S?(S.count[k]||0):0;
+  const done=!!S&&S.wedges.has(k), reto=!!S&&S.challenge===k;
+  el.classList.toggle('done',done);
+  el.classList.toggle('ch',reto);
+  el.classList.toggle('active',!!S&&!!S.cur&&S.cur.c===k&&!S.over);
+  el.querySelector('.pc-n').textContent=COL[k].n+(done?' ✔':reto?' · RETO':'');
+  el.querySelectorAll('.pips i').forEach((i,j)=>i.classList.toggle('on',done||j<n));
+ });
+}
 function hud(){
  if(!S) return;
+ drawCats();
  $('purScore').textContent=S.score;
  $('purLives').innerHTML=Array.from({length:MAXL},(_,i)=>'<span class="pl'+(i<S.lives?' on':'')+'">♥</span>').join('');
  $('purLife').style.width=(100*(S.correct%EVERY)/EVERY)+'%';
@@ -351,6 +369,7 @@ function ensureRoot(){
    '<div class="pur-hud"><div class="pur-lives" id="purLives"></div><div class="pur-score"><span id="purScore">0</span><small>PTS</small></div></div></div>'+
   '<div class="pur-lifebar"><i id="purLife"></i></div>'+
   '<div class="pur-wheel" id="purWheel"></div>'+
+  '<div class="pur-cats" id="purCats"></div>'+
   '<div class="pur-stage" id="purStage"></div>'+
   '<div class="pur-pop" id="purPop"></div>';
  host.appendChild(root);

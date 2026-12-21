@@ -37,7 +37,7 @@ window.PURSUIT_Q = [
  ["verde","¿Cuál es la capacidad aproximada del Ramón Sánchez-Pizjuán?","Unos 43.000 espectadores","Unos 25.000","Unos 60.000","Unos 75.000"],
  ["verde","¿Qué centro comercial está junto al estadio del Sevilla?","Nervión Plaza","Plaza de Armas","Torre Sevilla","Lagoh"],
  /* Títulos */
- ["amarillo","¿Cuántas veces ha ganado el Sevilla la Europa League (UEFA Cup incluida)?","Siete","Cuatro","Cinco","Seis"],
+ ["amarillo","¿Cuántas veces ha ganado el Sevilla la Europa League (UEFA Cup incluida)?","Siete","Cuatro","Cinco","Ocho"],
  ["amarillo","¿En qué temporada ganó el Sevilla su primera Liga?","1945-46","1935-36","1957-58","1966-67"],
  ["amarillo","¿Qué gran torneo europeo no ha ganado nunca el Sevilla?","La Liga de Campeones","La UEFA Cup","La Europa League","La Copa del Rey"],
  ["amarillo","¿Qué título europeo ganó el Sevilla por primera vez en 2006?","UEFA Cup","Recopa de Europa","Copa de Ferias","Liga de Campeones"],
@@ -60,7 +60,7 @@ window.PURSUIT_Q = [
  ["rosa","¿Qué entrenador fue destituido en octubre de 2022 y sustituido por Jorge Sampaoli?","Julen Lopetegui","Unai Emery","Joaquín Caparrós","Juande Ramos"],
  ["rosa","¿Qué entrenador dirigió al Sevilla entre 2000 y 2005?","Joaquín Caparrós","Juande Ramos","Manolo Jiménez","Unai Emery"],
  /* Afición */
- ["marron","¿Cómo se llaman los aficionados del Sevilla?","Sevillistas","Béticos","Verdiblancos","Blanquinegros"],
+ ["marron","¿Cómo se conoce popularmente a la afición del Sevilla FC?","Palanganas","Béticos","Verdiblancos","Blanquinegros"],
  ["marron","¿Qué apodo del Sevilla hace referencia a su barrio?","Los Nervionenses","Los Verdiblancos","Los Txuri-urdin","Los Merengues"],
  ["marron","¿Cómo se llaman los aficionados del Real Betis?","Béticos","Sevillistas","Nervionenses","Blanquirrojos"],
  ["marron","¿Con qué apodo se conoce al Sevilla por la combinación de sus colores de camiseta?","Blanquirrojos","Verdiblancos","Azulgranas","Txuri-urdin"],

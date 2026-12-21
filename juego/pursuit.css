@@ -107,3 +107,16 @@
 }
 
 .pur-cover{display:block;width:100%;max-width:340px;margin:0 auto;border:4px solid #000;box-shadow:0 0 0 3px #ff2d55,6px 6px 0 3px #000}
+
+.pur-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pc{position:relative;padding:6px 8px;background:rgba(10,10,24,.9);border:2px solid var(--c);
+ box-shadow:inset 0 0 0 1px #000;transition:background .3s,box-shadow .3s}
+.pc-n{display:block;font:italic 800 12px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff;min-height:24px}
+.pips{display:flex;gap:4px;margin-top:5px}
+.pips i{width:12px;height:12px;border:2px solid #000;background:#262638}
+.pips i.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.pc.done{background:var(--c)}
+.pc.done .pc-n{color:#000}
+.pc.done .pips i.on{background:#fff;box-shadow:none}
+.pc.active{box-shadow:0 0 0 2px #fff,0 0 14px var(--c)}
+.pc.ch{animation:purPulse 1s ease-in-out infinite}
