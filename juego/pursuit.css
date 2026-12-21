@@ -28,6 +28,9 @@
 .pur-hud{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pur-lives{display:flex;gap:4px;font-size:22px}
 .pl{color:#2a2a3c}
+.pl.off{color:#8c8ca8;text-shadow:none;opacity:.85}
+.pl.hit{animation:plHit .7s ease-out}
+@keyframes plHit{0%{transform:scale(1)}25%{transform:scale(1.8);color:#fff;text-shadow:0 0 14px #ff2d55}60%{transform:scale(.8)}100%{transform:scale(1)}}
 .pl.on{color:#ff2d55;text-shadow:0 0 10px #ff2d55}
 .pur-score{font:italic 800 30px/1 'Barlow Condensed',sans-serif;color:#ffd400;text-shadow:3px 3px 0 #000}
 .pur-score small{font-size:12px;margin-left:4px;color:#fff}

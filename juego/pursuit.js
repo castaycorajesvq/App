@@ -38,7 +38,7 @@ function clearLater(){ timers.forEach(clearTimeout); timers=[]; }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 function fresh(){
- return {lives:1,score:0,correct:0,streak:0,best:0,wedges:new Set(),count:{},challenge:null,
+ return {hitIdx:-1,lives:1,score:0,correct:0,streak:0,best:0,wedges:new Set(),count:{},challenge:null,
          used:new Set(),cur:null,opts:[],vida:false,busy:false,over:false,t0:0,last:null};
 }
 
@@ -105,7 +105,7 @@ function hud(){
  if(!S) return;
  drawCats();
  $('purScore').textContent=S.score;
- $('purLives').innerHTML=Array.from({length:MAXL},(_,i)=>'<span class="pl'+(i<S.lives?' on':'')+'">♥</span>').join('');
+ $('purLives').innerHTML=Array.from({length:MAXL},(_,i)=>{const on=i<S.lives;const cls='pl'+(on?' on':' off')+(i===S.hitIdx?' hit':'');return '<span class="'+cls+'">'+(on?'♥':'♡')+'</span>';}).join('');
  $('purLife').style.width=(100*(S.correct%EVERY)/EVERY)+'%';
 }
 
@@ -153,6 +153,7 @@ function pickQ(){
 }
 function nextQ(){
  if(!S||S.over) return;
+ S.hitIdx=-1;
  if(S.wedges.size===6) return victory();
  const q=pickQ();
  S.used.add(q.id); S.cur=q; S.vida=S.lives===0; S.busy=false;
@@ -214,7 +215,7 @@ function answer(i){
    pop('¡SIN VIDA!','bad');
    later(gameOver,1500);
   } else {
-   S.lives--;
+   S.lives--; S.hitIdx=S.lives;
    pop(i<0?'¡TIEMPO!':'¡FALLO!','bad');
    floatTxt(hadChallenge?'Quesito perdido':'-1 VIDA');
    later(afterAnswer,1700);
