@@ -795,8 +795,8 @@ function build(){
    '<label class="jg-lbl" for="jgRival">Rival</label>'+
    '<select class="jg-sel" id="jgRival"></select>'+
    '<button type="button" class="jg-btn" id="jgPlay">JUGAR</button>'+
-   '<p class="jg-center"><button type="button" class="jg-link" id="jgRankBtn">Ver ranking</button></p>'+
-   '<p class="jg-center"><button type="button" class="jg-link" id="jgHubBack">← Todos los juegos</button></p>'+
+   '<button type="button" class="jg-btn alt" id="jgRankBtn">RANKING</button>'+
+   '<button type="button" class="jg-btn alt" id="jgHubBack">◀ TODOS LOS JUEGOS</button>'+
   '</div>'+
   '<div id="jgGame" hidden>'+
    '<div class="jg-hud"><span class="jg-score" id="jgScore">0</span><span class="jg-info" id="jgInfo"></span></div>'+
@@ -816,7 +816,8 @@ function build(){
    '<input class="jg-in" id="jgNick" maxlength="14" autocomplete="off" placeholder="3 a 14 caracteres">'+
    '<button type="button" class="jg-btn" id="jgSave">GUARDAR PUNTUACIÓN</button>'+
    '<button type="button" class="jg-btn alt" id="jgAgain">OTRA VEZ</button>'+
-   '<p class="jg-center"><button type="button" class="jg-link" id="jgRank2">Ver ranking</button> <button type="button" class="jg-link" id="jgMenu2">Menú</button></p>'+
+   '<button type="button" class="jg-btn alt" id="jgRank2">RANKING</button>'+
+   '<button type="button" class="jg-btn alt" id="jgMenu2">MENÚ</button>'+
    '<p class="jg-msg" id="jgEndMsg"></p>'+
   '</div>'+
   '<div class="jg-box" id="jgRankBox" hidden>'+
