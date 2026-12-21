@@ -777,7 +777,7 @@ function build(){
      '<span class="jg-btn-s">JUGAR ▶</span>'+
     '</button>'+
     '<button type="button" class="jg-card" data-game="pursuit">'+
-    '<span class="jg-art"><svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true"><path d="M100 100L100 0A100 100 0 0 1 186.6 50Z" fill="#ff2d55"/><path d="M100 100L186.6 50A100 100 0 0 1 186.6 150Z" fill="#3d9bff"/><path d="M100 100L186.6 150A100 100 0 0 1 100 200Z" fill="#3ddc84"/><path d="M100 100L100 200A100 100 0 0 1 13.4 150Z" fill="#ffd400"/><path d="M100 100L13.4 150A100 100 0 0 1 13.4 50Z" fill="#ff6ec7"/><path d="M100 100L13.4 50A100 100 0 0 1 100 0Z" fill="#c98a4b"/><circle cx="100" cy="100" r="16" fill="#fff" stroke="#000" stroke-width="5"/></svg></span>'+
+    '<span class="jg-art"><img src="juego/pursuit-cover.png?v=1" alt="SFC Pursuit" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
     '<span class="jg-card-t">SFC PURSUIT</span>'+
     '<span class="jg-card-d">Trivial rojiblanco: responde, colecciona quesitos y no pierdas la vida.</span>'+
     '<span class="jg-btn-s">JUGAR ▶</span>'+

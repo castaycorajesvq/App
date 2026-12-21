@@ -219,7 +219,7 @@ function bindStage(){
 function screenHome(){
  stopTimers(); S=fresh(); S.lives=1;
  $('purStage').innerHTML='<div class="pur-home">'+
-  '<h1 class="pur-h">SFC<br><span>PURSUIT</span></h1>'+
+  '<img class="pur-cover" src="juego/pursuit-cover.png?v=1" alt="SFC Pursuit">'+
   '<p class="pur-p">Trivial rojiblanco. Preguntas de Historia, Jugadores, Estadio y ciudad, Títulos, Entrenadores y Afición.</p>'+
   '<ul class="pur-rules">'+
    '<li>Acierta 3 seguidas de un mismo color y juegas por su quesito.</li>'+
