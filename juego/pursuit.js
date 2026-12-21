@@ -233,6 +233,7 @@ function bindStage(){
   if(a==='play') start();
   else if(a==='rank') showRank();
   else if(a==='home') screenHome();
+  else if(a==='hub') close();
  }));
 }
 function screenHome(){
@@ -245,8 +246,9 @@ function screenHome(){
    '<li>Tienes 1 vida: un fallo la gasta. Sin vida, la siguiente pregunta es de vida.</li>'+
    '<li>Cada '+EVERY+' aciertos suma una vida (máximo '+MAXL+').</li>'+
   '</ul>'+
-  '<button type="button" class="pur-btn" data-a="play">JUGAR ▶</button>'+
-  '<button type="button" class="pur-btn alt" data-a="rank">RANKING</button>'+
+  '<button type="button" class="cyc-btn" data-a="play">JUGAR ▶︎</button>'+
+  '<button type="button" class="cyc-btn alt" data-a="rank">RANKING</button>'+
+  '<button type="button" class="cyc-btn alt" data-a="hub">◀︎ TODOS LOS JUEGOS</button>'+
  '</div>';
  bindStage(); hud(); drawWheel();
 }
@@ -271,10 +273,10 @@ function endScreen(r){
   '<p class="pur-p">'+r.quesitos+'/6 quesitos · '+r.correct+' aciertos · mejor racha '+r.best+'</p>'+
   '<label class="pur-l" for="purNick">Tu apodo</label>'+
   '<input id="purNick" class="pur-in" maxlength="14" autocomplete="off" placeholder="3 a 14 caracteres" value="'+esc(localStorage.getItem('jgNick')||'')+'">'+
-  '<button type="button" class="pur-btn" id="purSave">GUARDAR PUNTUACIÓN</button>'+
-  '<button type="button" class="pur-btn alt" data-a="play">OTRA VEZ</button>'+
-  '<button type="button" class="pur-btn alt" data-a="rank">RANKING</button>'+
-  '<button type="button" class="pur-btn alt" data-a="home">MENÚ</button>'+
+  '<button type="button" class="cyc-btn" id="purSave">GUARDAR PUNTUACIÓN</button>'+
+  '<button type="button" class="cyc-btn alt" data-a="play">OTRA VEZ</button>'+
+  '<button type="button" class="cyc-btn alt" data-a="rank">RANKING</button>'+
+  '<button type="button" class="cyc-btn alt" data-a="home">MENÚ</button>'+
   '<p class="pur-msg" id="purMsg"></p>'+
  '</div>';
  $('purSave').addEventListener('click',save);
@@ -342,7 +344,7 @@ async function save(){
 async function showRank(){
  $('purStage').innerHTML='<div class="pur-rank"><p class="pur-k">RANKING SFC PURSUIT</p>'+
   '<ol class="pur-list" id="purList"><li>Cargando…</li></ol>'+
-  '<button type="button" class="pur-btn alt" data-a="home">VOLVER</button></div>';
+  '<button type="button" class="cyc-btn alt" data-a="home">MENÚ</button></div>';
  bindStage();
  let rows;
  try{ rows=await fbTop(); }catch(e){ rows=localTop(); }

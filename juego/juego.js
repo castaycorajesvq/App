@@ -767,20 +767,26 @@ function build(){
     '<h2 class="jg-logo">MINI<br>JUEGOS</h2>'+
     '<p class="jg-subl">Edición Sevilla FC · 5 cartuchos</p>'+
     '<span class="jg-sticker">NUEVO</span>'+
-    '<p class="jg-press">▶ PRESS START</p>'+
+    '<p class="jg-press">▶︎ PRESS START</p>'+
    '</div>'+
    '<div class="jg-grid">'+
     '<button type="button" class="jg-card" data-game="penaltis">'+
      '<span class="jg-art"><img src="juego/banner.png?v=2" alt="Penalty Shootout" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">PENALTY SHOOTOUT</span>'+
      '<span class="jg-card-d">Tanda completa contra un portero de LaLiga: tiras y paras. Encadena goles y sube al ranking.</span>'+
-     '<span class="jg-btn-s">JUGAR ▶</span>'+
+     '<span class="cyc-btn">JUGAR ▶︎</span>'+
     '</button>'+
     '<button type="button" class="jg-card" data-game="pursuit">'+
     '<span class="jg-art"><img src="juego/pursuit-cover.png?v=1" alt="SFC Pursuit" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
     '<span class="jg-card-t">SFC PURSUIT</span>'+
     '<span class="jg-card-d">Trivial rojiblanco: responde, colecciona quesitos y no pierdas la vida.</span>'+
-    '<span class="jg-btn-s">JUGAR ▶</span>'+
+    '<span class="cyc-btn">JUGAR ▶︎</span>'+
+   '</button>'+
+   '<button type="button" class="jg-card" data-game="parchis">'+
+    '<span class="jg-art"><img src="juego/parchis-cover.jpg?v=1" alt="Parchís, la guerra del sur" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+    '<span class="jg-card-t">PARCHÍS</span>'+
+    '<span class="jg-card-d">Sevilla, Betis, Cádiz y Málaga a mamporros. De 1 a 4 jugadores en el mismo móvil.</span>'+
+    '<span class="cyc-btn">JUGAR ▶︎</span>'+
    '</button>'+
    '</div>'+
   '</div>'+
@@ -794,9 +800,9 @@ function build(){
    '<p class="jg-desc" id="jgDesc"></p>'+
    '<label class="jg-lbl" for="jgRival">Rival</label>'+
    '<select class="jg-sel" id="jgRival"></select>'+
-   '<button type="button" class="jg-btn" id="jgPlay">JUGAR</button>'+
-   '<button type="button" class="jg-btn alt" id="jgRankBtn">RANKING</button>'+
-   '<button type="button" class="jg-btn alt" id="jgHubBack">◀ TODOS LOS JUEGOS</button>'+
+   '<button type="button" class="cyc-btn" id="jgPlay">JUGAR ▶︎</button>'+
+   '<button type="button" class="cyc-btn alt" id="jgRankBtn">RANKING</button>'+
+   '<button type="button" class="cyc-btn alt" id="jgHubBack">◀︎ TODOS LOS JUEGOS</button>'+
   '</div>'+
   '<div id="jgGame" hidden>'+
    '<div class="jg-hud"><span class="jg-score" id="jgScore">0</span><span class="jg-info" id="jgInfo"></span></div>'+
@@ -806,7 +812,7 @@ function build(){
    '</div>'+
    '<div id="jgCanvas"></div>'+
    '<p class="jg-tip" id="jgTip"></p>'+
-   '<p class="jg-center"><button type="button" class="jg-link" id="jgExit">Salir al menú</button></p>'+
+   '<button type="button" class="cyc-btn alt" id="jgExit">MENÚ</button>'+
   '</div>'+
   '<div class="jg-box jg-end" id="jgEnd" hidden>'+
    '<p class="jg-sub">Resultado</p>'+
@@ -814,10 +820,10 @@ function build(){
    '<p class="jg-sub" id="jgEndInfo"></p>'+
    '<label class="jg-lbl" for="jgNick">Tu apodo</label>'+
    '<input class="jg-in" id="jgNick" maxlength="14" autocomplete="off" placeholder="3 a 14 caracteres">'+
-   '<button type="button" class="jg-btn" id="jgSave">GUARDAR PUNTUACIÓN</button>'+
-   '<button type="button" class="jg-btn alt" id="jgAgain">OTRA VEZ</button>'+
-   '<button type="button" class="jg-btn alt" id="jgRank2">RANKING</button>'+
-   '<button type="button" class="jg-btn alt" id="jgMenu2">MENÚ</button>'+
+   '<button type="button" class="cyc-btn" id="jgSave">GUARDAR PUNTUACIÓN</button>'+
+   '<button type="button" class="cyc-btn alt" id="jgAgain">OTRA VEZ</button>'+
+   '<button type="button" class="cyc-btn alt" id="jgRank2">RANKING</button>'+
+   '<button type="button" class="cyc-btn alt" id="jgMenu2">MENÚ</button>'+
    '<p class="jg-msg" id="jgEndMsg"></p>'+
   '</div>'+
   '<div class="jg-box" id="jgRankBox" hidden>'+
@@ -827,7 +833,7 @@ function build(){
     '<button type="button" data-rank="racha" aria-pressed="false">RACHA</button>'+
    '</div>'+
    '<ol class="jg-list" id="jgList"></ol>'+
-   '<p class="jg-center"><button type="button" class="jg-link" id="jgBack">Volver</button></p>'+
+   '<button type="button" class="cyc-btn alt" id="jgBack">MENÚ</button>'+
   '</div>'+
  '</div>';
 
@@ -842,6 +848,7 @@ function build(){
  root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{
   if(b.dataset.game==='penaltis') panel('menu');
   else if(b.dataset.game==='pursuit' && window.CYCPursuit) CYCPursuit.open();
+  else if(b.dataset.game==='parchis' && window.CYCParchis) CYCParchis.open();
  }));
  $('jgPlay').addEventListener('click',play);
  $('jgAgain').addEventListener('click',play);
@@ -868,6 +875,7 @@ function hide(){
  shownNow=false;
  if(GAME) GAME.scene.stop('match');
  if(window.CYCPursuit) CYCPursuit.stop();
+ if(window.CYCParchis) CYCParchis.stop();
 }
 
 window.CYCJuego={show,hide,showHub:()=>panel('hub')};

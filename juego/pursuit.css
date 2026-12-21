@@ -56,11 +56,6 @@
 .pur-p{margin:0;text-align:center;color:#cfc7ae;font-size:15px}
 .pur-rules{margin:0;padding:12px 14px 12px 30px;background:rgba(255,255,255,.05);border:2px solid #222;font-size:14px;line-height:1.4;color:#e7e0c8}
 
-.pur-btn{padding:14px;border:3px solid #000;background:#ff2d55;color:#fff;cursor:pointer;
- font:italic 800 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;
- box-shadow:0 5px 0 #000;text-shadow:2px 2px 0 #000}
-.pur-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
-.pur-btn.alt{background:#fff;color:#000;text-shadow:none}
 
 .pur-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .pur-chip{padding:4px 10px;background:var(--c,#ff2d55);color:#000;border:2px solid #000;
