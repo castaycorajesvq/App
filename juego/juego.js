@@ -5,7 +5,14 @@
 
 /* Firebase (Firestore + acceso anónimo). Pegar aquí el objeto de configuración de la consola.
    Mientras sea null, el ranking se guarda solo en este dispositivo. */
-const FB_CONFIG = null;
+const FB_CONFIG = {
+  apiKey: "AIzaSyDrGjk49cWt4xtf8Pi3md6uXAncuqYWRYs",
+  authDomain: "castaycorajesvq-e11b2.firebaseapp.com",
+  projectId: "castaycorajesvq-e11b2",
+  storageBucket: "castaycorajesvq-e11b2.firebasestorage.app",
+  messagingSenderId: "984601775147",
+  appId: "1:984601775147:web:e97bc7d221fed6bc6eee6e"
+};
 
 const CDN={
  phaser:'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js',
