@@ -776,11 +776,12 @@ function build(){
      '<span class="jg-card-d">Tanda completa contra un portero de LaLiga: tiras y paras. Encadena goles y sube al ranking.</span>'+
      '<span class="jg-btn-s">JUGAR ▶</span>'+
     '</button>'+
-    '<div class="jg-card jg-locked" aria-hidden="true">'+
-     '<span class="jg-art jg-q">?</span>'+
-     '<span class="jg-card-t">PRÓXIMAMENTE</span>'+
-     '<span class="jg-card-d">Nuevo minijuego en camino.</span>'+
-    '</div>'+
+    '<button type="button" class="jg-card" data-game="pursuit">'+
+    '<span class="jg-art"><svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true"><path d="M100 100L100 0A100 100 0 0 1 186.6 50Z" fill="#ff2d55"/><path d="M100 100L186.6 50A100 100 0 0 1 186.6 150Z" fill="#3d9bff"/><path d="M100 100L186.6 150A100 100 0 0 1 100 200Z" fill="#3ddc84"/><path d="M100 100L100 200A100 100 0 0 1 13.4 150Z" fill="#ffd400"/><path d="M100 100L13.4 150A100 100 0 0 1 13.4 50Z" fill="#ff6ec7"/><path d="M100 100L13.4 50A100 100 0 0 1 100 0Z" fill="#c98a4b"/><circle cx="100" cy="100" r="16" fill="#fff" stroke="#000" stroke-width="5"/></svg></span>'+
+    '<span class="jg-card-t">SFC PURSUIT</span>'+
+    '<span class="jg-card-d">Trivial rojiblanco: responde, colecciona quesitos y no pierdas la vida.</span>'+
+    '<span class="jg-btn-s">JUGAR ▶</span>'+
+   '</button>'+
    '</div>'+
   '</div>'+
   '<div class="jg-box" id="jgMenu">'+
@@ -837,7 +838,10 @@ function build(){
 
  root.querySelectorAll('[data-jmode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.jmode)));
  root.querySelectorAll('[data-rank]').forEach(b=>b.addEventListener('click',()=>showRank(b.dataset.rank)));
- root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.game==='penaltis') panel('menu'); }));
+ root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.game==='penaltis') panel('menu');
+  else if(b.dataset.game==='pursuit' && window.CYCPursuit) CYCPursuit.open();
+ }));
  $('jgPlay').addEventListener('click',play);
  $('jgAgain').addEventListener('click',play);
  $('jgExit').addEventListener('click',showMenu);
@@ -862,8 +866,9 @@ function show(){
 function hide(){
  shownNow=false;
  if(GAME) GAME.scene.stop('match');
+ if(window.CYCPursuit) CYCPursuit.stop();
 }
 
-window.CYCJuego={show,hide};
+window.CYCJuego={show,hide,showHub:()=>panel('hub')};
 if(location.hash==='#juegos') show();
 })();
