@@ -126,3 +126,6 @@ html.pub #v-juegos{display:none!important}
 /* Marcador: nombres oficiales, cada uno en su columna */
 .jg-row{grid-template-columns:132px 1fr 30px}
 .jg-name{font:8px/1.35 'Press Start 2P',monospace;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* Portada con la ilustración de la app */
+.jg-banner-img{display:block;width:100%;height:auto;margin:6px 0 24px;border:4px solid #000;box-shadow:0 0 0 3px #ffd400,8px 8px 0 3px #000}

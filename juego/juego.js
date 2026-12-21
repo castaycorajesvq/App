@@ -254,13 +254,13 @@ function keeperGuess(st,lvl){
  if(lvl>=3 && st.last>=0 && Math.random()<.35) return st.last;
  return Math.floor(Math.random()*3);
 }
+/* Parada: cualquier punto del dedo elige una zona; si está fuera de la portería, cuenta el borde más cercano. */
 function aimAt(s,x,y){
  const a=s.st.aim;
- if(x>=GX0&&x<GX1&&y>=GY0&&y<GY1){
-  a.wide=false; a.col=Math.floor((x-GX0)/CELLW); a.row=y<GY0+CELLH?0:1;
- }else{
-  a.wide=true; a.x=clamp(x,1,W-1); a.y=clamp(y,1,H-1);
- }
+ x=clamp(x,GX0,GX1-1); y=clamp(y,GY0,GY1-1);
+ a.wide=false;
+ a.col=clamp(Math.floor((x-GX0)/CELLW),0,2);
+ a.row=y<GY0+CELLH?0:1;
 }
 function drawTarget(g,sh,p){
  const x=clamp(sh.x,4,W-4), y=clamp(sh.y,4,H-4);
@@ -368,6 +368,7 @@ function commitDive(s){
 function shootMe(s,sh){
  const st=s.st; if(st.phase!=='me') return;
  st.phase='busy'; st.stroke=null; tip('');
+ s.trailOn=true; s.trailCol=0xffd400; s.trail.length=0;
  const lvl=levelFor(s), guess=keeperGuess(st,lvl);
  const col=sh.wide?-1:clamp(Math.floor((sh.x-GX0)/CELLW),0,2);
  let pSave=saveP(lvl,sh.row);
@@ -403,6 +404,7 @@ function strokeShot(pts,dt){
 function cpuShoot(s){
  const st=s.st; if(st.phase!=='cpu') return;
  st.phase='busy'; tip('');
+ s.trailOn=true; s.trailCol=0xffffff; s.trail.length=0;
  const lvl=s.cfg.rival.lvl;
  const wide=Math.random()<CPU_WIDE[lvl];
  const a=wide
@@ -463,6 +465,7 @@ function nextTurn(s){
 /* who: 'me' = tiro del Sevilla; 'cpu' = tiro del rival */
 function conclude(s,who,res){
  const st=s.st, racha=s.cfg.mode==='racha';
+ s.trailOn=false;
  let msg,col;
  if(who==='me'){
   st.me.push(res==='goal'?'g':'x');
@@ -508,6 +511,8 @@ function makeScene(){
    const s=this;
    stadium(s);
    goal(s);
+   s.trailG=s.add.graphics().setDepth(5);
+   s.trail=[]; s.trailOn=false; s.trailCol=0xffd400;
    s.keeper=actor(s,KX,KY).setDepth(3);
    s.shooter=actor(s,SHX,SHY).setDepth(2);
    s.ball=ballSprite(s).setDepth(6);
@@ -546,7 +551,20 @@ function makeScene(){
    s.events.once('shutdown',()=>{ s.input.removeAllListeners(); if(ACTIVE===s) ACTIVE=null; s.st.phase='idle'; });
    s.time.delayedCall(250,()=>startMe(s));
   }
-  update(){ drawAim(this); drawBar(this); }
+  update(){
+   drawAim(this); drawBar(this);
+   const L=this.trail, b=this.ball;
+   if(this.trailOn){
+    const last=L[L.length-1];
+    if(!last||Math.hypot(last.x-b.x,last.y-b.y)>1.5){ L.push({x:b.x,y:b.y}); if(L.length>48) L.shift(); }
+   }else if(L.length) L.shift();
+   const g=this.trailG; g.clear();
+   for(let i=1;i<L.length;i++){
+    const f=i/L.length;
+    g.lineStyle(1+4*f,this.trailCol,.15+.7*f);
+    g.lineBetween(L[i-1].x,L[i-1].y,L[i].x,L[i].y);
+   }
+  }
  };
 }
 
@@ -711,7 +729,7 @@ async function saveScore(){
   await fbSave(LAST.mode,e);
   $('jgEndMsg').textContent='Puntuación enviada al ranking.';
  }catch(err){
-  $('jgEndMsg').textContent='Guardada en este dispositivo. No se pudo enviar al ranking.';
+  $('jgEndMsg').textContent='Guardada en este dispositivo. No se pudo enviar al ranking: '+((err&&(err.code||err.message))||err);
   $('jgSave').disabled=false;
  }
 }
@@ -744,13 +762,7 @@ function build(){
  root.innerHTML=
  '<div class="jg">'+
   '<div id="jgHub">'+
-   '<div class="jg-banner">'+
-    '<p class="jg-ribbon">CASTAYCORAJESVQ PRESENTA</p>'+
-    '<h2 class="jg-logo">MINI<br>JUEGOS</h2>'+
-    '<p class="jg-subl">Edición Sevilla FC · 5 cartuchos</p>'+
-    '<span class="jg-sticker">NUEVO</span>'+
-    '<p class="jg-press">▶ PRESS START</p>'+
-   '</div>'+
+   '<img class="jg-banner-img" src="juego/banner.png?v=1" alt="Penalty Shootout, edición Sevilla FC" width="1254" height="1254">'+
    '<div class="jg-grid">'+
     '<button type="button" class="jg-card" data-game="penaltis">'+
      '<span class="jg-art">'+penCover()+'</span>'+
