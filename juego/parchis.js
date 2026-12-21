@@ -82,7 +82,7 @@ if(typeof module!=='undefined'&&module.exports){ module.exports=ENGINE; return; 
    EQUIPOS Y PANTALLA
    ===================================================================== */
 const T=[
- {id:'sev',n:'Sevilla',a:'#e01b2f',b:'#fff6ec',d:'#8d0a1c',ink:'#fff',pat:'v'},
+ {id:'sev',n:'Sevilla',a:'#e01b2f',b:'#fff6ec',d:'#8d0a1c',ink:'#fff',pat:'l'},
  {id:'bet',n:'Betis',  a:'#12a350',b:'#f4fff2',d:'#07602e',ink:'#fff',pat:'v'},
  {id:'cad',n:'Cádiz',  a:'#ffd220',b:'#1d50c8',d:'#c98a00',ink:'#160b12',pat:'s'},
  {id:'mal',n:'Málaga', a:'#2ba6ee',b:'#f2fbff',d:'#0f629c',ink:'#fff',pat:'v'}
@@ -122,22 +122,24 @@ function sfx(k,a){ A.play(()=>SFX[k](a||0)); }
 const buzz=p=>{ try{ if(!A.mute&&navigator.vibrate) navigator.vibrate(p); }catch(_){} };
 
 /* ---------- escudos: los sirve la misma fuente que Jornada y Clasificación (ESPN). Si no llegan, se juega sin ellos ---------- */
-const CREST=[null,null,null,null],CKEY='parchisEscudos';
+const CREST=[null,null,null,null],CKEY='parchisEscudos2';
 const WHO=[/^sevilla( fc)?$/,/^(real )?betis$/,/^cadiz( cf)?$/,/^malaga( cf)?$/];
 const API='https://site.api.espn.com/apis/',LIGAS=['esp.1','esp.2','esp.copa_del_rey'];
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-let crestUrl=(store.get(CKEY)||[]).slice(0,4),crestP=null;
+/* Direcciones comprobadas en ESPN (Sevilla 243, Betis 244, Cádiz 3842, Málaga 99). Si una fallara, se busca por nombre. */
+let crestUrl=store.get(CKEY)||[243,244,3842,99].map(n=>'https://a.espncdn.com/i/teamlogos/soccer/500/'+n+'.png'),crestP=null;
 function findCrests(o){                                 // recorre la respuesta y apunta los equipos que buscamos
  if(!o||typeof o!=='object') return;
  const u=o.logo||(o.logos&&o.logos[0]&&o.logos[0].href);
  if(typeof u==='string'&&/^https:/.test(u)) WHO.forEach((r,k)=>{ if(!crestUrl[k]&&[o.displayName,o.shortDisplayName,o.name].some(n=>r.test(plain(n)))) crestUrl[k]=u; });
  Object.values(o).forEach(findCrests);
 }
+let retried=false;
 function loadImg(k){
  if(CREST[k]||!crestUrl[k]) return;
  const im=new Image(); im.referrerPolicy='no-referrer';
  im.onload=()=>{ CREST[k]=im; root.dataset.crests='1'; if(G&&board){ buildBoard(); paintTeams(); } root.querySelectorAll('[data-crest="'+k+'"]').forEach(e=>{ e.innerHTML=crestTag(k); }); };
- im.onerror=()=>{ crestUrl[k]=null; store.set(CKEY,null); };
+ im.onerror=()=>{ crestUrl[k]=null; if(!retried){ retried=true; loadCrests(); } };
  im.src=crestUrl[k];
 }
 function loadCrests(){
@@ -148,13 +150,22 @@ function loadCrests(){
    if([0,1,2,3].every(k=>crestUrl[k])) break;
    try{ const r=await fetch(API+'site/v2/sports/soccer/'+l+'/teams'); if(r.ok){ findCrests(await r.json()); [0,1,2,3].forEach(loadImg); } }catch(_){}
   }
-  store.set(CKEY,[0,1,2,3].map(k=>crestUrl[k]||null)); crestP=null;
+  if([0,1,2,3].every(k=>crestUrl[k])) store.set(CKEY,crestUrl); crestP=null;
  })();
 }
 const crestTag=k=>CREST[k]?'<img src="'+CREST[k].src.replace(/"/g,'&quot;')+'" alt="" referrerpolicy="no-referrer">':'';
 function drawCrest(c,k,x,y,z){                          // encaja el escudo en un cuadro de lado z sin deformarlo
  const im=CREST[k]; if(!im) return; const q=z/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*q,h=im.naturalHeight*q;
  c.imageSmoothingQuality='high'; c.drawImage(im,x-w/2,y-h/2,w,h);
+}
+
+function silhouette(c,k,x,y,z,col,edge){                // silueta del escudo en un solo color, con reborde opcional
+ const im=CREST[k],n=Math.max(8,Math.round(z*U*DPR*1.5)),m=document.createElement('canvas'); m.width=m.height=n; const g=m.getContext('2d');
+ if(im) drawCrest(g,k,n/2,n/2,n*.92);
+ else{ g.translate(n/2,n*.48); g.scale(n/390,n/390); g.fill(SHIELD); g.setTransform(1,0,0,1,0,0); }  // mientras no llega, un escudo genérico
+ g.globalCompositeOperation='source-in';
+ const put=(f,o)=>{ g.fillStyle=f; g.fillRect(0,0,n,n); const w=z/.92; if(o) for(let i=0;i<16;i++) c.drawImage(m,x-w/2+Math.cos(i*.3927)*o,y-w/2+Math.sin(i*.3927)*o,w,w); else c.drawImage(m,x-w/2,y-w/2,w,w); };
+ if(edge) put(edge,z*.032); put(col,0);
 }
 
 /* ---------- geometría: tablero de 22 × 22, casillas de 2 × 1 como en el parchís clásico ---------- */
@@ -187,6 +198,7 @@ let sprites=[],board=null,crowd=[];
 function kit(c,t,w){                                    // la camiseta de cada equipo
  c.fillStyle=t.pat==='s'?t.a:t.b; c.fillRect(-w,-w,w*2,w*2);
  c.fillStyle=t.pat==='s'?t.b:t.a;
+ if(t.pat==='l'){ c.fillRect(-w*.73,-w,w*.27,w*2); c.fillRect(w*.46,-w,w*.27,w*2); return; }   // blanca con una franja roja a cada lado
  if(t.pat==='s'){ c.save(); c.rotate(-.32); c.fillRect(-w*2,-w*.1,w*4,w*.36); c.restore(); }
  else{ const s=w*.36; for(let i=-3;i<=3;i++) c.fillRect(i*s-s*.27,-w,s*.54,w*2); }
 }
@@ -232,14 +244,15 @@ function buildBoard(){
   c.save(); rr(c,x-2.55,y-2.75,5.1,5.5,.6); c.clip(); c.globalAlpha=.16; c.translate(x,y); kit(c,t,3.2); c.restore();
   c.strokeStyle=t.a; c.lineWidth=.2; rr(c,x-2.55,y-2.75,5.1,5.5,.6); c.stroke();
   for(let i=0;i<4;i++){ c.fillStyle='rgba(22,11,18,.13)'; c.beginPath(); c.ellipse(x+(i%2?1.72:-1.72),y+(i>1?2.32:-1.22),.6,.2,0,0,7); c.fill(); }
-  drawCrest(c,k,x,y,2.9);
+  silhouette(c,k,x,y,4.7,t.a,'#fff');
   c.restore();
  });
  // recorrido
  for(let id=0;id<68;id++){
   const p=cellXY(id),m=(id+1)%17,own=Math.floor(id/17);
   const st=m===5;
-  drawCell(c,p,st?T[own].a:(isSafe(id)?'#d9c7a6':'#fbf3e2'),isSafe(id),st?'#fff':null,String(id+1));
+  drawCell(c,p,st?T[own].a:(isSafe(id)?'#d9c7a6':'#fbf3e2'),isSafe(id)&&!st,null,st?'':String(id+1));
+  if(st) silhouette(c,own,p.x,p.y,.88,'#fff');
  }
  for(let k=0;k<4;k++) for(let j=0;j<7;j++) drawCell(c,laneXY(k,j),T[k].a);
  // césped y porterías
