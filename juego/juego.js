@@ -856,7 +856,7 @@ function build(){
 /* La ruta de la app llama a show() también con eventos de datos: si ya está visible, no reinicia. */
 let shownNow=false;
 function show(){
- if(window.CYC_PUB) return;
+
  build();
  if(!built||shownNow) return;
  shownNow=true;

@@ -16,7 +16,7 @@
 <script>try{window.CYC_MODE=localStorage.getItem('cycMode')||'';window.CYC_PUB=window.CYC_MODE!=='full';if(window.CYC_PUB)document.documentElement.classList.add('pub')}catch(e){window.CYC_PUB=true}</script>
 <script>try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('app')}catch(e){}</script>
 <link rel="stylesheet" href="datos.css?v=20261220185907">
-<link rel="stylesheet" href="juego/juego.css?v=20261221150000">
+<link rel="stylesheet" href="juego/juego.css?v=1797857918">
 <link rel="stylesheet" href="juego/pursuit.css?v=1797854793">
 <link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -180,7 +180,7 @@ html.pub #d-sevilla:not([hidden])~.codeln{display:block}
 </div>
 <audio id="au" preload="none" playsinline></audio>
 <script src="datos.js?v=20261220185907" defer></script>
-<script src="juego/juego.js?v=20261221112621" defer></script>
+<script src="juego/juego.js?v=1797857918" defer></script>
 <script src="juego/preguntas.js?v=1797856515" defer></script>
 <script src="juego/pursuit.js?v=1797854793" defer></script>
 
@@ -291,7 +291,7 @@ let wpLoaded=false,lastData='sevilla';
 const DATA=['clasificacion','jornada','sevilla'];
 function route(){
  const h=(location.hash||'#sevilla').slice(1);
- if(h==='juegos'&&window.CYC_PUB){location.hash='#sevilla';return}
+
  const m=DATA.includes(h)?'datos':(h==='fondos'?'fondos':h==='juegos'?'juegos':'radios');
  if(m==='datos')lastData=h;
  document.body.dataset.m=m;vR.hidden=m!=='radios';vF.hidden=m!=='fondos';vJ.hidden=m!=='juegos';vD.hidden=m!=='datos';stabs.hidden=m!=='datos';

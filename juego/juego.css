@@ -1,9 +1,7 @@
 /* Pestaña Juegos: estilo retro de 8 bits. Solo modo completo. */
-html.pub .nav a.fo{display:none}
 #v-juegos{min-height:100vh;padding:20px 16px 110px;background:#0b0b18;color:#f3ecd9;font-family:Barlow,sans-serif;
  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.025) 3px 4px)}
 #v-juegos[hidden]{display:none}
-html.pub #v-juegos{display:none!important}
 .jg{max-width:380px;margin:0 auto}
 .jg-h{text-align:center;margin:6px 0 18px}
 .jg-title{font:20px/1.2 'Press Start 2P',monospace;color:#ffd400;text-shadow:3px 3px 0 #c8102e;margin:0}
