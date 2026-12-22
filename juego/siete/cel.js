@@ -108,6 +108,7 @@ function head(c,ch,ex,o){ o=o||{}; const E=EX[ex]||EX.neutro, kid=ch.kid, face=F
  if(E[3]==='llorar'){ const k=(boil%6)/6; for(const [x,w] of [[-17,1],[27,.8]]){ blob(c,`M ${x-4*w},14 C ${x-6*w},34 ${x-7*w},50 ${x-3*w},${64} L ${x+4*w},${62} C ${x+5*w},46 ${x+4*w},30 ${x+4*w},14 Z`,'rgba(190,232,255,.86)'); blob(c,`M ${x-2},${18+k*30} C ${x-3},${26+k*30} ${x},${30+k*30} ${x+1},${22+k*30} Z`,'#fff'); } }
  if(h){ cel(c,h.f,ch.hairc,{d:6}); if(h.s&&!o.lod){ c.globalAlpha=.85; blob(c,h.s,tone(ch.hairc,'h2')&&mix(ch.hairc,ch.hairhi||'#ffb27a',.42)); c.globalAlpha=1; } }
  if(ch.side) cel(c,'M -48,-24 C -58,-16 -56,4 -46,14 L -38,-2 L -40,-24 Z',ch.side,{d:3});
+ if(ch.mask){ cel(c,'M -43,20 C -24,14 24,12 42,18 C 44,34 32,60 4,70 C -20,64 -42,44 -43,20 Z','#a8dcf0',{d:4}); line(c,'M -36,32 C -14,28 18,27 38,31 M -30,44 C -10,41 14,40 33,43',.6,'#5a98b8'); line(c,'M -43,21 L -52,8 M -40,40 L -50,20',.6,'#e8f4fa'); }
  if(ch.glasses){ c.lineWidth=2.4; c.strokeStyle=ch.glasses; c.fillStyle='rgba(210,235,255,.22)'; for(const [x,w] of [[-15,17],[25,13]]){ c.beginPath(); if(c.roundRect) c.roundRect(x-w,-9,w*2,26,7); else c.rect(x-w,-9,w*2,26); c.fill(); c.stroke(); } c.beginPath(); c.moveTo(2,1); c.lineTo(12,1); c.moveTo(-32,0); c.lineTo(-46,-2); c.stroke(); c.save(); c.globalAlpha=.55; blob(c,'M -26,-6 L -18,-6 L -26,12 L -30,12 Z','#fff'); blob(c,'M 17,-6 L 22,-6 L 16,8 L 14,8 Z','#fff'); c.restore(); }
  const H=o.hat||ch.hat;
  if(H==='mascota'){ cel(c,'M -56,-26 C -66,-66 -30,-94 8,-92 C 44,-90 62,-62 54,-34 C 34,-46 -24,-46 -56,-26 Z',ch.hatc||'#6d5646',{d:9}); cel(c,'M -20,-40 C 10,-50 44,-48 66,-30 C 74,-20 58,-18 44,-24 C 22,-32 2,-32 -20,-30 Z',ch.hatc||'#6d5646',{d:4}); line(c,'M 6,-90 C 2,-74 0,-58 2,-46',.5); c.save(); c.globalAlpha=.3; line(c,'M -40,-70 L -20,-52 M -26,-82 L 0,-58 M 22,-86 L 40,-60',.4); c.restore(); }
@@ -184,6 +185,7 @@ Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camise
  am4:{n:'DAVID',skin:'#e2a078',hair:'tupe',hairc:'#1c1820',hairhi:'#6a7ac8',eye:'#3a2a1c',brow:1.6,barba:'#241c26',c1:'#e8e0d0',dress:D.camiseta(0,'#e0162b'),scarf:[R,W],p:.84,c2:'#3a4a6a',c3:W},
  am5:{n:'DANI',skin:'#f8c4a0',hair:'raya',hairc:'#b8762c',hairhi:'#ffe08a',eye:'#3a7a9a',glasses:'#1c1020',c1:'#5a4a8a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:1.02,c2:'#4a4a4a',c3:W},
  am6:{n:'ANTONIO',skin:'#dc9a70',hair:'pinchos',hairc:'#2a1a18',hairhi:'#a86a4a',eye:'#4a3420',stubble:1,face:'ancha',c1:'#d8782a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.78,c2:'#3a3a48',c3:W,wide:1.08},
+ curro:{n:'EL CAMARERO DE CONIL',skin:'#c8845a',hair:'rizos',hairc:'#2a1a1c',hairhi:'#a87a5a',eye:'#3a2a1c',c1:'#fff4e8',dress:D.delantal('#fff4e8','#3a6aa0'),p:.86,c2:'#2a3a5a',c3:'#1c1020'},
  zurdo:{n:'',kid:1,skin:'#d8956a',hair:'rizos',hairc:'#1f1620',hairhi:'#6a4a5a',eye:'#3a2418',c1:W,dress:D.rayas(R),p:1.75,k:.085,c2:'#fff4e8',c3:'#1c1020'},
  cajero:{n:'EL DE LA VENTANILLA',old:1,skin:'#eeb692',hair:'raya',hairc:'#8a8090',hairhi:'#ffffff',glasses:'#2a1c2c',eye:'#4a5a6a',c1:'#f4ecdc',dress:D.camisa('#2f7a4a'),p:.9,c2:'#4a4a5c',c3:'#201822'} });
 Object.assign(CH,{padre:Object.assign({},CH.primi)});
