@@ -1,7 +1,7 @@
 /* Siete noches · se carga entero solo al abrirlo, para no pesar en la portada. */
 (function(){
 'use strict';
-const V=(document.currentScript&&document.currentScript.src.split('?')[1])||'1',L=['fx','cel','fondos','musica','motor','juegos','viaje','portero','turin','varsovia','basilea','conil','budapest','derbi','portada','historia']; let p=null,want=false,abierto=false,capa=null;
+const V=(document.currentScript&&document.currentScript.src.split('?')[1])||'1',L=['fx','cel','fondos','musica','motor','juegos','viaje','portero','tanda','turin','varsovia','basilea','conil','budapest','derbi','partida','portada','historia']; let p=null,want=false,abierto=false,capa=null;
 /* se descargan todos a la vez y se ejecutan en orden */
 const one=(n,av)=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.async=false; s.src='juego/siete/'+n+'.js?'+V; s.onload=()=>{ av&&av(); ok(); }; s.onerror=()=>{ s.remove(); no(n); }; document.head.appendChild(s); });
 let hechos=0; const pinta=()=>{ if(capa) capa.querySelector('i').style.transform='scaleX('+(.08+.92*hechos/L.length)+')'; };
