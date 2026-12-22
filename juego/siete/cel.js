@@ -161,7 +161,7 @@ const CH={
  fede:{n:'FEDE',face:'ancha',skin:'#fac6a0',hair:'tazon',hairc:'#b0662c',hairhi:'#ffe08a',eye:'#3a6a9a',c1:'#28a89a',dress:D.camiseta(0,'#ffe26a'),scarf:[R,W],p:.92,c2:'#6a5a48',c3:'#e8e0d0',big:1,wide:1.1,big2:1.05},
  miki:{n:'MIKI',skin:'#dc9a6c',hair:'rizos',hairc:'#2a1a1c',hairhi:'#8a6a4a',eye:'#2c7a4a',brow:1.3,c1:'#2f9a54',dress:D.delantal('#2f9a54','#f4ecdc'),stubble:1,p:.88,c2:'#3a3a48',c3:'#201822'},
  lola:{n:'LA LOLA',fem:1,skin:'#e8a47c',hair:'mono',hairc:'#2a1620',hairhi:'#a86ac8',eye:'#2a8a7a',flower:'#ffd02a',ear:'#ffd24a',c1:'#1f8aa8',dress:D.volantes('#1f8aa8',W),p:1.62,c2:'#1f8aa8',c3:'#a01830',skirt:2},
- yeye:{n:'EL YEYÉ',skin:'#c98a60',hair:'melena',hairc:'#1f1826',hairhi:'#6a7ac8',eye:'#4a3420',brow:1.4,stubble:1,must:'#241a2c',c1:'#6a2a7a',dress:D.camisa(),p:.78,c2:'#2a2436',c3:'#1c1422'},
+ yeye:{n:'EL NEGRO',skin:'#c98a60',hair:'melena',hairc:'#1f1826',hairhi:'#6a7ac8',eye:'#4a3420',brow:1.4,stubble:1,must:'#241a2c',c1:'#6a2a7a',dress:D.camisa(),p:.78,c2:'#2a2436',c3:'#1c1422'},
  paco:{n:'PACO EL DEL CABALLO',old:1,skin:'#c88a62',hair:'raya',hairc:'#5a4a52',eye:'#4a3420',must:'#4a3a42',hat:'cordobes',hatc:'#c8b89a',c1:'#5a6a4a',dress:D.chaqueta(W,'#46563a'),p:.66,c2:'#8a7a6a',c3:'#3a2418'}
 };
 Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camiseta(0,R)}), pepv:Object.assign({},CH.pepg,{hat:0}),
@@ -180,6 +180,8 @@ Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camise
  cassa:{n:'LA CASSIERA',fem:1,skin:'#f4c4a4',hair:'mono',hairc:'#e0b050',hairhi:'#fff0a8',eye:'#5a7a3a',c1:'#2f8a4a',dress:D.camiseta(0,'#fff4e0'),p:1.5,c2:'#3a3a48',c3:W},
  maggie:{n:'LA ENCARGADA',fem:1,skin:'#fbd0b4',hair:'mono',hairc:'#c8502a',hairhi:'#ffb070',eye:'#3a8a5a',ear:'#ffd24a',c1:'#e0162b',dress:D.camiseta(0,'#ffd24a'),p:1.4,c2:'#3a4a6a',c3:W},
  holan:{n:'EL DEL COFFEESHOP',skin:'#f8c8a4',hair:'melena',hairc:'#d8a840',hairhi:'#fff0a8',eye:'#3a8ac0',must:'#d8a840',stubble:1,c1:'#2a6a4a',dress:D.camiseta(0,'#ffd24a'),p:.75,c2:'#4a4a62',c3:W,wide:1.1},
+ am3:{n:'EL TERCERO DE LOS AMIGOS',skin:'#efb48e',hair:'tazon',hairc:'#5a3018',hairhi:'#d8904a',eye:'#3a6a8a',brow:1.5,stubble:1,c1:'#3a8a7a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.86,c2:'#4a4a3a',c3:W},
+ zurdo:{n:'',kid:1,skin:'#d8956a',hair:'rizos',hairc:'#1f1620',hairhi:'#6a4a5a',eye:'#3a2418',c1:W,dress:D.rayas(R),p:1.75,k:.085,c2:'#fff4e8',c3:'#1c1020'},
  cajero:{n:'EL DE LA VENTANILLA',old:1,skin:'#eeb692',hair:'raya',hairc:'#8a8090',hairhi:'#ffffff',glasses:'#2a1c2c',eye:'#4a5a6a',c1:'#f4ecdc',dress:D.camisa('#2f7a4a'),p:.9,c2:'#4a4a5c',c3:'#201822'} });
 Object.assign(CH,{padre:Object.assign({},CH.primi)});
 
