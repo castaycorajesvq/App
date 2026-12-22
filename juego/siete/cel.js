@@ -167,8 +167,8 @@ const CH={
 Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camiseta(0,R)}), pepv:Object.assign({},CH.pepg,{hat:0}),
  mingo:{n:'MINGO',skin:'#eaa87e',hair:'tupe',hairc:'#6a3a20',hairhi:'#e0a060',eye:'#3a6a4a',brow:1.5,stubble:1,c1:'#7a4428',dress:D.cazadora('#fff2d8','#9a5a36'),scarf:[R,W],p:.95,c2:'#3a4a6a',c3:'#201822'},
  jesus:{n:'JESUSITO',skin:'#e6a67e',hair:'rizos',hairc:'#2a1c20',hairhi:'#9a7a90',eye:'#6a4a2a',stubble:1,c1:'#4a7a3a',dress:D.cazadora('#fff2d8','#6aa050'),scarf:[R,W],p:.8,c2:'#4a4a5a',c3:W},
- am1:{n:'UN AMIGO DE MINGO',skin:'#f4bc96',hair:'rizos',hairc:'#c88a3a',hairhi:'#ffe08a',eye:'#3a7a9a',c1:'#e0162b',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:1.08,c2:'#4a4a62',c3:W,wide:1.06},
- am2:{n:'OTRO AMIGO DE MINGO',skin:'#d8956a',hair:'raya',hairc:'#1f1826',hairhi:'#6a7ac8',eye:'#4a3420',must:'#1f1826',c1:'#2a3a7a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.7,c2:'#3a3a48',c3:'#201822'},
+ am1:{n:'ALFONSO',skin:'#f4bc96',hair:'rizos',hairc:'#c88a3a',hairhi:'#ffe08a',eye:'#3a7a9a',c1:'#e0162b',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:1.08,c2:'#4a4a62',c3:W,wide:1.06},
+ am2:{n:'FITO',skin:'#d8956a',hair:'raya',hairc:'#1f1826',hairhi:'#6a7ac8',eye:'#4a3420',must:'#1f1826',c1:'#2a3a7a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.7,c2:'#3a3a48',c3:'#201822'},
  kike:{n:'KIKE',skin:'#efb088',hair:'raya',hairc:'#3a2018',hairhi:'#c87a4a',eye:'#5a3a22',brow:1.6,face:'ancha',c1:'#3a7a8a',dress:D.cazadora('#fff2d8','#5aa0b0'),scarf:[R,W],p:.9,c2:'#4a4030',c3:W},
  pepb:Object.assign({},CH.pepg,{hair:'tupe',hairc:'#5a3420',hairhi:'#d89a5a',barba:'#5a3422',brow:1.35,c1:'#3a4a86'}),
  zby:{n:'EL CAMARERO',skin:'#fad0b0',hair:'raya',hairc:'#c8a060',hairhi:'#fff0b8',eye:'#4a8ab0',face:'larga',brow:1.2,c1:'#fff4e8',dress:D.delantal('#fff4e8','#2a2438'),p:.74,c2:'#2a2438',c3:'#1c1020'},
@@ -180,7 +180,10 @@ Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camise
  cassa:{n:'LA CASSIERA',fem:1,skin:'#f4c4a4',hair:'mono',hairc:'#e0b050',hairhi:'#fff0a8',eye:'#5a7a3a',c1:'#2f8a4a',dress:D.camiseta(0,'#fff4e0'),p:1.5,c2:'#3a3a48',c3:W},
  maggie:{n:'LA ENCARGADA',fem:1,skin:'#fbd0b4',hair:'mono',hairc:'#c8502a',hairhi:'#ffb070',eye:'#3a8a5a',ear:'#ffd24a',c1:'#e0162b',dress:D.camiseta(0,'#ffd24a'),p:1.4,c2:'#3a4a6a',c3:W},
  holan:{n:'EL DEL COFFEESHOP',skin:'#f8c8a4',hair:'melena',hairc:'#d8a840',hairhi:'#fff0a8',eye:'#3a8ac0',must:'#d8a840',stubble:1,c1:'#2a6a4a',dress:D.camiseta(0,'#ffd24a'),p:.75,c2:'#4a4a62',c3:W,wide:1.1},
- am3:{n:'EL TERCERO DE LOS AMIGOS',skin:'#efb48e',hair:'tazon',hairc:'#5a3018',hairhi:'#d8904a',eye:'#3a6a8a',brow:1.5,stubble:1,c1:'#3a8a7a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.86,c2:'#4a4a3a',c3:W},
+ am3:{n:'JUAN',skin:'#efb48e',hair:'tazon',hairc:'#5a3018',hairhi:'#d8904a',eye:'#3a6a8a',brow:1.5,stubble:1,c1:'#3a8a7a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.86,c2:'#4a4a3a',c3:W},
+ am4:{n:'DAVID',skin:'#e2a078',hair:'tupe',hairc:'#1c1820',hairhi:'#6a7ac8',eye:'#3a2a1c',brow:1.6,barba:'#241c26',c1:'#e8e0d0',dress:D.camiseta(0,'#e0162b'),scarf:[R,W],p:.84,c2:'#3a4a6a',c3:W},
+ am5:{n:'DANI',skin:'#f8c4a0',hair:'raya',hairc:'#b8762c',hairhi:'#ffe08a',eye:'#3a7a9a',glasses:'#1c1020',c1:'#5a4a8a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:1.02,c2:'#4a4a4a',c3:W},
+ am6:{n:'ANTONIO',skin:'#dc9a70',hair:'pinchos',hairc:'#2a1a18',hairhi:'#a86a4a',eye:'#4a3420',stubble:1,face:'ancha',c1:'#d8782a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.78,c2:'#3a3a48',c3:W,wide:1.08},
  zurdo:{n:'',kid:1,skin:'#d8956a',hair:'rizos',hairc:'#1f1620',hairhi:'#6a4a5a',eye:'#3a2418',c1:W,dress:D.rayas(R),p:1.75,k:.085,c2:'#fff4e8',c3:'#1c1020'},
  cajero:{n:'EL DE LA VENTANILLA',old:1,skin:'#eeb692',hair:'raya',hairc:'#8a8090',hairhi:'#ffffff',glasses:'#2a1c2c',eye:'#4a5a6a',c1:'#f4ecdc',dress:D.camisa('#2f7a4a'),p:.9,c2:'#4a4a5c',c3:'#201822'} });
 Object.assign(CH,{padre:Object.assign({},CH.primi)});
