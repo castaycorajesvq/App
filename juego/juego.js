@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMES={penaltis:'CYCPenaltis',pursuit:'CYCPursuit',parchis:'CYCParchis'};
+const GAMES={penaltis:'CYCPenaltis',pursuit:'CYCPursuit',parchis:'CYCParchis',siete:'CYCSiete'};
 let built=false;
 function build(){
  if(built) return;
@@ -14,11 +14,17 @@ function build(){
    '<div class="jg-banner">'+
     '<p class="jg-ribbon">CASTAYCORAJESVQ PRESENTA</p>'+
     '<h2 class="jg-logo">MINI<br>JUEGOS</h2>'+
-    '<p class="jg-subl">Edición Sevilla FC · 5 cartuchos</p>'+
+    '<p class="jg-subl">Edición Sevilla FC · 4 cartuchos</p>'+
     '<span class="jg-sticker">NUEVO</span>'+
     '<p class="jg-press">▶︎ PRESS START</p>'+
    '</div>'+
    '<div class="jg-grid">'+
+    '<button type="button" class="jg-card" data-game="siete">'+
+     '<span class="jg-art"><img src="juego/siete-cover.jpg?v=1797897620" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block"></span>'+
+     '<span class="jg-card-t">SIETE NOCHES</span>'+
+     '<span class="jg-card-d">La historia de Pep, su abuelo y el Sevilla, en anime. Prólogo y dos capítulos para jugar.</span>'+
+     '<span class="cyc-btn">JUGAR ▶︎</span>'+
+    '</button>'+
     '<button type="button" class="jg-card" data-game="penaltis">'+
      '<span class="jg-art"><img src="juego/banner.png?v=2" alt="Penalty Shootout" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">PENALTY SHOOTOUT</span>'+
