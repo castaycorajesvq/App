@@ -11,7 +11,7 @@ h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.1;
 p{margin:6px 0 0;color:var(--mute)}label{display:block;margin:16px 0 5px;font-weight:600}
 input:not([type=checkbox]){width:100%;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
 button{min-height:48px;padding:0 18px;border:0;border-radius:10px;background:#c8201a;color:#fff;font:600 17px/1 Barlow,sans-serif;cursor:pointer}button.sec{background:none;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.6}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#entra button{width:100%;margin-top:20px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#entra button{width:100%;margin-top:20px}#entra .sec{margin-top:12px}.ver{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0 0;font-weight:500}.ver input{width:22px;height:22px;accent-color:#c8201a}
 .err{color:var(--ink);background:light-dark(#fbe3dc,#43211c);border-radius:10px;padding:12px 14px;margin-top:16px}
 .tot{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border-block:1px solid var(--line)}.tot div{padding:14px 4px 14px 14px;border-left:1px solid var(--line)}.tot div:first-child{border:0;padding-left:0}
 .tot b{display:block;font:700 clamp(30px,9.5vw,40px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.tot span{display:block;margin-top:5px;font-size:14px;line-height:1.3;color:var(--mute)}
@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 .pie{display:flex;gap:10px;margin-top:12px}.pie button{flex:1}summary{cursor:pointer;margin-top:12px;padding:8px 0;font-weight:600}
 </style></head><body><main>
 <h1>Visitas</h1>
-<form id="entra" hidden><p>Solo entra la cuenta del dueño.</p><label for="co">Correo</label><input id="co" type="email" autocomplete="username" required><label for="cl">Contraseña</label><input id="cl" type="password" autocomplete="current-password" required><button>Entrar</button></form>
+<form id="entra" hidden><p>Solo entra la cuenta del dueño.</p><label for="co">Correo</label><input id="co" type="email" autocomplete="username" required><label for="cl">Contraseña</label><input id="cl" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><label class="ver"><input type="checkbox" id="vc"> Ver la contraseña</label><button>Entrar</button><button type="button" class="sec" id="rec">Enviarme un correo para cambiarla</button></form>
 <p id="av" class="err" role="alert" hidden></p>
 <div id="pan" hidden>
 <div class="tot"><div><b id="t0">0</b><span>visitas hoy</span></div><div><b id="t7">0</b><span>en 7 días</span></div><div><b id="t30">0</b><span>en 30 días</span></div></div>
@@ -59,6 +59,6 @@ const tb=(id,l)=>{$(id).innerHTML=l.map(([k,t])=>[t,S(k,30)]).sort((a,b)=>b[1]-a
 tb('zon',[['s_datos','Sevilla: clasificación y jornada'],['s_radios','Radios'],['s_fondos','Fondos de pantalla'],['s_juegos','Juegos']]);tb('jue',[['g_penaltis','Penalty Shootout'],['g_pursuit','SFC Pursuit'],['g_parchis','Parchís'],['g_siete','Siete noches']]);tb('ori',[['o_x','X'],['o_google','Google'],['o_directo','Directo o enlace compartido'],['o_app','Icono en la pantalla de inicio'],['o_otra','Otras webs']])}
 async function abre(){aviso('');try{if(!tok&&!await sigue()){vista('entra');return}const D=await lee();vista('pan');pinta(D)}catch(e){if(/UNAUTHENTICATED/.test(e.message)&&tok){tok='';return abre()}aviso(dice(e));vista(tok||ls.g('cycVR')?'mal':'entra')}}
 $('entra').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;aviso('');try{await entra($('co').value.trim(),$('cl').value);$('cl').value='';ls.s('cycNoCuenta','1');$('nc').checked=true;await abre()}catch(x){aviso(dice(x))}b.disabled=false};
-$('act').onclick=()=>abre();$('sal').onclick=()=>{ls.s('cycVR',null);tok='';aviso('');vista('entra')};$('nc').checked=ls.g('cycNoCuenta')==='1';$('nc').onchange=e=>ls.s('cycNoCuenta',e.target.checked?'1':null);abre();
+$('vc').onchange=e=>{$('cl').type=e.target.checked?'text':'password'};$('rec').onclick=async()=>{const c=$('co').value.trim();if(!c){aviso('Escribe primero tu correo.');$('co').focus();return}try{await pide('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+K,{method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'es'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:c})});aviso('Si '+c+' está dado de alta en Firebase, te llegará un correo. Mira también en spam. Si no llega, ese usuario no existe: créalo en Authentication, pestaña Usuarios.')}catch(e){aviso(/EMAIL_NOT_FOUND/.test(e.message)?'Ese correo no está dado de alta en Firebase. Créalo en Authentication, pestaña Usuarios.':dice(e))}};$('act').onclick=()=>abre();$('sal').onclick=()=>{ls.s('cycVR',null);tok='';aviso('');vista('entra')};$('nc').checked=ls.g('cycNoCuenta')==='1';$('nc').onchange=e=>ls.s('cycNoCuenta',e.target.checked?'1':null);abre();
 })();
 </script></body></html>
