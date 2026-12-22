@@ -87,7 +87,7 @@ async function jugar(id){ const L=window.N7Historia.caps; let i=L.findIndex(c=>c
 /* --- abrir y cerrar --- */
 function open(){ if(!root) build(); A.enter(); A.wake(); root.hidden=false; document.documentElement.classList.add('par-lock'); S=Math.min(2,Math.max(1.25,devicePixelRatio||1)); size(); son(); (document.fonts&&document.fonts.load?Promise.all([document.fonts.load("italic 800 40px 'Barlow Condensed'"),document.fonts.load("600 16px Barlow")]):Promise.resolve()).catch(()=>{}); titulo(); last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
 function stop(){ if(!root||root.hidden) return; run=null; kill(); tw.length=0; cancelAnimationFrame(raf); if(sc&&sc.end) sc.end(); sc=null; MU.off(); root.hidden=true; document.documentElement.classList.remove('par-lock'); A.leave(); }
-function close(){ stop(); if(window.CYCJuego&&CYCJuego.showHub) CYCJuego.showHub(); }
+function close(){ stop(); if(window.CYCSiete) CYCSiete.stop(); if(window.CYCJuego&&CYCJuego.showHub) CYCJuego.showHub(); }
 window.N7={W,get H(){ return H; },get T(){ return T; },get sc(){ return sc; },get fx(){ return fx.st; },get slow(){ return slow; },set slow(v){ slow=v; },get dlg(){ return dlg; },$,P,wait,anim,say,talk,choice,tut,hud,obj,flash,corte,go,fin,fout,capitulo,cromo,burst,ambient,clamp,lerp,ease,out,save,store,logo,carton,still,shake(v){ shake=still?0:Math.max(shake,v); },snap:()=>src,open,close,stop,titulo,jugar};
 window.CYCSieteReal={open,close,stop};
 })();
