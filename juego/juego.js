@@ -21,9 +21,9 @@ function build(){
    '<div class="jg-grid">'+
     (window.CYC_PUB?'':                          // Siete noches: solo con código de acceso
     '<button type="button" class="jg-card" data-game="siete">'+
-     '<span class="jg-art"><img src="juego/siete-cover.jpg?v=1797897620" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block"></span>'+
+     '<span class="jg-art"><img src="juego/siete-cover.jpg?v=1797931828" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block"></span>'+
      '<span class="jg-card-t">SIETE NOCHES</span>'+
-     '<span class="jg-card-d">La historia de Pep, su abuelo y el Sevilla, en anime. Prólogo y dos capítulos para jugar.</span>'+
+     '<span class="jg-card-d">La historia de Pep, su familia, sus amigos… y el Sevilla Fútbol Club.</span>'+
      '<span class="cyc-btn">JUGAR ▶︎</span>'+
     '</button>')+
     '<button type="button" class="jg-card" data-game="penaltis">'+

@@ -68,3 +68,5 @@
 .sn-crw .sn-cr b{font-size:27px}
 @media (prefers-reduced-motion:reduce){.sn *{animation-duration:.01s!important}}
 @media (max-height:620px){.sn-dlg{min-height:92px;padding:20px 14px 14px}.sn-tx{font-size:17px;min-height:46px}.sn-bt{min-height:44px}}
+
+.sn-tit .sn-ms{transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.3,1.2)}.sn-lento .sn-ms{opacity:0;transform:translateY(26px);pointer-events:none}
