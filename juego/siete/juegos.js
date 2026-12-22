@@ -136,6 +136,7 @@ const PO={
  cielo:{h:[0,-52],s:[3,-84],c:[1,-100],k1:[6,-26],f1:[8,-1],k2:[-6,-26],f2:[-8,-1],e2:[14,-104],m2:[12,-128],e1:[-14,-66],m1:[-20,-52]},
  abraza:{h:[0,-51],s:[6,-81],c:[12,-95],k1:[5,-26],f1:[2,-1],k2:[-7,-27],f2:[-13,-2],e1:[19,-72],m1:[31,-72],e2:[18,-80],m2:[31,-86]}
 };
+PO.cabeza={h:[0,-64],s:[6,-94],c:[17,-108],k1:[-9,-44],f1:[-24,-38],k2:[7,-40],f2:[-5,-20],e1:[-12,-90],m1:[-23,-78],e2:[23,-84],m2:[35,-95]}; PO.salto={h:[0,-60],s:[-6,-90],c:[-6,-106],k1:[8,-38],f1:[4,-18],k2:[-12,-42],f2:[-26,-28],e1:[-22,-98],m1:[-30,-114],e2:[12,-100],m2:[20,-116]}; KIT.m={c:'#c0182c',p:'#c0182c',m:'#c0182c',b:'#1c1020',r:'#fff7ea'};
 const mixP=(a,b,k)=>{ const A=PO[a],B=PO[b],o={}; for(const q in A) o[q]=[lerp(A[q][0],B[q][0],k),lerp(A[q][1],B[q][1],k)]; return o; };
 function jug(c,x,y,K,p,o){ o=o||{}; const t=KIT[o.k||'s'],lw=o.lw||1.05,sk=o.sk||'#e9a57e'; c.save(); c.translate(x,y); c.scale(o.dir<0?-K:K,K); if(o.som!==0){ c.fillStyle='rgba(4,4,20,.45)'; c.beginPath(); c.ellipse(p.h[0]*.6,2,30,5,0,0,7); c.fill(); }
  const dx=p.s[0]-p.h[0],dy=p.s[1]-p.h[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,P=(q,w,u)=>[q[0]+nx*w+dx/l*(u||0),q[1]+ny*w+dy/l*(u||0)],S=a=>a[0].toFixed(1)+','+a[1].toFixed(1);
@@ -183,5 +184,5 @@ function postal(q){ let b; return esc({resize(){ b=F.banda(N.H); },draw(c,t){ co
   C.cel(c,'M 286,170 C 262,190 236,197 208,202 L 178,214 L 164,150 C 190,141 232,140 264,147 Z',sk,{d:7}); C.cel(c,'M 158,55 C 200,60 242,84 283,117 C 301,134 301,160 285,172 C 264,179 240,161 214,147 C 188,131 160,113 144,102 Z',sk,{d:8}); C.cel(c,'M 92,161 C 122,146 160,138 188,136 C 202,162 210,188 212,214 L 172,226 C 140,214 110,190 92,161 Z','#fff7ea',{d:8}); C.cel(c,'M 186,135 L 201,137 C 214,160 221,187 223,212 L 209,217 C 207,187 199,160 186,135 Z','#e0162b',{d:3});
   C.cel(c,'M 112,66 C 114,50 130,45 146,49 C 161,52 169,62 167,78 C 166,94 150,105 134,103 C 124,102 119,98 116,92 L 105,91 C 99,88 100,81 106,81 L 116,80 Z',sk,{d:6}); C.line(c,'M 126,50 C 122,62 124,72 130,78 M 138,48 C 134,60 136,72 142,78 M 151,51 C 147,62 149,72 154,78 M 116,80 C 124,82 130,80 134,76',.8); c.restore(); C.lw=l; } C.light(-1,-1,null); if(Math.random()<.6) N.burst(Math.random()*W,-10,2,{v:60,a:1.57,sp:.9,g:80,d:3.4,s:8}); }}); }
 
-window.N7Juegos={paseo,mano,verde,antena,combate,sevillanas,caballo,coche,minuto,postal,jug,PO,anillos,esc,lluvia,runrun,TX,snd,barra,setB};
+window.N7Juegos={paseo,mano,verde,antena,combate,sevillanas,caballo,coche,minuto,postal,jug,PO,mixP,balon,estela,rapidas,seg,anillos,esc,lluvia,runrun,TX,snd,barra,setB};
 })();
