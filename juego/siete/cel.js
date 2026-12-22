@@ -173,7 +173,7 @@ Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camise
  kike:{n:'KIKE',skin:'#efb088',hair:'raya',hairc:'#3a2018',hairhi:'#c87a4a',eye:'#5a3a22',brow:1.6,face:'ancha',c1:'#3a7a8a',dress:D.cazadora('#fff2d8','#5aa0b0'),scarf:[R,W],p:.9,c2:'#4a4030',c3:W},
  pepb:Object.assign({},CH.pepg,{hair:'tupe',hairc:'#5a3420',hairhi:'#d89a5a',barba:'#5a3422',brow:1.35,c1:'#3a4a86'}),
  zby:{n:'EL CAMARERO',skin:'#fad0b0',hair:'raya',hairc:'#c8a060',hairhi:'#fff0b8',eye:'#4a8ab0',face:'larga',brow:1.2,c1:'#fff4e8',dress:D.delantal('#fff4e8','#2a2438'),p:.74,c2:'#2a2438',c3:'#1c1020'},
- estela:{n:'ESTELA',fem:1,skin:'#f8cbaa',hair:'melena',hairc:'#d9a650',hairhi:'#fff0b0',eye:'#4a6a7a',glasses:'#1c1420',ear:'#ffd24a',c1:'#3a5a8a',dress:D.chaqueta(W,'#5a86c0'),p:1.38,c2:'#3a3a52',c3:'#e0162b'},
+ estela:{n:'ESTELA',fem:1,skin:'#f8cbaa',hair:'melena',hairc:'#d9a650',hairhi:'#fff0b0',eye:'#4a6a7a',ear:'#ffd24a',c1:'#3a5a8a',dress:D.chaqueta(W,'#5a86c0'),p:1.38,c2:'#3a3a52',c3:'#e0162b'},
  estelag:{n:'ESTELA',fem:1,skin:'#f8cbaa',hair:'mono',hairc:'#d9a650',hairhi:'#fff0b0',eye:'#4a6a7a',ear:'#ffc21a',flower:'#ffc21a',c1:'#fffaf0',dress:D.volantes('#fffaf0','#ffc21a',7.5),lun:'#ffc21a',p:1.38,c2:'#fffaf0',c3:'#5a1a30',skirt:2},
  barista:{n:'IL BARISTA',skin:'#e0a07a',hair:'raya',hairc:'#1c1820',hairhi:'#6a7ac8',eye:'#3a2a1c',must:'#1c1820',c1:'#fff4e0',dress:D.delantal('#fff4e0','#1c1020'),p:.72,c2:'#1c1820',c3:'#1c1020'},
  gelat:{n:'LA GELATAIA',fem:1,skin:'#f0b890',hair:'rizos',hairc:'#6a2a1c',hairhi:'#e08a5a',eye:'#3a6a4a',ear:'#ff7ac0',c1:'#ff9ac8',dress:D.delantal('#ff9ac8','#fff4e0'),p:1.6,c2:'#fff4e0',c3:'#d86a9a'},

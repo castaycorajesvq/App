@@ -5,7 +5,7 @@ const N=window.N7,C=window.N7Cel,F=window.N7Fondos,MU=window.N7Musica,A=window.C
 const {layer,put,G,rect,poly,glow,brush,rng}=F,cond="'Barlow Condensed',sans-serif";
 const letra=(c,s,x,y,z,col,mx)=>{ c.font='800 '+z+'px '+cond; c.textAlign='center'; c.fillStyle=col; c.fillText(s,x,y,mx); };
 const fondo=H=>layer(W,H,c=>{ const hz=H*.34; rect(c,0,0,W,hz,G(c,0,0,0,hz,['#0a1420','#16283a','#24404a'])); const r=rng(29); for(let y=H*.1;y<hz-14;y+=7) for(let x=0;x<W;x+=7){ c.globalAlpha=.3+r()*.45; c.fillStyle=['#2f9a54','#fff4e6','#1f7a40','#fff4e6'][r()*4|0]; c.beginPath(); c.arc(x+r()*4,y+r()*4,3.4,0,7); c.fill(); } c.globalAlpha=1; for(const x of [44,W-44]){ glow(c,x,H*.07,170,'#e8f0ff',.85); rect(c,x-28,H*.056,56,18,'#fffbe8'); } rect(c,0,hz-14,W,17,'#141c28'); rect(c,0,hz,W,H,G(c,0,hz,0,H,['#1c6a42','#2a9a52','#17603a'])); for(let i=0;i<8;i+=2){ const a=hz+(H-hz)*Math.pow(i/8,1.7),b=hz+(H-hz)*Math.pow((i+1)/8,1.7); rect(c,0,a,W,b-a,'#ffffff12'); } brush(c,0,hz,W,H,{a:.13,len:26,w:5,sp:.14,seed:139}); });
-const REY={k:'s',n:'10',nom:'REYES',pelo:'#1c1418'};
+const REY={k:'m',n:'10',nom:'REYES',pelo:'#1c1418'};
 
 /* ================= LA ZURDA ================= */
 async function reyes(){ let b,ln=0,lx=0,tm=0,on=false,done,D=[],nx=1.1,cae=0,ole=0,reg=0,hit=0,tot=0,txt=null,fase=0,u=0,g=.6,ph=0; const TOT=17,X=l=>l*.86; const pr=(x,z,H)=>{ const q=1/z,hz=H*.34; return [W/2+x*118*q,hz+H*.42*q,q]; };
