@@ -186,6 +186,8 @@ Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camise
  am5:{n:'DANI',skin:'#f8c4a0',hair:'raya',hairc:'#b8762c',hairhi:'#ffe08a',eye:'#3a7a9a',glasses:'#1c1020',c1:'#5a4a8a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:1.02,c2:'#4a4a4a',c3:W},
  am6:{n:'ANTONIO',skin:'#dc9a70',hair:'pinchos',hairc:'#2a1a18',hairhi:'#a86a4a',eye:'#4a3420',stubble:1,face:'ancha',c1:'#d8782a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.78,c2:'#3a3a48',c3:W,wide:1.08},
  curro:{n:'EL CAMARERO DE CONIL',skin:'#c8845a',hair:'rizos',hairc:'#2a1a1c',hairhi:'#a87a5a',eye:'#3a2a1c',c1:'#fff4e8',dress:D.delantal('#fff4e8','#3a6aa0'),p:.86,c2:'#2a3a5a',c3:'#1c1020'},
+ zsofi:{n:'LA CAMARERA',fem:1,skin:'#fbd0b0',hair:'melena',hairc:'#7a2a34',hairhi:'#ff9a8a',eye:'#3a8a7a',ear:'#ffd24a',c1:'#2a3a4a',dress:D.delantal('#2a3a4a','#e8584a'),p:1.4,c2:'#3a2a3a',c3:'#1c1020'},
+ nino:{n:'UN NIÑO',kid:1,skin:'#e8ae86',hair:'tazon',hairc:'#3a2420',hairhi:'#a87a5a',eye:'#3a6a4a',c1:W,dress:D.rayas(R),p:1.75,k:.085,c2:'#3a3a52',c3:R},
  zurdo:{n:'',kid:1,skin:'#d8956a',hair:'rizos',hairc:'#1f1620',hairhi:'#6a4a5a',eye:'#3a2418',c1:W,dress:D.rayas(R),p:1.75,k:.085,c2:'#fff4e8',c3:'#1c1020'},
  cajero:{n:'EL DE LA VENTANILLA',old:1,skin:'#eeb692',hair:'raya',hairc:'#8a8090',hairhi:'#ffffff',glasses:'#2a1c2c',eye:'#4a5a6a',c1:'#f4ecdc',dress:D.camisa('#2f7a4a'),p:.9,c2:'#4a4a5c',c3:'#201822'} });
 Object.assign(CH,{padre:Object.assign({},CH.primi)});
