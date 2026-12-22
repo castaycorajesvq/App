@@ -46,7 +46,7 @@ function build(){
    '</button>'+
    '</div>'+
   '</div>';
- root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ const g=window[GAMES[b.dataset.game]]; if(g) g.open(); }));
+ root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ const g=window[GAMES[b.dataset.game]]; if(g){ if(window.CYCVisita) CYCVisita(b.dataset.game); g.open(); } }));
 }
 function show(){ build(); if(window.CYC_PUB) return; const f=()=>window.CYCSiete&&CYCSiete.prepara(); setTimeout(f,700); }   // el juego grande se va descargando mientras se mira la portada
 function hide(){ Object.values(GAMES).forEach(g=>{ if(window[g]) window[g].stop(); }); }
