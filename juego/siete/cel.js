@@ -169,6 +169,12 @@ Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camise
  am1:{n:'UN AMIGO DE MINGO',skin:'#f4bc96',hair:'rizos',hairc:'#c88a3a',hairhi:'#ffe08a',eye:'#3a7a9a',c1:'#e0162b',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:1.08,c2:'#4a4a62',c3:W,wide:1.06},
  am2:{n:'OTRO AMIGO DE MINGO',skin:'#d8956a',hair:'raya',hairc:'#1f1826',hairhi:'#6a7ac8',eye:'#4a3420',must:'#1f1826',c1:'#2a3a7a',dress:D.camiseta(0,'#fff7ea'),scarf:[R,W],p:.7,c2:'#3a3a48',c3:'#201822'},
  kike:{n:'KIKE',skin:'#efb088',hair:'raya',hairc:'#3a2018',hairhi:'#c87a4a',eye:'#5a3a22',brow:1.6,face:'ancha',c1:'#3a7a8a',dress:D.cazadora('#fff2d8','#5aa0b0'),scarf:[R,W],p:.9,c2:'#4a4030',c3:W},
+ estela:{n:'ESTELA',fem:1,skin:'#f4bc98',hair:'melena',hairc:'#3a2230',hairhi:'#b87aa8',eye:'#4a6a3a',ear:'#ffd24a',c1:'#3a5a8a',dress:D.chaqueta(W,'#5a86c0'),p:1.38,c2:'#3a3a52',c3:'#e0162b'},
+ estelag:{n:'ESTELA',fem:1,skin:'#f4bc98',hair:'melena',hairc:'#3a2230',hairhi:'#b87aa8',eye:'#4a6a3a',ear:'#ffd24a',flower:'#fff4e0',c1:'#1f6a5a',dress:D.volantes('#1f6a5a',W),p:1.38,c2:'#1f6a5a',c3:'#5a1a30',skirt:2},
+ barista:{n:'IL BARISTA',skin:'#e0a07a',hair:'raya',hairc:'#1c1820',hairhi:'#6a7ac8',eye:'#3a2a1c',must:'#1c1820',c1:'#fff4e0',dress:D.delantal('#fff4e0','#1c1020'),p:.72,c2:'#1c1820',c3:'#1c1020'},
+ gelat:{n:'LA GELATAIA',fem:1,skin:'#f0b890',hair:'rizos',hairc:'#6a2a1c',hairhi:'#e08a5a',eye:'#3a6a4a',ear:'#ff7ac0',c1:'#ff9ac8',dress:D.delantal('#ff9ac8','#fff4e0'),p:1.6,c2:'#fff4e0',c3:'#d86a9a'},
+ pesca:{n:'IL PESCIVENDOLO',old:1,skin:'#d8987a',hair:'raya',hairc:'#8a8490',hairhi:'#ffffff',eye:'#3a5a7a',must:'#a8a0aa',c1:'#2a6a9a',dress:D.delantal('#2a6a9a','#e8f0f4'),p:.62,c2:'#2a3a4a',c3:'#e8b04a',wide:1.1},
+ cassa:{n:'LA CASSIERA',fem:1,skin:'#f4c4a4',hair:'mono',hairc:'#e0b050',hairhi:'#fff0a8',eye:'#5a7a3a',c1:'#2f8a4a',dress:D.camiseta(0,'#fff4e0'),p:1.5,c2:'#3a3a48',c3:W},
  maggie:{n:'LA ENCARGADA',fem:1,skin:'#fbd0b4',hair:'mono',hairc:'#c8502a',hairhi:'#ffb070',eye:'#3a8a5a',ear:'#ffd24a',c1:'#e0162b',dress:D.camiseta(0,'#ffd24a'),p:1.4,c2:'#3a4a6a',c3:W},
  holan:{n:'EL DEL COFFEESHOP',skin:'#f8c8a4',hair:'melena',hairc:'#d8a840',hairhi:'#fff0a8',eye:'#3a8ac0',must:'#d8a840',stubble:1,c1:'#2a6a4a',dress:D.camiseta(0,'#ffd24a'),p:.75,c2:'#4a4a62',c3:W,wide:1.1},
  cajero:{n:'EL DE LA VENTANILLA',old:1,skin:'#eeb692',hair:'raya',hairc:'#8a8090',hairhi:'#ffffff',glasses:'#2a1c2c',eye:'#4a5a6a',c1:'#f4ecdc',dress:D.camisa('#2f7a4a'),p:.9,c2:'#4a4a5c',c3:'#201822'} });
