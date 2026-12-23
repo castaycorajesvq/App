@@ -190,6 +190,10 @@ Object.assign(CH,{ pepn:Object.assign({},CH.pepg,{hat:'copa',c1:W,dress:D.camise
  nino:{n:'UN NIÑO',kid:1,skin:'#e8ae86',hair:'tazon',hairc:'#3a2420',hairhi:'#a87a5a',eye:'#3a6a4a',c1:W,dress:D.rayas(R),p:1.75,k:.085,c2:'#3a3a52',c3:R},
  zurdo:{n:'',kid:1,skin:'#d8956a',hair:'rizos',hairc:'#1f1620',hairhi:'#6a4a5a',eye:'#3a2418',c1:W,dress:D.rayas(R),p:1.75,k:.085,c2:'#fff4e8',c3:'#1c1020'},
  cajero:{n:'EL DE LA VENTANILLA',old:1,skin:'#eeb692',hair:'raya',hairc:'#8a8090',hairhi:'#ffffff',glasses:'#2a1c2c',eye:'#4a5a6a',c1:'#f4ecdc',dress:D.camisa('#2f7a4a'),p:.9,c2:'#4a4a5c',c3:'#201822'} });
+/* Primi, el hermano: un año más que Pep. Con 8, de joven y de mayor */
+Object.assign(CH,{ primi8:{n:'PRIMI',kid:1,skin:'#f4b98f',hair:'tazon',hairc:'#5a3422',hairhi:'#d89a5a',eye:'#5a6a3a',brow:1.25,c1:R,dress:D.rayas(W),p:1.62,k:.085,c2:'#4a4a5c',c3:W},
+ primih:{n:'PRIMI',skin:'#f0b088',hair:'raya',hairc:'#5a3422',hairhi:'#d89a5a',eye:'#5a6a3a',brow:1.35,c1:'#2f7f8f',dress:D.cazadora(W,'#4aa0b0'),p:1.06,c2:'#39456e',c3:W},
+ primi44:{n:'PRIMI',skin:'#f0b088',hair:'raya',hairc:'#5a3422',hairhi:'#d89a5a',eye:'#5a6a3a',brow:1.35,barba:'#5a3422',c1:'#2f5f7f',dress:D.camisa(R),p:1.0,c2:'#39456e',c3:W} });
 Object.assign(CH,{padre:Object.assign({},CH.primi)});
 
 /* ---------- cuerpo entero ---------- */
