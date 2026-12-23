@@ -109,12 +109,12 @@ function estadio(c,cx,cy,S,ay,sel,ids){
 }
 const sello=new Image();sello.src='escudo.png';
 /* remate de la bufanda, en hilo tres veces más fino: 120 puntos de ancho */
-const F1=132,F2=117;
+const F1=132,F2=135;
 function remate(g){const con=g&&g!=='no',h=(con?F1:0)+F2,k=document.createElement('canvas');k.width=120;k.height=h;const c=k.getContext('2d'),ay=1/.82;c.imageSmoothingQuality='high';c.fillStyle='#c8101e';c.fillRect(0,0,120,h);
  if(con){const gr=c.createRadialGradient(60,70,8,60,70,78);gr.addColorStop(0,'#4b0b13');gr.addColorStop(1,'#130d0f');c.fillStyle=gr;c.fillRect(0,0,120,F1);c.fillStyle='#f7f3ee';c.fillRect(0,0,120,2);c.fillRect(0,F1-2,120,2);
   c.save();c.scale(1,ay);const t=g==='*'?'NERVIÓN':GRADAS[g[0]].toUpperCase();c.font='700 17px '+BC;c.textAlign='center';c.fillStyle='#fff8ef';c.fillText(t,60,18);c.restore();estadio(c,60,83,.535,ay,g)}
  for(let y=con?F1:0;y<h;y++)for(let x=0;x<120;x++){const m=Math.abs(x%12-6),n=Math.abs((y-F1+240)%14-7);if(m*1.17+n===7){c.fillStyle='#ad0c18';c.fillRect(x,y,1,1)}}
- if(sello.naturalWidth){const w=72,a=w*sello.naturalHeight/sello.naturalWidth*ay;c.drawImage(sello,60-w/2,h-F2/2-a/2,w,a)}
+ if(sello.naturalWidth){const w=84,a=w*sello.naturalHeight/sello.naturalWidth*ay;c.drawImage(sello,60-w/2,h-F2/2-a/2,w,a)}
  return k}
 
 /* ---------- La bufanda: una vida, vuelta a vuelta ---------- */
@@ -166,7 +166,7 @@ function cara(v){
 /* ---------- Pasos ---------- */
 let V=null,sel=[],extra=[],carasV=null,buf=null,ano=1985,nombre='',reto=null,fichero=null,foto=0;
 try{const m=/^#r=(\d{4})(?:~(.*))?$/.exec(location.hash);if(m&&+m[1]>=MIN&&+m[1]<=HOY)reto=vida(+m[1],decodeURIComponent(m[2]||'').slice(0,12))}catch(e){}
-const muestra=n=>{paso=n;document.body.dataset.paso=n;[1,2,3,4,5,6].forEach(i=>$('p'+i).hidden=i!==n);scrollTo(0,0);$('atras').textContent=n<=1?'← Volver':n===5?'← Cambiar':'← Atrás';$('atras').hidden=n===4;mide()};
+const muestra=n=>{paso=n;if(tela)tela.est.doble=n===6;document.body.dataset.paso=n;[1,2,3,4,5,6].forEach(i=>$('p'+i).hidden=i!==n);scrollTo(0,0);$('atras').textContent=n<=1?'← Volver':n===5?'← Cambiar':'← Atrás';$('atras').hidden=n===4;mide()};
 const teje=m=>{if(tela)tela.teje(px,QUIETO?'ya':m)};
 function telaAno(m){if(!tela)return;const c=y=>filaDe(y);fondo((x,y)=>CO.r);const yn=c(ALTO*.285);greca(yn-14,CO.w);greca(yn+27,CO.w);num(px,TW,TH,String(ano),160-31,yn,CO.w,2);
  T.forEach((t,i)=>{const f=i<8?0:1,x=(f?160-28:160-32)+(i-(f?8:0))*8,y=yn+41+f*10;COPA.forEach((l,j)=>[...l].forEach((v,k)=>{if(v==='1')pon(px,TW,TH,x+k,y+j,t[0]>=ano?CO.o:CO.R)}))});teje(m)}

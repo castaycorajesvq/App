@@ -24,7 +24,7 @@ vec3 luz(vec3 col,float oro,vec2 q,vec3 N,float bri,vec3 V,float ni){
 `;
 const VF=`#version 300 es
 in vec2 p;out vec2 v;void main(){v=p;gl_Position=vec4(p,.999,1.);}`;
-const FF=COM+`in vec2 v;out vec4 o;uniform vec2 R;uniform float T,C,Q,B;uniform sampler2D X,Y,Z;uniform vec3 O[5];uniform vec3 D;
+const FF=COM+`in vec2 v;out vec4 o;uniform vec2 R;uniform float T,C,Q,B,G;uniform sampler2D X,Y,Z;uniform vec3 O[5];uniform vec3 D;
 void main(){vec2 p=vec2(v.x,-v.y)*.5*R;              // px desde el centro, y hacia abajo
  vec2 g=vec2(0.);float u=1./max(R.x,1.);
  vec2 k=p*u*6.2832;                                   // pliegues lentos
@@ -34,8 +34,8 @@ void main(){vec2 p=vec2(v.x,-v.y)*.5*R;              // px desde el centro, y ha
  g*=Q;
  for(int i=0;i<5;i++){vec2 r=p-O[i].xy;float a=T-O[i].z;if(a<0.||a>2.6)continue;float l=length(r)*u+1e-4;float w=l-a*.62;g+=normalize(r+1e-3)*(-w)*exp(-w*w*190.)*exp(-a*1.7)*26.;}
  {vec2 r=(p-D.xy)*u;float e=exp(-dot(r,r)*26.);g+=-r*e*D.z*9.;}
- vec2 q=(p-g*R.x*.035)/vec2(C,C*.82)+vec2(160.,256.);
- vec2 c=celda(q);ivec2 i=ivec2(clamp(c,vec2(0.),vec2(319.,511.)));
+ vec2 q=((p-g*R.x*.035)/vec2(C,C*.82)+vec2(160.,256.))/G;
+ vec2 c=celda(q);if(G>1.5)c=vec2(floor(q.x*2.),floor((q.y+abs(fract(q.x)-.5)*.95)*2.-.25));ivec2 i=ivec2(clamp(c,vec2(0.),vec2(319.,511.)));
  float t0=texelFetch(Z,i,0).r;float a=clamp((T-t0)/.34,0.,1.);
  vec4 x=a<.5?texelFetch(X,i,0):texelFetch(Y,i,0);float gi=abs(cos(3.14159*a));
  vec2 qq=q;float fx=fract(q.x)-.5;qq.x=floor(q.x)+.5+clamp(fx/max(gi,.12),-.5,.5);
@@ -67,8 +67,9 @@ void main(){
   o=vec4(c*(.55+.45*sqrt(max(0.,1.-m*m*4.)))*(.8+.2*tw),1.);return;}
  vec2 q=vec2(v.x*Z.x,v.y);vec2 c=celda(q);if(c.y>=F||c.y<0.)discard;
  vec4 x=texelFetch(X,ivec2(clamp(c,vec2(0.),Z-1.)),0);float ni=nit(q);
- vec2 f=vec2(v.x*Z.x*3.,(v.y-E)*3.),fz=vec2(Z.x*3.,(Z.y-E)*3.);float nf=nit(f);vec3 lis=textureGrad(W,f/fz,dFdx(f)/fz,dFdy(f)/fz).rgb;
- if(c.y>=E){vec2 d=clamp(celda(f),vec2(0.),fz-1.);x=vec4(mix(lis,texelFetch(W,ivec2(d),0).rgb,nf),1.);q=f;ni=nf*.8;}
+ if(c.y>=E){                                        // remate: mismo punto, pero cada pata lleva su color y cada vuelta dos
+  float m=abs(fract(q.x)-.5);vec2 l=vec2((floor(q.x*2.)+.5)/2.,(floor((q.y+m*.95)*2.)+.5)/2.-.24);vec2 fz=vec2(Z.x,Z.y-E);
+  vec3 a=textureLod(W,vec2(l.x,l.y-E)/fz,.45).rgb,b=texture(W,vec2(q.x,q.y-E)/fz).rgb;x=vec4(mix(b,a,ni),1.);x.rgb=clamp((x.rgb-.5)*1.12+.5,0.,1.);}
  float nw=clamp((F-c.y)/3.,0.,1.);
  o=vec4(luz(x.rgb,step(x.a,.9),q,n,B,vec3(0.,0.,1.),ni)+(1.-nw)*.25,1.);}`;
 window.Tela=function(cv){
@@ -109,7 +110,7 @@ window.Tela=function(cv){
   fisica,nodo:()=>nod,
   pinta(w,h,cel){if(sucio)subeTela();gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
    const U=(l,x,n)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(l,n)};
-   let u=pf.u;gl.useProgram(pf.p);gl.uniform2f(u.R,w,h);gl.uniform1f(u.T,est.t);gl.uniform1f(u.C,cel);gl.uniform1f(u.Q,est.pliegue);gl.uniform1f(u.B,est.brillo+est.t*.3);gl.uniform3fv(u.O,est.ondas.flatMap(o=>[o[0]*est.dpr,o[1]*est.dpr,o[2]]));gl.uniform3f(u.D,est.dedo[0]*est.dpr,est.dedo[1]*est.dpr,est.dedo[2]);U(u.X,tV,0);U(u.Y,tN,1);U(u.Z,tT,2);gl.bindVertexArray(vF);gl.drawArrays(gl.TRIANGLES,0,3);
+   let u=pf.u;gl.useProgram(pf.p);gl.uniform2f(u.R,w,h);gl.uniform1f(u.T,est.t);gl.uniform1f(u.C,cel);gl.uniform1f(u.G,est.doble?2:1);gl.uniform1f(u.Q,est.pliegue);gl.uniform1f(u.B,est.brillo+est.t*.3);gl.uniform3fv(u.O,est.ondas.flatMap(o=>[o[0]*est.dpr,o[1]*est.dpr,o[2]]));gl.uniform3f(u.D,est.dedo[0]*est.dpr,est.dedo[1]*est.dpr,est.dedo[2]);U(u.X,tV,0);U(u.Y,tN,1);U(u.Z,tT,2);gl.bindVertexArray(vF);gl.drawArrays(gl.TRIANGLES,0,3);
    if(!est.escena)return;levanta(est.t);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
    const com=(P,s,q)=>{gl.useProgram(P.p);gl.uniform3f(P.u.M,est.cam[0],est.cam[1],est.cam[2]*est.dpr);gl.uniform2f(P.u.R,w,h);gl.uniform2f(P.u.G,est.giro[0],est.giro[1]);gl.uniform3f(P.u.S,s[0],s[1],s[2]);gl.uniform1f(P.u.P,q);gl.uniform1f(P.u.B,est.brillo+est.giro[0]*4)};
    const dib=m=>{gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)};
