@@ -195,7 +195,8 @@ function telaFin(m){const f=FON[tema];fondo(rombos(f[0],f[1]));teje(m||'ola')}
 /* ---------- Cámara, tejido y carné en la mano ---------- */
 let tj=null,gv=[0,0],gm=[0,0],cog=null,ult=0,viento=1;
 function camFin(){const saf=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa'))||0;const h=innerHeight,a=62+saf,b=158,s=Math.min(ANCHO*.94/1000,(h-a-b)/1350);const cy=a+(h-a-b)/2;return[0,48-(cy-ALTO/2)/s,s]}
-function empieza(){
+const cuentaV=k=>{try{window.CYCSuma&&CYCSuma(k)}catch(e){}};
+function empieza(){cuentaV('k_hecho');
  V=vida(ano,nombre);V.g=grada;V.id=(sel.length?sel:candidatos(ano).slice(0,3).map(x=>x[0])).slice();buf=bufanda(V);carasV=cara(V);fichero=null;
  if(!tela)return acaba();
  tela.cara(carasV);tela.bufanda(buf);const e=tela.est;e.escena=true;e.giro=[0,0];gv=[0,0];gm=[0,0];e.fila=0;viento=.12;telaFin('ya');muestra(4);$('agujas').hidden=false;
@@ -263,13 +264,13 @@ const texto=()=>`${V.apodo}: ${pl(V.t.length,'título','títulos')}, ${pl(V.d.le
 const di=t=>{$('ok').textContent=t;if(t)$('ok').scrollIntoView({block:'center',behavior:'smooth'})};
 const guarda=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(fichero);a.download=fichero.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('comp').onclick=async()=>{$('ok').textContent='';if(!fichero)return di('Preparando la imagen. Prueba otra vez.');
- if(puede()){try{await navigator.share({files:[fichero],text:texto()+' '+enlace()})}catch(e){if(e.name!=='AbortError')di('No se ha podido compartir. Prueba a guardar la imagen.')}}
- else{guarda();open('https://x.com/intent/tweet?text='+encodeURIComponent(texto())+'&url='+encodeURIComponent(enlace()),'_blank','noopener');di('Imagen descargada: adjúntala a la publicación.')}};
+ if(puede()){try{await navigator.share({files:[fichero],text:texto()+' '+enlace()});cuentaV('k_comparte')}catch(e){if(e.name!=='AbortError')di('No se ha podido compartir. Prueba a guardar la imagen.')}}
+ else{cuentaV('k_comparte');guarda();open('https://x.com/intent/tweet?text='+encodeURIComponent(texto())+'&url='+encodeURIComponent(enlace()),'_blank','noopener');di('Imagen descargada: adjúntala a la publicación.')}};
 $('guar').onclick=async()=>{if(!fichero)return di('Preparando la imagen. Prueba otra vez.');
  if(puede()&&navigator.maxTouchPoints>1&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)){try{await navigator.share({files:[fichero]})}catch(e){}}   // en iPhone, «Guardar imagen» está en el menú de compartir
  else{guarda();di('Imagen guardada.')}};
 $('retar').onclick=async()=>{const t='Tengo '+V.aguante+' puntos de aguante sevillista. ¿Me ganas?';
- if(navigator.share){try{await navigator.share({text:t,url:enlace()})}catch(e){}}else{try{await navigator.clipboard.writeText(t+' '+enlace());di('Reto copiado. Pégalo donde quieras.')}catch(e){di(enlace())}}};
+ if(navigator.share){try{await navigator.share({text:t,url:enlace()});cuentaV('k_reto')}catch(e){}}else{try{await navigator.clipboard.writeText(t+' '+enlace());cuentaV('k_reto');di('Reto copiado. Pégalo donde quieras.')}catch(e){di(enlace())}}};
 document.querySelectorAll('.telas button').forEach(b=>b.onclick=()=>{tema=b.dataset.t;fichero=null;carasV=cara(V);document.querySelectorAll('.telas button').forEach(x=>x.setAttribute('aria-checked',x===b));if(tela){tela.cara(carasV);telaFin('ola');gv[0]+=5;setTimeout(retrata,1900)}else resultado()});
 
 const ir1=()=>{if(tela)tela.est.escena=false;tj=null;muestra(1);celdaMeta=Math.max(ANCHO/316,Math.min(ANCHO/70,ALTO/142));if(tela)tela.est.celda=celdaMeta;ponAno(ano,'ola')},ir2=()=>{if(tela)tela.est.escena=false;muestra(2);$('n').value=nombre;telaNombre('ola')},ir6=()=>{if(tela)tela.est.escena=false;muestra(6);celdaMeta=Math.max(2.3,ANCHO/316,ALTO/418);ponGrada(grada,'ola')},ir3=()=>{if(tela)tela.est.escena=false;celdaMeta=6;muestra(3);telaOscura();tiende()};
