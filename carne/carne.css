@@ -40,6 +40,12 @@ input::placeholder{color:#8d7f7a}
 .b3{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px;margin-top:10px}
 #f2 .b1{margin-top:12px}
 .nota{font-size:15px;margin:12px 0 0;color:#4d413d}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.ops button{position:relative;min-height:44px;border:0;border-radius:4px;background:#efe9e6;color:var(--tinta);font:600 16px Barlow,sans-serif;cursor:pointer;padding:0 6px}
+.ops [aria-pressed=true]{background:var(--rojo);color:#fff}
+#gr{grid-template-columns:repeat(3,1fr)}#gr button{min-height:50px;font-size:15px;line-height:1.15}
+#nv{transition:opacity .2s}#nv.off{opacity:.35;pointer-events:none}#nv [aria-pressed=true]{background:var(--tinta)}
+.b1:disabled{background:#efe9e6;color:#4d413d;cursor:default}
 /* tendedero */
 .largo{height:auto;min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .sub{align-self:center;margin:14px 0 4px;color:#fff;font-weight:600;background:#17110fd9;padding:5px 14px;border-radius:99px;font-size:16px;text-align:center}

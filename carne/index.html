@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
 <link rel="preload" href="jacquard24.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carne.css?v=5">
+<link rel="stylesheet" href="carne.css?v=8">
 </head>
 <body data-paso="0">
 <canvas id="gl" role="img" aria-label="Tela de punto rojiblanca"></canvas>
@@ -39,6 +39,15 @@
   <button class="b1">Seguir</button>
   <p class="nota">No guardamos ni enviamos nada: todo se queda en tu móvil.</p>
  </form>
+</section>
+
+<section id="p6" class="paso" hidden>
+ <h1 class="eti chica">¿Cuál es tu grada?</h1>
+ <div class="eti abajo">
+  <div class="ops" id="gr" role="group" aria-label="Grada"><button type="button" data-g="n">Gol Norte</button><button type="button" data-g="s">Gol Sur</button><button type="button" data-g="f">Fondo</button><button type="button" data-g="p">Preferencia</button><button type="button" data-g="*">De todas un poco</button><button type="button" data-g="no">Nunca fui socio</button></div>
+  <div class="ops" id="nv" role="group" aria-label="Altura"><button type="button" data-n="a">Alta</button><button type="button" data-n="b">Baja</button></div>
+  <button class="b1" id="s6" type="button"></button>
+ </div>
 </section>
 
 <section id="p3" class="paso largo" hidden>
@@ -68,7 +77,7 @@
   <nav class="sigue"><a href="../index.html#juegos">Juega a los penaltis</a><a href="../index.html#radios">Radios en directo</a><a href="../index.html#fondos">Fondos de pantalla</a></nav>
  </div>
 </section>
-<script src="tela.js?v=5"></script>
-<script src="carne.js?v=5"></script>
+<script src="tela.js?v=8"></script>
+<script src="carne.js?v=8"></script>
 </body>
 </html>
