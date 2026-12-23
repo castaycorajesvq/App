@@ -2,7 +2,6 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),HOY=new Date().getFullYear(),MIN=1920,QUIETO=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let modo='';try{modo=localStorage.getItem('cycMode')||''}catch(e){}
 /* ---------- Historia ---------- */
 const T=[ // títulos: año, sello, sitio, texto
  [1935,'COPA','Madrid','Copa en Chamartín: 3-0 al Sabadell'],
@@ -287,8 +286,7 @@ addEventListener('resize',()=>{const h=ALTO,w=ANCHO;mide();if(w!==ANCHO||Math.ab
  try{await Promise.race([Promise.all([sello.decode().catch(()=>0),'24px "Jacquard 24"','700 50px "Barlow Condensed"','600 30px Barlow','500 30px Barlow'].map(f=>document.fonts.load(f,'Šuker 1978'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  try{tela=window.Tela&&!/sinGL/.test(location.search)?Tela($('gl')):null}catch(e){console.warn(e);tela=null}
  mide();$('gl').addEventListener('webglcontextlost',()=>{location.reload()});
- if(modo!=='full'){muestra(0);$('cerrado').hidden=false;if(tela){fondo(rombos(CO.r,CO.R));teje('ya')}}          // en pruebas: solo con código de acceso
- else{if(tela){fondo(()=>CO.r);teje('ya')}if(reto)$('h1').textContent=(reto.n||'Alguien de '+deQ(reto.a))+' te reta. ¿En qué año naciste?';ir1();document.fonts.ready.then(()=>paso===2&&telaNombre('ya'))}
+ if(tela){fondo(()=>CO.r);teje('ya')}if(reto)$('h1').textContent=(reto.n||'Alguien de '+deQ(reto.a))+' te reta. ¿En qué año naciste?';ir1();document.fonts.ready.then(()=>paso===2&&telaNombre('ya'))
  requestAnimationFrame(cuadro);
 })();
 })();
