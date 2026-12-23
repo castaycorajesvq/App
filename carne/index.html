@@ -5,60 +5,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tu vida de sevillista · castaycorajesvq</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#8f0d15">
+<meta name="theme-color" content="#a50e19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
-<link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carne.css?v=1">
+<link rel="preload" href="jacquard24.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="carne.css?v=5">
 </head>
-<body>
-<main>
- <a class="volver" href="../index.html#juegos">← Volver a la app</a>
+<body data-paso="0">
+<canvas id="gl" role="img" aria-label="Tela de punto rojiblanca"></canvas>
+<header class="top"><button id="atras" type="button">← Volver</button></header>
 
- <section id="cerrado" hidden>
-  <h1>Muy pronto</h1>
-  <p>Esta sección está en pruebas y de momento solo se abre con código de acceso.</p>
-  <a class="b1" href="../index.html">Ir a castaycorajesvq</a>
- </section>
+<section id="cerrado" class="paso" hidden>
+ <div class="eti"><h1>Muy pronto</h1><p>Esta sección está en pruebas y de momento solo se abre con código de acceso.</p><a class="b1" href="../index.html">Ir a castaycorajesvq</a></div>
+</section>
 
- <section id="pide" hidden>
-  <p class="reto" id="reto" hidden></p>
-  <h1>Tu vida de sevillista</h1>
-  <p class="intro">Los títulos que has visto, los descensos que has aguantado y los ídolos con los que creciste.</p>
-  <form id="f" novalidate autocomplete="off">
-   <label for="a">¿En qué año naciste?</label>
-   <input id="a" class="ano" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1978" required aria-describedby="err">
-   <p class="err" id="err" role="alert" hidden></p>
-   <div class="dos">
-    <div><label for="n">Tu nombre <span>opcional</span></label><input id="n" maxlength="16" placeholder="Pepe"></div>
-    <div><label for="p">Primer año en Nervión <span>opcional</span></label><input id="p" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1985"></div>
-   </div>
-   <button class="b1">Sacar mi carné</button>
-  </form>
-  <p class="nota">No enviamos ni guardamos estos datos: se quedan en tu móvil.</p>
- </section>
+<section id="p1" class="paso" hidden>
+ <h1 class="eti chica" id="h1">¿En qué año naciste?</h1>
+ <p class="sr" aria-live="polite" id="vivo"></p>
+ <div class="eti abajo">
+  <p class="dato" id="dato"></p>
+  <div class="aguja"><button type="button" id="menos" aria-label="Un año antes">−</button><div class="pista"><i class="hilo" id="hilo"></i><svg class="ovillo" id="ovillo" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#c8101e"/><g fill="none" stroke="#8f0a14" stroke-width="2.2"><path d="M8 18c14-2 32 6 44 24M5 27c14-1 30 7 40 25M14 10c14 0 32 8 42 22M6 37c9 0 20 5 27 19M24 4c12 1 25 9 32 19"/></g><g fill="none" stroke="#ff6a6a" stroke-width="1.6"><path d="M46 9C34 16 18 34 13 51M53 16C40 22 26 38 22 55M36 4C26 9 12 22 5 36M57 28C48 33 38 44 34 56"/></g></svg><input type="range" id="a" min="1920" step="1" aria-label="Año de nacimiento"></div><button type="button" id="mas" aria-label="Un año después">+</button></div>
+  <button class="b1" id="s1" type="button">Este es mi año</button>
+ </div>
+</section>
 
- <section id="sale" hidden>
-  <canvas id="c" width="1080" height="1350" role="img"></canvas>
-  <div id="tras" hidden>
-   <div id="duelo" hidden></div>
-   <div class="bots">
-    <button class="b1" id="comp">Compartir mi carné</button>
-    <button class="b2" id="retar">Retar a alguien</button>
-    <button class="b2" id="guar">Guardar la imagen</button>
-   </div>
-   <p class="ok" id="ok" role="status"></p>
-   <h2>Año a año</h2>
-   <ol id="linea"></ol>
-   <p class="nota" id="como"></p>
-   <button class="b3" id="otro">Hacer otro carné</button>
-   <h2>Y ahora</h2>
-   <nav class="sigue"><a href="../index.html#juegos">Juega a los penaltis</a><a href="../index.html#radios">Radios en directo</a><a href="../index.html#fondos">Fondos de pantalla</a></nav>
-  </div>
- </section>
-</main>
-<script src="carne.js?v=1"></script>
+<section id="p2" class="paso" hidden>
+ <h1 class="eti chica">¿Qué nombre tejemos?</h1>
+ <form class="eti abajo" id="f2" autocomplete="off">
+  <label for="n">Nombre o mote</label><input id="n" maxlength="12" placeholder="Pepe" autocapitalize="words" spellcheck="false">
+  <button class="b1">Seguir</button>
+  <p class="nota">No guardamos ni enviamos nada: todo se queda en tu móvil.</p>
+ </form>
+</section>
+
+<section id="p3" class="paso largo" hidden>
+ <h1 class="eti chica">Elige a tus tres ídolos</h1>
+ <p class="sub" id="sub3"></p>
+ <div id="cuerda"></div>
+ <form class="eti otro" id="f3" autocomplete="off"><label for="oi">¿Falta el tuyo?</label><div><input id="oi" maxlength="14" placeholder="Escribe su nombre" autocapitalize="words" spellcheck="false"><button class="b2">Tender</button></div></form>
+ <div class="pie"><button class="b1" id="s3" type="button"></button></div>
+</section>
+
+<section id="p4" class="paso" hidden aria-hidden="true">
+ <svg class="agujas" id="agujas" viewBox="0 0 440 70" aria-hidden="true"><defs><linearGradient id="mad" x2="0" y2="1"><stop stop-color="#f0dcb0"/><stop offset="1" stop-color="#a87b38"/></linearGradient></defs><g fill="url(#mad)" stroke="#6f4d1c" stroke-width=".8"><path d="M8 20 420 30 432 34 420 37 8 33Z"/><circle cx="8" cy="26" r="13" fill="#c8101e"/><path d="M432 44 20 30 8 33 20 38 432 57Z"/><circle cx="432" cy="50" r="13" fill="#c8101e"/></g></svg>
+ <div class="marca eti"><b id="mAno"></b><span id="mTxt"></span></div>
+ <button class="saltar" id="saltar" type="button">Saltar</button>
+</section>
+
+<section id="p5" class="fin" hidden>
+ <div class="mesa"><p class="gira" id="gira">Gíralo con el dedo</p>
+  <div class="telas" role="radiogroup" aria-label="Color del carné"><button type="button" role="radio" data-t="blanca" aria-label="Blanca"></button><button type="button" role="radio" data-t="roja" aria-label="Roja"></button><button type="button" role="radio" data-t="negra" aria-label="Negra"></button></div>
+  <button class="b1" id="comp" type="button">Compartir mi carné</button></div>
+ <div class="mas">
+  <p class="ok" id="ok" role="status"></p>
+  <div class="bots"><button class="b2" id="retar" type="button">Retar a alguien</button><button class="b2" id="guar" type="button">Guardar imagen</button></div>
+  <div id="duelo" class="eti" hidden></div>
+  <div class="eti"><h2>Año a año</h2><ol id="linea"></ol><p class="nota" id="como"></p></div>
+  <button class="b3" id="otro" type="button">Tejer otro carné</button>
+  <nav class="sigue"><a href="../index.html#juegos">Juega a los penaltis</a><a href="../index.html#radios">Radios en directo</a><a href="../index.html#fondos">Fondos de pantalla</a></nav>
+ </div>
+</section>
+<script src="tela.js?v=5"></script>
+<script src="carne.js?v=5"></script>
 </body>
 </html>
