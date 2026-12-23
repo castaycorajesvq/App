@@ -19,7 +19,13 @@ function build(){
     '<p class="jg-press">▶︎ PRESS START</p>'+
    '</div>'+
    '<div class="jg-grid">'+
-    (window.CYC_PUB?'':                          // Siete noches: solo con código de acceso
+    (window.CYC_PUB?'':                          // Tu vida de sevillista y Siete noches: solo con código de acceso
+    '<button type="button" class="jg-card jg-carne">'+
+     '<span class="jg-art" style="aspect-ratio:4/5"><img src="carne/portada.jpg?v=1" alt="Carné de ejemplo de la quinta del 78" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-card-t">TU VIDA DE SEVILLISTA</span>'+
+     '<span class="jg-card-d">Pon tu año de nacimiento y saca tu carné: lo que has ganado, lo que has sufrido y quién aguanta más.</span>'+
+     '<span class="cyc-btn">SACAR CARNÉ ▶︎</span>'+
+    '</button>'+
     '<button type="button" class="jg-card" data-game="siete">'+
      '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/siete-cover.jpg?v=1797933904" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">SIETE NOCHES</span>'+
@@ -46,6 +52,7 @@ function build(){
    '</button>'+
    '</div>'+
   '</div>';
+ const cn=root.querySelector('.jg-carne'); if(cn) cn.addEventListener('click',()=>{ location.href='carne/'; });
  root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ const g=window[GAMES[b.dataset.game]]; if(g){ if(window.CYCVisita) CYCVisita(b.dataset.game); g.open(); } }));
 }
 function show(){ build(); if(window.CYC_PUB) return; const f=()=>window.CYCSiete&&CYCSiete.prepara(); setTimeout(f,700); }   // el juego grande se va descargando mientras se mira la portada

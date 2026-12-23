@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tu vida de sevillista · castaycorajesvq</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8f0d15">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Federant&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="carne.css?v=1">
+</head>
+<body>
+<main>
+ <a class="volver" href="../index.html#juegos">← Volver a la app</a>
+
+ <section id="cerrado" hidden>
+  <h1>Muy pronto</h1>
+  <p>Esta sección está en pruebas y de momento solo se abre con código de acceso.</p>
+  <a class="b1" href="../index.html">Ir a castaycorajesvq</a>
+ </section>
+
+ <section id="pide" hidden>
+  <p class="reto" id="reto" hidden></p>
+  <h1>Tu vida de sevillista</h1>
+  <p class="intro">Los títulos que has visto, los descensos que has aguantado y los ídolos con los que creciste.</p>
+  <form id="f" novalidate autocomplete="off">
+   <label for="a">¿En qué año naciste?</label>
+   <input id="a" class="ano" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1978" required aria-describedby="err">
+   <p class="err" id="err" role="alert" hidden></p>
+   <div class="dos">
+    <div><label for="n">Tu nombre <span>opcional</span></label><input id="n" maxlength="16" placeholder="Pepe"></div>
+    <div><label for="p">Primer año en Nervión <span>opcional</span></label><input id="p" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1985"></div>
+   </div>
+   <button class="b1">Sacar mi carné</button>
+  </form>
+  <p class="nota">No enviamos ni guardamos estos datos: se quedan en tu móvil.</p>
+ </section>
+
+ <section id="sale" hidden>
+  <canvas id="c" width="1080" height="1350" role="img"></canvas>
+  <div id="tras" hidden>
+   <div id="duelo" hidden></div>
+   <div class="bots">
+    <button class="b1" id="comp">Compartir mi carné</button>
+    <button class="b2" id="retar">Retar a alguien</button>
+    <button class="b2" id="guar">Guardar la imagen</button>
+   </div>
+   <p class="ok" id="ok" role="status"></p>
+   <h2>Año a año</h2>
+   <ol id="linea"></ol>
+   <p class="nota" id="como"></p>
+   <button class="b3" id="otro">Hacer otro carné</button>
+   <h2>Y ahora</h2>
+   <nav class="sigue"><a href="../index.html#juegos">Juega a los penaltis</a><a href="../index.html#radios">Radios en directo</a><a href="../index.html#fondos">Fondos de pantalla</a></nav>
+  </div>
+ </section>
+</main>
+<script src="carne.js?v=1"></script>
+</body>
+</html>
