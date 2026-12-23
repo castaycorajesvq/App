@@ -21,7 +21,7 @@ function build(){
    '<div class="jg-grid">'+
     (window.CYC_PUB?'':                          // Tu vida de sevillista y Siete noches: solo con código de acceso
     '<button type="button" class="jg-card jg-carne">'+
-     '<span class="jg-art" style="aspect-ratio:4/5"><img src="carne/portada.jpg?v=3" alt="Carné de ejemplo de la quinta del 78" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-art" style="aspect-ratio:4/5"><img src="carne/portada.jpg?v=4" alt="Carné de ejemplo de la quinta del 78" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">TU VIDA DE SEVILLISTA</span>'+
      '<span class="jg-card-d">Tejemos tu bufanda año a año: títulos en oro, sequías en negro y tus ídolos en el carné.</span>'+
      '<span class="cyc-btn">SACAR CARNÉ ▶︎</span>'+
