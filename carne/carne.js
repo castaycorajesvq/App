@@ -107,14 +107,14 @@ function estadio(c,cx,cy,S,ay,sel,ids){
  ord.filter(i=>PER[i][3]<-.2).forEach(i=>{anillo(i,5,22,1.5,9.5,7,'b');if(!ids)q([R(i,22.4,9.5),R(i+1,22.4,9.5),R(i+1,22.8,14.8),R(i,22.8,14.8)],sel&&mia(PER[i][4]+'a',sel)?'#fff4ea':'#d8d1cd');anillo(i,23,43,15,33,8,'a');fach(i)});
  if(!ids){c.strokeStyle='#f3ede6';c.lineWidth=Math.max(1,S*1.3);c.beginPath();for(let i=0;i<=N;i++){const p=R(i,43,33.6);i?c.lineTo(...p):c.moveTo(...p)}c.stroke()}
 }
-const sello=new Image();sello.src='escudo.png';
+const sello=new Image();sello.src='escudo.png?v=3';
 /* remate de la bufanda, en hilo tres veces más fino: 120 puntos de ancho */
 const F1=132,F2=135;
 function remate(g){const con=g&&g!=='no',h=(con?F1:0)+F2,k=document.createElement('canvas');k.width=120;k.height=h;const c=k.getContext('2d'),ay=1/.82;c.imageSmoothingQuality='high';c.fillStyle='#c8101e';c.fillRect(0,0,120,h);
  if(con){const gr=c.createRadialGradient(60,70,8,60,70,78);gr.addColorStop(0,'#4b0b13');gr.addColorStop(1,'#130d0f');c.fillStyle=gr;c.fillRect(0,0,120,F1);c.fillStyle='#f7f3ee';c.fillRect(0,0,120,2);c.fillRect(0,F1-2,120,2);
   c.save();c.scale(1,ay);const t=g==='*'?'NERVIÓN':GRADAS[g[0]].toUpperCase();c.font='700 17px '+BC;c.textAlign='center';c.fillStyle='#fff8ef';c.fillText(t,60,18);c.restore();estadio(c,60,83,.535,ay,g)}
  for(let y=con?F1:0;y<h;y++)for(let x=0;x<120;x++){const m=Math.abs(x%12-6),n=Math.abs((y-F1+240)%14-7);if(m*1.17+n===7){c.fillStyle='#ad0c18';c.fillRect(x,y,1,1)}}
- if(sello.naturalWidth){const w=84,a=w*sello.naturalHeight/sello.naturalWidth*ay;c.drawImage(sello,60-w/2,h-F2/2-a/2,w,a)}
+ if(sello.naturalWidth){const w=100,a=w*sello.naturalHeight/sello.naturalWidth*ay;c.drawImage(sello,60-w/2,h-F2/2-a/2,w,a)}
  return k}
 
 /* ---------- La bufanda: una vida, vuelta a vuelta ---------- */
