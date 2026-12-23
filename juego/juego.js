@@ -20,8 +20,11 @@ function build(){
    '</div>'+
    '<div class="jg-grid">'+
     (window.CYC_PUB?'':                          // Tu vida de sevillista y Siete noches: solo con código de acceso
-    '<button type="button" class="jg-card jg-carne" aria-label="Tu vida de sevillista: sacar carné. Tejemos tu bufanda año a año." style="padding:0">'+
-     '<span class="jg-art" style="aspect-ratio:1;margin:0;border:0"><img src="carne/portada.jpg?v=7" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+    '<button type="button" class="jg-card jg-carne">'+
+     '<span class="jg-art" style="aspect-ratio:1"><img src="carne/portada.jpg?v=7" alt="Tu vida de sevillista" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-card-t">TU VIDA DE SEVILLISTA</span>'+
+     '<span class="jg-card-d">Tejemos tu bufanda año a año: títulos en oro, sequías en negro y tus ídolos en el carné.</span>'+
+     '<span class="cyc-btn">SACAR CARNÉ ▶︎</span>'+
     '</button>'+
     '<button type="button" class="jg-card" data-game="siete">'+
      '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/siete-cover.jpg?v=1797933904" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
