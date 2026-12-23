@@ -701,7 +701,7 @@ document.addEventListener('click',ev=>{
 let jq=false;
 onSwipe($('d-jornada'),d=>{if(!J.n)return;const n=Math.max(1,Math.min(38,J.n+d));if(n===J.n)return;J.n=n;J.focus=true;J.slide=d;renderJornada()});
 function jSticky(){jq=false;const jn=$('jnav'),st=$('stabs');if(!jn||!st)return;const sh=st.offsetHeight;document.documentElement.style.setProperty('--sth',sh+'px');
- const top=st.getBoundingClientRect().bottom;jn.classList.toggle('mini',scrollY>60&&jn.getBoundingClientRect().top<=top+1)}
+ jn.classList.toggle('mini',scrollY>60&&jn.getBoundingClientRect().top<=parseFloat(getComputedStyle(jn).top)+2)}
 addEventListener('scroll',()=>{if(S.view==='jornada'&&!jq){jq=true;requestAnimationFrame(jSticky)}},{passive:true});
 window.CYCDatos={show(v){
  S.view=v;clearInterval(S.tick);if(v==='sevilla')ecgUser=null;

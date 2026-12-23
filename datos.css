@@ -126,9 +126,10 @@
 .tiles .form{gap:2px;height:19px;align-items:center}.tiles .form i{width:clamp(9px,2.6vw,13px);height:clamp(9px,2.6vw,13px);border-radius:50%;font-size:0}
 .hero .go.off{background:#ffffff14;color:#e6d3c6;box-shadow:none;cursor:default}
 .sheet .x{position:relative;z-index:3}
-.jnav{position:sticky;z-index:4;top:var(--sth,56px);display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:2px -4px 6px;padding:6px 4px;background:var(--bg);transition:padding .2s}
-body.gl .jnav{top:calc(var(--gh) + var(--sth,56px))}
-.jnav.mini{padding:2px 4px;box-shadow:0 10px 14px -12px rgba(0,0,0,.45);grid-template-columns:38px minmax(0,1fr) 38px}
+.jnav{position:sticky;z-index:4;top:calc(14px + var(--sth,52px));display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:2px -4px 6px;padding:6px 4px;border-radius:26px;border:1px solid #0000;transition:padding .2s,top .38s var(--mu,ease)}
+body.gl .jnav{top:calc(var(--gh) + 12px + var(--sth,52px))}
+body.baja .jnav{top:8px}body.baja.gl .jnav{top:calc(var(--gh) + 6px)}
+.jnav.mini{padding:5px 7px;background:var(--vid);-webkit-backdrop-filter:blur(20px) saturate(185%);backdrop-filter:blur(20px) saturate(185%);border-color:light-dark(#1a161214,#ffffff1f);box-shadow:inset 0 1px 0 var(--fil),0 10px 30px -8px #0007,0 2px 6px #0002;grid-template-columns:38px minmax(0,1fr) 38px}
 .jnav.mini .jb{width:38px;height:38px;font-size:22px}
 .jnav.mini .jt b{font-size:18px}
 .jnav.mini .jt>span{font-size:12px}
