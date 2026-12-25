@@ -1,0 +1,19 @@
+name: Hoy en Nervión
+on:
+  schedule: [{cron: '13,43 5-23 * * *'}]
+  workflow_dispatch:
+  push: {branches: [main], paths: ['hoy/recoge.py', '.github/workflows/noticias.yml']}
+permissions: {contents: write}
+concurrency: {group: noticias, cancel-in-progress: true}
+jobs:
+  recoge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/d && python3 hoy/recoge.py /tmp/d/noticias.json
+      - name: Guarda en la rama datos
+        run: |
+          cd /tmp/d && git init -q -b datos && git add noticias.json
+          git -c user.name='Hoy en Nervion' -c user.email='actions@users.noreply.github.com' commit -qm noticias
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
