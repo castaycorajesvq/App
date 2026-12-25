@@ -30,16 +30,16 @@ def monta(estadio=None):
             a=me.color_attributes.new(nm,'FLOAT_COLOR','CORNER');cc=np.repeat(np.array([tuple(q[k])+(1,) for q in g.q],np.float32),4,0);a.data.foreach_set('color',cc.ravel())
         for M in mats: me.materials.append(M)
         me.update(calc_edges=True);me.validate();o=bpy.data.objects.new(n,me);sc.collection.objects.link(o);obs[n]=(o,g,lm,S)
-    W=bpy.data.worlds.new('w');sc.world=W;W.use_nodes=True;W.node_tree.nodes['Background'].inputs[0].default_value=(.020,.026,.05,1);W.node_tree.nodes['Background'].inputs[1].default_value=1.
-    if estadio is not None: W.node_tree.nodes['Background'].inputs[1].default_value=1.5
+    W=bpy.data.worlds.new('w');sc.world=W;W.use_nodes=True;W.node_tree.nodes['Background'].inputs[0].default_value=(.030,.050,.105,1);W.node_tree.nodes['Background'].inputs[1].default_value=1.
+    if estadio is not None: W.node_tree.nodes['Background'].inputs[1].default_value=4.5
     def luz(p,pot,c,r=.12,spot=None):
         l=bpy.data.lights.new('l','SPOT' if spot else 'POINT');l.energy=pot;l.color=c;l.shadow_soft_size=r;o=bpy.data.objects.new('l',l);o.location=(p[0],-p[2],p[1])
         if spot: l.spot_size=math.radians(spot);l.spot_blend=.6
         sc.collection.objects.link(o)
     if estadio is not None: return sc,obs,luz
     for f in ex['farolas']: luz(f[:3],f[3]*3.2,f[4:],.15,158)
-    for i in range(9): luz((-12.5+i*3.1,6.0,-128.6),260,(1,.88,.72),.2)
-    for x in(-9,-3,3,9): luz((x,3.3,-134.6),45,(.95,1,1),.2)
+    for i in range(11): luz((-30+i*6,7.0,-124.5),620,(1,.90,.76),.2)
+    for x in(-8,3): luz((x,3.3,-134.6),45,(.95,1,1),.2)
     for l in LAM: luz(l[:3],l[3]*2.2,l[4],.12)
     # copas de naranjo como ocultadores
     for x,y,z,s in ex['arboles']:
