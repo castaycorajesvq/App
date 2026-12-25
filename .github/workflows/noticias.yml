@@ -13,9 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p /tmp/d; git fetch -q origin datos && git show FETCH_HEAD:noticias.json > /tmp/antes.json || true
-          python3 hoy/recoge.py /tmp/d/noticias.json /tmp/antes.json
+          git show FETCH_HEAD:textos.json > /tmp/textos.json || true
+          python3 hoy/recoge.py /tmp/d/noticias.json /tmp/antes.json /tmp/textos.json
       - name: Guarda en la rama datos
         run: |
-          cd /tmp/d && git init -q -b datos && git add noticias.json
+          cd /tmp/d && git init -q -b datos && git add noticias.json textos.json
           git -c user.name='Hoy en Nervion' -c user.email='actions@users.noreply.github.com' commit -qm noticias
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
