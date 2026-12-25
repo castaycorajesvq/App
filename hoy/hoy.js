@@ -9,11 +9,12 @@ const hace=s=>{ const m=Math.max(0,Math.round((Date.now()/1000-s)/60)); return m
 const li=s=>'<li><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a><p>'+hace(s.h)+(s.n>1?', en '+s.n+' medios':', en '+e(s.f[0].m))+'</p></li>';
 const lista=l=>'<ol class="hy-l">'+l.map(li).join('')+'</ol>',vistos=new Set();
 const fecha=()=>{ const t=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'}).format(new Date()).replace(',',''); return t[0].toUpperCase()+t.slice(1); };
-const cartel=(s,i)=>'<article class="c'+i+'" data-t="'+e(s.t)+'">'+(i===0||i===2?'<div class="fo-i"></div>':'')
+const JUEGO=()=>'ab'[Math.floor((Date.now()+36e5)/864e5)%2];      // dos juegos de fondos, uno cada día
+const cartel=(s,i)=>'<article class="c'+i+'" data-t="'+e(s.t)+'">'+'<div class="fo-i" style="background-image:url(hoy/f/'+JUEGO()+i+'.webp)"></div>'
  +'<div class="cab">'+(i?'<span>'+hace(s.h)+'</span>':'<div><h2>Hoy en Nervión</h2><p>'+fecha()+'</p></div>')+'<span>'+(i?'':(Date.now()/1000-D.a>6*3600?'Sin novedades<br>desde ':'Actualizado<br>')+hace(D.a))+(i&&s.n>1?'Lo cuentan '+s.n+' medios':'')+'</span></div>'
  +'<h3><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a></h3>'
  +'<div class="pie">'+s.f.slice(0,4).map(f=>'<a href="'+url(f.l)+'" target="_blank" rel="noopener">'+e(f.m)+'</a>').join('')+'</div></article>';
-const cartelTuit=q=>'<article class="tu" data-t="'+e(q.x)+'"><div class="cab"><h2>El tuit del día</h2><span>'+hace(q.h)+'</span></div>'
+const cartelTuit=q=>'<article class="tu" data-t="'+e(q.x)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>El tuit del día</h2><span>'+hace(q.h)+'</span></div>'
  +'<p class="tx'+(q.x.length<70?' cor':q.x.length>170?' lar':'')+'">'+e(q.x)+'</p>'
  +'<div class="au"><p><b>'+e(q.a||q.u)+'</b>@'+e(q.u)+'</p><a href="'+url(tuit)+'" target="_blank" rel="noopener">Ver en X</a></div></article>';
 /* Titular de cartel: se prueban todos los repartos en líneas y se queda el que más llena la caja, con cada línea a todo el ancho */
@@ -36,12 +37,12 @@ function ajusta(){
 /* Al bajar: el cartel que queda debajo se hunde un poco y se oscurece */
 const quieto=matchMedia('(prefers-reduced-motion:reduce)'); let cola=false;
 function mueve(){ cola=false; if(V.hidden||quieto.matches||innerHeight<560) return; const L=[...V.querySelectorAll('.hc article')],R=L.map(a=>[a.parentNode.getBoundingClientRect().top+a.offsetTop,a.offsetHeight]);
- L.forEach((a,i)=>{ const s=R[i+1],r=s?Math.max(0,Math.min(1,1-(s[0]-R[i][0])/R[i][1])):0; a.style.transform=r?'scale('+(1-.08*r).toFixed(4)+')':''; a.style.setProperty('--o',(.6*r).toFixed(3)); const f=a.querySelector('.fo-i'); if(f&&!i) f.style.setProperty('--y',(-5*r).toFixed(2)+'%'); }); }
+ L.forEach((a,i)=>{ const s=R[i+1],r=s?Math.max(0,Math.min(1,1-(s[0]-R[i][0])/R[i][1])):0; a.style.transform=r?'scale('+(1-.08*r).toFixed(4)+')':''; a.style.setProperty('--o',(.6*r).toFixed(3)); const f=a.querySelector('.fo-i'); if(f) f.style.setProperty('--y',(-5*r).toFixed(2)+'%'); }); }
 addEventListener('scroll',()=>{ if(!cola&&!V.hidden){ cola=true; requestAnimationFrame(mueve); } },{passive:true});
 let an=0; addEventListener('resize',()=>{ if(innerWidth!==an&&!V.hidden){ an=innerWidth; ajusta(); } });
 const ojo='IntersectionObserver' in window?new IntersectionObserver(l=>l.forEach(x=>{ if(x.isIntersecting){ ojo.unobserve(x.target); vistos.add(x.target.dataset.t); x.target.classList.add('va'); x.target.classList.remove('pre'); } }),{threshold:.3}):null;
 function pinta(){
- if(!D){ V.innerHTML=T<0?'<div class="msg">No se han podido cargar las noticias.<br><button type="button" data-otra>Reintentar</button></div>':'<div class="hc"><article class="c0"><div class="fo-i"></div><div class="cab"><div><h2>Hoy en Nervión</h2><p>'+fecha()+'</p></div><span>Cargando…</span></div></article></div>'; return; }
+ if(!D){ V.innerHTML=T<0?'<div class="msg">No se han podido cargar las noticias.<br><button type="button" data-otra>Reintentar</button></div>':'<div class="hc"><article class="c0"><div class="fo-i" style="background-image:url(hoy/f/'+JUEGO()+'0.webp)"></div><div class="cab"><div><h2>Hoy en Nervión</h2><p>'+fecha()+'</p></div><span>Cargando…</span></div></article></div>'; return; }
  const q=D.temas.slice(5,mas?40:13);
  V.innerHTML='<div class="hc">'+D.temas.slice(0,5).map(cartel).join('')+(tuit?cartelTuit(D.tuit):'')+'</div>'
   +(q.length?'<h2 class="hy-t">También hoy</h2>'+lista(q):'')+(!mas&&D.temas.length>13?'<button type="button" class="hy-b" data-mas>Ver todos los titulares</button>':'')
