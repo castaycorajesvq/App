@@ -41,7 +41,10 @@ def existe(u,i):
     # servicio oficial de X para incrustar: confirma que el tuit sigue publicado y dice de quién es
     try:
         j=json.load(urllib.request.urlopen(urllib.request.Request('https://publish.twitter.com/oembed?omit_script=1&dnt=true&url=https://twitter.com/%s/status/%s'%(u,i),headers={'User-Agent':UA}),timeout=15))
-        return j.get('author_url','').rstrip('/').split('/')[-1] if j.get('html') else None
+        m=re.search(r'<p[^>]*>(.*?)</p>',j.get('html',''),re.S)
+        x=html.unescape(re.sub('<[^>]+>','',re.sub(r'<br\s*/?>',' ',m[1]))) if m else ''
+        x=re.sub(r'\s+',' ',re.sub(r'(?:https?://|pic\.twitter\.com/|pic\.x\.com/)\S+','',x)).strip()
+        return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name','')) if len(x)>=12 else None   # solo foto o vídeo: se pasa al siguiente
     except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None
 def baja(f,otra=True):
     m,u,solo=f
@@ -127,7 +130,7 @@ def main(sal):
     tu=None
     for q in C[:6]:
         a=existe(q['u'],q['i'])
-        if a: q['u']=a;tu=q;break
+        if a: q.update(a);tu=q;print('elegido',a);break
     if not S: print('sin noticias',E);sys.exit(1)
     json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu,visto=V),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
     for e in E: print(*e)
