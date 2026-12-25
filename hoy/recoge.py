@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 from datetime import datetime,timezone
 import urllib.error
-from html.parser import HTMLParser
 import xml.etree.ElementTree as ET
 # medio, canal y, si el canal mezcla deportes, el trozo de dirección que identifica al Sevilla. Solo medios que dejan leer su canal.
 F=[('Vamos Mi Sevilla','https://www.vamosmisevillafc.com/feed/',''),('Orgullo Biri','https://orgullobiri.com/feed/',''),('ElSevillista','https://www.elsevillista.es/feeds/posts/default?alt=rss',''),
@@ -54,46 +53,8 @@ def autor(x):
                     if isinstance(a,str) and a: return a
                 p+=[v for v in q.values() if isinstance(v,(list,dict))]
     return meta(x,'author')
-# Medios que han dado permiso a castaycorajesvq para mostrar el artículo completo. Quitar uno de aquí retira sus textos en la siguiente lectura.
+# Medios que han dado permiso para leer el artículo completo en la ficha. Aquí solo se marca: el texto no se guarda, lo pide el móvil al medio al abrirlo.
 PERMISO={'Orgullo Biri','Vamos Mi Sevilla'}
-BASURA=re.compile(r'(?:lee(?:r)? (?:también|tambien|más|mas)|fuente preferida|te puede interesar|también te|síguenos|siguenos|únete|unete|suscríbete|compart(?:e|ir) |foto:|publicidad|más noticias|noticias relacionadas)',re.I)
-class Texto(HTMLParser):
-    """Saca el cuerpo del artículo como párrafos de texto limpio: sin código, fotos, anuncios ni enlaces relacionados."""
-    CAJA=re.compile(r'(?:^|\s)(?:entry-content|post-content|article-content|td-post-content|single-content|post-body|entry__content|article-body|elementor-widget-theme-post-content|wp-block-post-content)(?:\s|$)')
-    FUERA=re.compile(r'related|relacionad|share|sharing|social|\bads?\b|adsby|advert|banner|newsletter|comment|author|\btags?\b|embed|yarpp|toc|twitter|nav|breadcrumb|promo|suscri|subscribe|caption|sr-only|screen-reader',re.I)
-    VOID={'br','img','hr','input','meta','link','source','wbr','area','col','embed','track','param'}
-    def __init__(s): super().__init__(convert_charrefs=True);s.p=[];s.en=0;s.no=0;s.b=[];s.t=None;s.k=None
-    def handle_starttag(s,g,at):
-        if g=='br' and s.t is not None: s.t+=' '
-        if g in s.VOID: return
-        a=dict(at);c=(a.get('class') or '')+' '+(a.get('id') or '');m=''
-        if s.en and not s.no and (g in('script','style','figure','aside','nav','form','table','iframe','noscript','button','svg','footer','header','select') or (g!='p' and s.FUERA.search(c))): m='no';s.no+=1
-        elif s.no: m=''
-        elif not s.en and g in('div','section','article') and s.CAJA.search(c): m='en';s.en+=1
-        elif s.en and g in('p','h2','h3','h4','li','blockquote') : s.cierra();s.t='';s.k={'p':'p','li':'l','blockquote':'q'}.get(g,'h') if not(g=='p' and any(q[0]=='blockquote' for q in s.p)) else 'q'
-        s.p.append((g,m))
-    def handle_endtag(s,g):
-        if g in s.VOID or not any(q[0]==g for q in s.p): return
-        while s.p:
-            h,m=s.p.pop()
-            if m=='no': s.no-=1
-            if m=='en': s.cierra();s.en-=1
-            if h==g: break
-        if g in('p','h2','h3','h4','li','blockquote') and not s.no: s.cierra()
-    def handle_data(s,d):
-        if s.en and not s.no and s.t is not None: s.t+=d
-    def cierra(s):
-        if s.t is not None:
-            t=re.sub(r'\s+',' ',s.t).strip().strip('\u200b')
-            if t.strip('\u200b ') and not BASURA.match(t): s.b.append([s.k,t])
-        s.t=None
-def cuerpo(w):
-    q=Texto()
-    try: q.feed(w);q.cierra()
-    except Exception as e: print('texto',type(e).__name__)
-    b=q.b
-    while b and b[-1][0]=='h': b.pop()                      # títulos sueltos al final
-    return b if sum(len(t.split()) for k,t in b)>=80 else []
 def mira(l):
     # de cada noticia: tuits incrustados, entradilla para compartir, firma y minutos de lectura. None = no se ha podido mirar
     try:
@@ -109,7 +70,7 @@ def mira(l):
     for u,i in o: d.setdefault(i,[u,i])
     z=re.search(r'<article\b.*?</article>',w,re.S);n=sum(len(re.sub('<[^>]+>',' ',q).split()) for q in re.findall(r'<p\b[^>]*>(.*?)</p>',z[0] if z else w,re.S))
     a=re.sub(r'\s+',' ',html.unescape(autor(w))).strip()
-    return dict(c=cuerpo(w),v=2,x=list(d.values())[:6],d=corta(meta(w,'og:description','description','twitter:description')),a=a if 3<len(a)<50 and not re.search(r'https?:|@|^admin',a,re.I) else '',n=max(1,round(n/220)) if 90<n<4000 else 0)
+    return dict(v=2,x=list(d.values())[:6],d=corta(meta(w,'og:description','description','twitter:description')),a=a if 3<len(a)<50 and not re.search(r'https?:|@|^admin',a,re.I) else '',n=max(1,round(n/220)) if 90<n<4000 else 0)
 def existe(u,i):
     # servicio oficial de X para incrustar: confirma que el tuit sigue publicado y dice de quién es
     try:
@@ -183,24 +144,17 @@ def main(sal):
             if n['l'] in vis or not ah-48*3600<n['h']<ah+900: continue
             vis.add(n['l']);N.append(n)
     N.sort(key=lambda n:-n['h']);S=[]
-    ANT={}
-    try: ANT=json.load(open(sys.argv[3]))
-    except Exception as e: print('sin textos',type(e).__name__)
-    hid=lambda l:hashlib.sha1(l.encode()).hexdigest()[:10]
-    TX={hid(n['l']):[[k,t.strip('\u200b ')] for k,t in ANT[hid(n['l'])] if not BASURA.match(t)] for n in N if n['m'] in PERMISO and hid(n['l']) in ANT}
-    falta=[n['l'] for n in N if n['l'] not in V or (n['m'] in PERMISO and hid(n['l']) not in TX)][:60];MED={n['l']:n['m'] for n in N}
+    falta=[n['l'] for n in N if n['l'] not in V][:60]
     for l in falta: permite(l)
     with ThreadPoolExecutor(4) as p:
         for l,x in zip(falta,p.map(mira,falta)):
-            if x is None: continue
-            c=x.pop('c',[]);V[l]=x
-            if MED[l] in PERMISO: TX[hid(l)]=c;print('  texto',MED[l],len(c),'bloques',sum(len(t.split()) for k,t in c),'palabras |',' / '.join(k+':'+t[:22] for k,t in (c[:2]+c[-3:])))
+            if x is not None: V[l]=x
     V={n['l']:V[n['l']] for n in N if n['l'] in V}
     for g in junta(N):
         por={}
         for n in g['n']: por.setdefault(n['m'],n)
         L=sorted(por.values(),key=lambda n:-n['h']);id_=hashlib.sha1(min(g['n'],key=lambda n:n['h'])['l'].encode()).hexdigest()[:10]
-        edad=(ah-L[0]['h'])/3600;S.append(dict(id=id_,t=L[0]['t'],h=L[0]['h'],n=len(L),p=round(len(L)*10-edad*1.0,2),f=[dict(i=hashlib.sha1(n['l'].encode()).hexdigest()[:10],m=n['m'],t=n['t'],l=n['l'],h=n['h'],**ficha(n,V),**({'c':1} if TX.get(hid(n['l'])) else {})) for n in L]))
+        edad=(ah-L[0]['h'])/3600;S.append(dict(id=id_,t=L[0]['t'],h=L[0]['h'],n=len(L),p=round(len(L)*10-edad*1.0,2),f=[dict(i=hashlib.sha1(n['l'].encode()).hexdigest()[:10],m=n['m'],t=n['t'],l=n['l'],h=n['h'],**ficha(n,V),**({'c':1} if n['m'] in PERMISO else {})) for n in L]))
     S.sort(key=lambda s:-s['p'])
     X={}
     for s in S:
@@ -221,7 +175,6 @@ def main(sal):
         nota=len(q['m'])*10+q['k']*3-(ah-q['h'])/3600*.55-min(12,max(0,adorno-2)*2)+(15 if re.search(r'sevill|nervi[oó]n|pizju[aá]n',a['x']+' '+a['a'],re.I) else 0)+(8 if a['u'].lower()=='sevillafc' else 0)
         print('  nota',round(nota,1),a['a'],a['x'][:90].replace('\n',' / '))
         if mejor is None or nota>mejor: mejor=nota;q.update(a);tu=q
-    json.dump(TX,open(os.path.join(os.path.dirname(sal) or '.','textos.json'),'w'),ensure_ascii=False,separators=(',',':'))
     json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu,visto=V),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
     for e in E: print(*e)
     for s in S[:12]: print(s['n'],s['t'],[q['m'] for q in s['f']])
