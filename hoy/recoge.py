@@ -42,8 +42,8 @@ def existe(u,i):
     try:
         j=json.load(urllib.request.urlopen(urllib.request.Request('https://publish.twitter.com/oembed?omit_script=1&dnt=true&url=https://twitter.com/%s/status/%s'%(u,i),headers={'User-Agent':UA}),timeout=15))
         m=re.search(r'<p[^>]*>(.*?)</p>',j.get('html',''),re.S)
-        x=html.unescape(re.sub('<[^>]+>','',re.sub(r'<br\s*/?>',' ',m[1]))) if m else ''
-        x=re.sub(r'\s+',' ',re.sub(r'(?:https?://|pic\.twitter\.com/|pic\.x\.com/)\S+','',x)).strip()
+        x=html.unescape(re.sub('<[^>]+>','',re.sub(r'<br\s*/?>','\n',m[1]))) if m else ''
+        x=re.sub(r'\s*\n\s*','\n',re.sub(r'[^\S\n]+',' ',re.sub(r'(?:https?://|pic\.twitter\.com/|pic\.x\.com/)\S+','',x))).strip()
         return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name','')) if len(x)>=12 else None   # solo foto o vídeo: se pasa al siguiente
     except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None
 def baja(f,otra=True):
