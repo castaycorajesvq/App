@@ -25,6 +25,10 @@ body.gl .hc article{top:calc(var(--gh) + 6px)}
 .hc .pie a:first-child{background:var(--t);color:var(--f);border-color:var(--t)}
 .hc .pie a:focus-visible{outline:3px solid var(--t);outline-offset:3px}
 .hc .c0 .pie a:first-child{color:#a3140e}
+.hc .tu{--f:#0c0707;--t:#fff;background:radial-gradient(120% 60% at 50% 112%,#d7261e,#5d0f0b 45%,#0c0707 100%)}
+.hc .tu::before{content:"\201C";position:absolute;z-index:0;right:-6px;top:30px;font:700 520px/.8 "Barlow Condensed",sans-serif;color:#d7261e;opacity:.32;pointer-events:none}
+.hc .tu h3{text-transform:none;line-height:1}.hc .tu h3 i{font-style:normal;color:#ff8a80}
+.hc .au{position:relative;z-index:1;margin:0 0 14px;font:500 16px/1.3 Barlow,sans-serif;overflow-wrap:anywhere}.hc .au b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}
 @media(max-height:559px){.hc article{position:relative;top:0!important}}
 @media(prefers-reduced-motion:reduce){.hc .fo-i{translate:0 0}}
 
@@ -37,7 +41,5 @@ body.gl .hc article{top:calc(var(--gh) + 6px)}
 .hy-l a:focus-visible{outline:none}.hy-l li:has(a:focus-visible){outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
 .hy-l p{margin:7px 0 0;font-size:14px;line-height:1.3;color:var(--mute)}
 .hy-n{margin:12px 2px 0;font-size:14px;line-height:1.45;color:var(--mute)}.hy-n a{color:inherit;text-underline-offset:3px}
-.hy-tw .twitter-tweet{margin:0 auto!important}
-.hy-tw>a{display:flex;align-items:center;min-height:56px;padding:0 18px;border:1px solid var(--line);background:var(--panel);border-radius:18px;color:var(--ink);font-weight:600}
 .hy-b{display:block;width:100%;min-height:52px;margin-top:18px;border:0;border-radius:26px;background:var(--ink);color:var(--bg);font:600 17px Barlow,sans-serif;cursor:pointer}
 .hy-b:focus-visible{outline:3px solid var(--red);outline-offset:3px}
