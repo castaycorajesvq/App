@@ -55,18 +55,23 @@ function pinta(){
 /* Ficha de lectura: lo que cada medio ofrece para compartir (entradilla, firma, minutos). El artículo completo se lee en su web. */
 const FI=document.createElement('dialog'); FI.className='fi'; FI.setAttribute('aria-labelledby','fi-t'); document.body.append(FI); let abierta=null;
 const firma=f=>[f.a?'Por '+e(f.a):'',f.n?f.n+' min de lectura':''].filter(Boolean).join(' · '),mejor=s=>s.f.slice().sort((x,y)=>(y.d||'').length*(y.n?1:.7)-(x.d||'').length*(x.n?1:.7))[0];
+/* Artículo completo, solo de los medios que han dado permiso (lista PERMISO en recoge.py). Llega como texto plano y aquí se maqueta. */
+let TX=null,txT=0; const intro=t=>{ const k=t.indexOf(': '); return k>3&&k<48&&!/["«“]/.test(t.slice(0,k))?'<b>'+e(t.slice(0,k+1))+'</b>'+e(t.slice(k+1)):e(t); };
+function texto(b,f){ if(!b||!b.length) return f.d?'<p>'+e(f.d)+'</p>':''; let h='',ul=false; for(const [k,t] of b){ if(ul&&k!=='l'){ h+='</ul>'; ul=false; } if(k==='l'){ if(!ul){ h+='<ul>'; ul=true; } h+='<li>'+intro(t)+'</li>'; } else h+=k==='h'?'<h4>'+e(t)+'</h4>':k==='q'?'<blockquote>'+e(t)+'</blockquote>':'<p>'+intro(t)+'</p>'; } return h+(ul?'</ul>':''); }
+async function trae(f){ if(!TX||txT!==D.a) try{ TX=await j(N.replace('noticias','textos')+'?t='+D.a); txT=D.a; }catch(x){} const c=FI.querySelector('[data-tx="'+f.i+'"]'); if(c) c.innerHTML=texto(TX&&TX[f.i],f); }
 function ficha(id){
- const k=D?D.temas.findIndex(s=>s.id===id):-1; if(k<0) return false; const s=D.temas[k],f=s.f[0].d?s.f[0]:mejor(s),o=s.f.filter(x=>x!==f),sig=D.temas.slice(k+1,k+4),fo=k<5?k:[0,3,4][k%3];
+ const k=D?D.temas.findIndex(s=>s.id===id):-1; if(k<0) return false; const s=D.temas[k],f=s.f.find(x=>x.c)||(s.f[0].d?s.f[0]:mejor(s)),o=s.f.filter(x=>x!==f),sig=D.temas.slice(k+1,k+4),fo=k<5?k:[0,3,4][k%3];
  FI.innerHTML='<div class="fi-b"><button type="button" class="fi-x" data-cierra><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hoy en Nervión</button></div>'
   +'<div class="fi-f" style="background-image:url(hoy/f/'+JUEGO()+fo+'.webp)"></div>'
-  +'<div class="fi-c"><p class="fi-m"><b>'+e(f.m)+'</b> '+hace(f.h)+'</p><h2 id="fi-t" tabindex="-1">'+e(f.t)+'</h2>'+(firma(f)?'<p class="fi-a">'+firma(f)+'</p>':'')+(f.d?'<p class="fi-d">'+e(f.d)+'</p>':'')
-  +'<a class="fi-l" href="'+url(f.l)+'" target="_blank" rel="noopener">Seguir leyendo en '+e(f.m)+'</a>'
+  +'<div class="fi-c"><p class="fi-m"><b>'+e(f.m)+'</b> '+hace(f.h)+'</p><h2 id="fi-t" tabindex="-1">'+e(f.t)+'</h2>'+(firma(f)?'<p class="fi-a">'+firma(f)+'</p>':'')+(f.c?'<div class="fi-tx" data-tx="'+e(f.i)+'">'+(TX?texto(TX[f.i],f):'<div class="skel"></div>'.repeat(7))+'</div>':(f.d?'<p class="fi-d">'+e(f.d)+'</p>':''))
+  +'<a class="fi-l'+(f.c?' ori':'')+'" href="'+url(f.l)+'" target="_blank" rel="noopener">'+(f.c?'Ver el original en ':'Seguir leyendo en ')+e(f.m)+'</a>'
   +(o.length?'<h3>Así lo cuentan los demás</h3>'+o.map(x=>'<a class="fi-o" href="'+url(x.l)+'" target="_blank" rel="noopener"><small>'+e(x.m)+(x.n?' · '+x.n+' min':'')+'</small><b>'+e(x.t)+'</b>'+(x.d?'<span>'+e(x.d)+'</span>':'')+'</a>').join(''):'')
   +(sig.length?'<h3>Siguiente noticia</h3>'+sig.map(x=>'<button type="button" class="fi-s" data-ir="'+e(x.id)+'"><b>'+e(x.t)+'</b><small>'+hace(x.h)+' en '+(x.n>1?x.n+' medios':e(x.f[0].m))+'</small></button>').join(''):'')+'</div>';
- return true; }
+ if(f.c&&(!TX||!TX[f.i])) trae(f); return true; }
 function abre(id){ if(!ficha(id)) return false; const nueva=!FI.open; abierta=id; if(nueva){ history.pushState({ficha:id},''); document.documentElement.classList.add('leyendo'); FI.showModal(); } FI.scrollTop=0; document.getElementById('fi-t').focus({preventScroll:true}); return true; }
 function cierra(){ if(!FI.open) return; FI.close(); document.documentElement.classList.remove('leyendo'); const a=V.querySelector('[data-n="'+abierta+'"] a'); abierta=null; if(a) a.focus({preventScroll:true}); }
 const vuelve=()=>{ if(history.state&&history.state.ficha) history.back(); else cierra(); };
+let fy=0; FI.addEventListener('scroll',()=>{ const y=FI.scrollTop; if(Math.abs(y-fy)<8&&y>120) return; FI.classList.toggle('lee',y>120&&y>fy); fy=y; },{passive:true});
 addEventListener('popstate',cierra); addEventListener('hashchange',cierra); FI.addEventListener('cancel',x=>{ x.preventDefault(); vuelve(); });
 FI.addEventListener('click',x=>{ if(x.target.closest('[data-cierra]')) return vuelve(); const b=x.target.closest('[data-ir]'); if(b) abre(b.dataset.ir); });
 if(history.state&&history.state.ficha) history.replaceState(null,'');

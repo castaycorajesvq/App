@@ -68,3 +68,10 @@ html.leyendo{overflow:hidden}
 .fi-o small,.fi-s small{display:block;font-size:14px;color:var(--mute)}.fi-o small{margin-bottom:5px;font-weight:600;color:light-dark(#c41c15,#ff6a60)}.fi-s small{margin-top:6px}
 .fi-o span{display:block;margin-top:7px;color:var(--mute);overflow-wrap:anywhere}
 .fi :is(a,button):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.fi-tx{margin-top:24px;font:400 19px/1.62 Barlow,sans-serif;overflow-wrap:anywhere}
+.fi-tx p,.fi-tx ul,.fi-tx blockquote{margin:0 0 1.15em}.fi-tx p{text-wrap:pretty}.fi-tx>p:first-child{font-size:21px;line-height:1.52}
+.fi-tx b{font-weight:600}.fi-tx h4{margin:1.7em 0 .5em;font:700 26px/1.1 "Barlow Condensed",sans-serif;text-wrap:balance}
+.fi-tx ul{padding:0;list-style:none}.fi-tx li{position:relative;padding-left:20px;margin-bottom:.75em}.fi-tx li::before{content:"";position:absolute;left:1px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.fi-tx blockquote{font-size:23px;line-height:1.38;font-weight:500}
+.fi-l.ori{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.fi-x{transition:translate .3s,opacity .2s}.fi.lee .fi-x:not(:focus-visible){translate:0 -90px;opacity:0;pointer-events:none}
