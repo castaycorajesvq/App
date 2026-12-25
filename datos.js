@@ -386,7 +386,10 @@ function renderSevilla(){
  const row=$('trow');
  if(sl!=null)row.scrollLeft=sl;else{const n=nextOrLive();const t=n&&row.querySelector(`[data-id="${CSS.escape(n.id)}"]`);if(t)row.scrollLeft=t.offsetLeft-row.clientWidth/2+t.clientWidth/2}
  const ecg=$('ecg');if(ecg){ecg.addEventListener('pointerdown',()=>{ecg.dataset.u=1},{passive:true});ecg.addEventListener('touchstart',()=>{ecg.dataset.u=1},{passive:true});ecg.addEventListener('scroll',()=>{if(ecg.dataset.u)ecgUser=ecg.scrollLeft},{passive:true});focusEcg()}if(ecg&&sl==null){const p=$('ecgp');if(p&&p.getTotalLength&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.8s ease-out';p.style.strokeDashoffset=0}}
+ abrePendiente();
 }
+// partido pedido en el enlace (#partido-<id>): se abre en cuanto llegan los datos
+function abrePendiente(){const id=S.pide;if(!id||!S.svq.some(e=>e.id===id))return;S.pide=null;openSheet(id)}
 
 /* ---------- ficha del partido ---------- */
 let sheet;
@@ -406,7 +409,7 @@ function openSheet(id,play){
  sheet.hidden=false;sheet.querySelector('.x').focus();
  if(e.state!=='pre')loadSummary(e,play);
 }
-function closeSheet(){if(sheet){sheet.querySelectorAll('video').forEach(v=>v.pause());sheet.hidden=true}}
+function closeSheet(){if(/^#partido-/.test(location.hash))history.replaceState(null,'','#sevilla');if(sheet){sheet.querySelectorAll('video').forEach(v=>v.pause());sheet.hidden=true}}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(sheet&&!sheet.hidden)closeSheet();else if(duel&&!duel.hidden)duel.hidden=true;else if(cal)cal.hidden=true}if(ev.key==='Enter'){const tr=ev.target.closest&&ev.target.closest('[data-team]');if(tr)openDuel(tr.dataset.team)}});
 async function loadSummary(e,play){
  const box=()=>$('sx');
@@ -703,8 +706,8 @@ onSwipe($('d-jornada'),d=>{if(!J.n)return;const n=Math.max(1,Math.min(38,J.n+d))
 function jSticky(){jq=false;const jn=$('jnav'),st=$('stabs');if(!jn||!st)return;const sh=st.offsetHeight;document.documentElement.style.setProperty('--sth',sh+'px');
  jn.classList.toggle('mini',scrollY>60&&jn.getBoundingClientRect().top<=parseFloat(getComputedStyle(jn).top)+2)}
 addEventListener('scroll',()=>{if(S.view==='jornada'&&!jq){jq=true;requestAnimationFrame(jSticky)}},{passive:true});
-window.CYCDatos={show(v){
- S.view=v;clearInterval(S.tick);if(v==='sevilla')ecgUser=null;
+window.CYCDatos={show(v,partido){
+ S.view=v;S.pide=partido||null;if(partido&&sheet)sheet.hidden=true;clearInterval(S.tick);if(v==='sevilla')ecgUser=null;
  if(!v){clearTimeout(S.timer);return}
  render();
  if(v==='sevilla')S.tick=setInterval(cdTick,1000);
