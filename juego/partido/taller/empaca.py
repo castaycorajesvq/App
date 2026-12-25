@@ -1,7 +1,7 @@
 # empaqueta geometría para el navegador
 import gzip,struct,sys
 from campo import *
-A,B,C,ex=mundo.mundo();D,F=campo();ex['focos']=F;ex['coches']=mundo.COC;ex['bar']=ex['bar'];fuera=set(i for a,b in mundo.CQ for i in range(a,b))
+A,B,C,ex=mundo.mundo();D,F=campo();ex['focos']=F;ex['coches']=mundo.COC;ex['balcones']=mundo.BAL;ex['bar']=ex['bar'];fuera=set(i for a,b in mundo.CQ for i in range(a,b))
 import numpy as np
 out={};blob=b''
 def put(a):

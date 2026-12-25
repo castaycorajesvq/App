@@ -1,6 +1,7 @@
 import numpy as np, math, random, json, sys, time
 random.seed(11)
 MATS=['ladrillo','revoco','acera','asfalto','hormigon','liso','ventanas','bajos','rotulos','mosaico','coche','cristal','cesped','malla']
+BAL=[]
 class G:
     def __init__(s): s.q=[]
     def Q(s,m,p,uv=None,c=(1,1,1),e=(0,0,0),k=1.0,lm=True):
@@ -58,6 +59,7 @@ def edificio(g,O,n,w,pl,est,bajos=None,luces=.55,emi=1.0,det=True):
             if bal: hueco(L,m,col,a,a+bw,v,v+hp,a+.5,a+bw-.5,v+.12,v+2.35,c,emi=emi)
             else: hueco(L,m,col,a,a+bw,v,v+hp,a+bw/2-.75,a+bw/2+.75,v+1.0,v+2.35,c,emi=emi)
             if bal:
+                BAL.append([round(float(q),2) for q in L.P(a+bw/2,v+.1,.5)]+[int(L.n[0])])
                 L.caja('hormigon',a+.18,a+bw-.18,v-.10,v+.10,0,1.0,c=(.85,.83,.80),k=.7)
                 cr=(.10,.10,.11) if m=='ladrillo' else(.75,.74,.72)
                 L.caja('liso',a+.2,a+bw-.2,v+1.02,v+1.08,.93,.99,c=cr,k=.4)
