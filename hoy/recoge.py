@@ -127,11 +127,14 @@ def main(sal):
                         if n['m'] not in q['m']: q['m'].append(n['m'])
                         q['k']=max(q['k'],s['n'])
     C=sorted(X.values(),key=lambda q:-(len(q['m'])*10+q['k']*5-(ah-q['h'])/3600*.55));print(len(C),'tuits');[print(' ',q['u'],q['i'],q['m'],q['k'],round((ah-q['h'])/3600),q['t']) for q in C]
-    tu=None
-    for q in C[:6]:
+    tu=None;mejor=None
+    for q in C[:6]:                                     # entre los que enlazan los medios, mejor uno limpio que uno lleno de adornos
         a=existe(q['u'],q['i'])
-        if a: q.update(a);tu=q;print('elegido',a);break
-    if not S: print('sin noticias',E);sys.exit(1)
+        if not a: continue
+        adorno=len(re.findall(r'[#@]\w',a['x']))+sum(1 for c in a['x'] if ord(c)>0x2190 and unicodedata.category(c) in('So','Lu','Ll'))/2
+        nota=len(q['m'])*10+q['k']*3-(ah-q['h'])/3600*.55-max(0,adorno-2)*4
+        print('  nota',round(nota,1),a['a'],a['x'][:90].replace('\n',' / '))
+        if mejor is None or nota>mejor: mejor=nota;q.update(a);tu=q
     json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu,visto=V),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
     for e in E: print(*e)
     for s in S[:12]: print(s['n'],s['t'],[q['m'] for q in s['f']])
