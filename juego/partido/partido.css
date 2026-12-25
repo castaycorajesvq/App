@@ -12,6 +12,7 @@ html,body{height:100%;background:#070506;color:#fff;overflow:hidden;overscroll-b
 button{font-family:inherit;font-weight:600;font-size:19px;line-height:1;color:#fff;cursor:pointer}
 #bot button,#fin button{min-height:54px;padding:0 20px;border-radius:14px;border:1px solid #ffffff38;background:#12090bcc;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#bot button:active,#fin button:active{background:#b00d1e}
 #bot .tela{padding:0;overflow:hidden;min-height:0;border-radius:6px;line-height:0;border-color:#fff5}#bot .tela img{width:100%;display:block}
+#bot.tifos{grid-template-columns:repeat(3,1fr);gap:8px}#bot.tifos .tela img{aspect-ratio:1/1.35;object-fit:cover}
 #portada{position:fixed;inset:0;display:flex;align-items:flex-end;padding:0 26px calc(env(safe-area-inset-bottom) + 40px);background:linear-gradient(#07050600 20%,#070506d9 62%,#070506),url(portada.jpg?v=2) center 30%/cover #070506;transition:opacity 1.1s}
 #portada.fuera{opacity:0;pointer-events:none}#portada>div{width:100%;max-width:460px;margin:0 auto}
 h1{font:400 clamp(56px,17.5vw,88px)/.86 Jacquard,serif}#portada p{margin:16px 0 22px;font-size:20px;line-height:1.3;color:#f0e3d4;max-width:24em}
@@ -22,4 +23,4 @@ small{display:block;margin-top:12px;font-size:14.5px;color:#d3c3b4}
 #fin{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:22px;padding:0 24px calc(env(safe-area-inset-bottom) + 34px);background:linear-gradient(#0000 35%,#070506e0);opacity:0;pointer-events:none;transition:opacity 1.6s}#fin.on{opacity:1;pointer-events:auto}
 h2{font:400 clamp(44px,13vw,72px)/.95 Jacquard,serif;text-align:center;text-shadow:0 2px 20px #000}#fin div{display:grid;gap:10px;width:100%;max-width:420px}#fin #comp{background:#c00f22;border-color:#c00f22}
 button:focus-visible,a:focus-visible{outline:3px solid #ffc76b;outline-offset:3px}
-@media(orientation:landscape) and (max-height:520px){#sub{bottom:70px;font-size:21px}#portada p{margin:8px 0 12px}h1 br{display:none}h1{font-size:52px}#bot{grid-template-columns:repeat(3,1fr);max-width:720px}}
+@media(orientation:landscape) and (max-height:520px){#sub{bottom:70px;font-size:21px}#portada p{margin:8px 0 12px}h1 br{display:none}h1{font-size:52px}#bot{grid-template-columns:repeat(3,1fr);max-width:720px}#bot.tifos{grid-template-columns:repeat(6,1fr)}}

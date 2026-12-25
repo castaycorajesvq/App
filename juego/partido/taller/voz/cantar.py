@@ -77,7 +77,13 @@ V=(ex('_bˈa mos _βˈa mos _mi _se βˈi ʎa',[0,4,5,7,5,4,5,2],[1]*8)+ex('|_k�
 LO=[(('|' if s[0]=='|' else '')+('_lˈo' if i%2==0 else '_lo'),n,d) for i,(s,n,d) in enumerate(V)]
 SE=(ex('_se βˈi ʎa',[0,3,2],[1,1,2])+[(None,0,4)])*4
 BO=(ex('_bˈo te _βˈo te _βˈo te',[3,0,3,0,3,0],[.5]*6)+[(None,0,1)]+ex('_βˈe ti ko _el _ke _no _βˈo te',[1,0,0,1,0,3,3,0],[.5]*8))*3
-SEC={'vam':(V,150,False),'lo':(LO,150,False),'sev':(SE,126,True),'bot':(BO,138,True)}
+_ay=[4,2,0,-3];_d=[3,2,1,5.6]
+CI=[('|_ˈaj' if i==0 else '_ˈaj',n,d) for i,(n,d) in enumerate(zip(_ay,_d))]+[(None,0,.4)]
+CI+=ex('|_kˈan taj _no _ʎˈo ɾes',[2,2,0,4,0],[1,1,1,3,2.6])+[(None,0,.4)]
+CI+=ex('|_poɾ ke _kan tˈan do _sea lˈe ɣɾan',[-5,-3,-5,-3,-3,5,5,5],[1,1,1,2,1,1,2,3])
+CI+=ex('|_θje lˈi to _lˈin do _los _ko ɾa θˈo nes',[2,-1,-5,-3,-3,-5,-7,-8,-10,-12],[1,1,1,2,1,1,1,1,3,2.6])+[(None,0,.4)]
+BI=(ex('_bˈi ɾis',[2,0],[1,1])+[(None,0,2)]+ex('_bˈi ɾis',[2,0],[1,1])+[(None,0,2)])*3
+SEC={'cie':(CI,186,False),'bir':(BI,120,True),'vam':(V,150,False),'lo':(LO,150,False),'sev':(SE,126,True),'bot':(BO,138,True)}
 if __name__=='__main__':
     n=int(sys.argv[1]);t=time.time()
     for k,(no,b,g) in SEC.items():

@@ -38,7 +38,7 @@ def guarda(n,x,k=56,pico=.92):
     x=x/np.abs(x).max()*1.5;x=np.tanh(x)/np.tanh(1.5)*pico;sf.write(f'/tmp/voz/{n}.wav',x,SR);subprocess.run(['ffmpeg','-loglevel','error','-y','-i',f'/tmp/voz/{n}.wav','-codec:a','libmp3lame','-b:a',f'{k}k','-ar',str(SR),O+n+'.mp3'],check=True);print(n,round(len(x)/SR,1),os.path.getsize(O+n+'.mp3'),flush=True)
 def montaje(orden,n,sem,H,w,bg,pg,fondo,base=208.,sil=10):
     C={}
-    for k in set(orden): no,b,g=SEC[k];C[k]=(coro2(no,b,n,sem+hash_[k],g,205. if g else base),sum(x[2] for x in no)*60/b,b)
+    for k in set(orden): no,b,g=SEC[k];C[k]=(coro2(no,b,n,sem+hash_[k],g,205. if g else (247. if k=='cie' else base)),sum(x[2] for x in no)*60/b,b)
     T=sum(C[k][1]+60/C[k][2]*0 for k in orden);d=np.zeros((int(T*SR),2));per=np.zeros_like(d);t=0
     for k in orden:
         y,L,b=C[k];B=60/b;y=y/np.sqrt((y**2).mean())*.17;pon(d,y,t-.15);nb=int(round(L/B))
@@ -48,6 +48,12 @@ def montaje(orden,n,sem,H,w,bg,pg,fondo,base=208.,sil=10):
                 if i%2==0: pon(per,bombo(),u,bg)
                 if i%8==7: pon(per,bombo(74),u-B*.5,bg*.7)
                 pon(per,palmas(),u+(B if i%2==0 else 0),pg*.8) if i%2==0 else None
+            elif k=='cie':
+                if i%3==0: pon(per,bombo(),u,bg)
+                else: pon(per,palmas(),u,pg*.55)
+            elif k=='bir':
+                if i%4<2: pon(per,bombo(),u,bg)
+                else: pon(per,palmas(40,.016),u,pg*1.4);pon(per,bombo(80),u,bg*.6)
             elif k=='sev':
                 m=i%8
                 if m in(0,1,2): pon(per,bombo(),u,bg)
@@ -60,11 +66,11 @@ def montaje(orden,n,sem,H,w,bg,pg,fondo,base=208.,sil=10):
     q=d+per;q=np.concatenate([q[-int(3*SR):],q]);q=rev(q,H,w)[int(3*SR):]
     if fondo: r=rumor(T,14,2);q+=r/np.sqrt((r**2).mean())*fondo
     return q
-hash_={'vam':11,'lo':12,'sev':13,'bot':14}
+hash_={'cie':15,'bir':16,'vam':11,'lo':12,'sev':13,'bot':14}
 HC=ir(.9,.012,[(.07,.35),(.13,.2)]);HE=ir(2.6,.03,[(.16,.4),(.31,.25)])
-if 'g' in sys.argv[1]: guarda('grada',montaje(['vam','sev','lo','bot'],84,40,HE,.52,.68,.42,.010),72)
-if 'c' in sys.argv[1]: guarda('corteo',montaje(['sev','vam','bot','lo'],54,60,HC,.6,.85,.42,.02),64)
-if 'p' in sys.argv[1]: guarda('grupo',montaje(['vam','sev'],9,80,HC,.28,.55,.30,.0,sil=3),48)
+if 'g' in sys.argv[1]: guarda('grada',montaje(['cie','sev','vam','bir','bot'],84,40,HE,.52,.68,.42,.010),72)
+if 'c' in sys.argv[1]: guarda('corteo',montaje(['sev','cie','bot','vam','bir'],54,60,HC,.6,.85,.42,.02),64)
+if 'p' in sys.argv[1]: guarda('grupo',montaje(['cie','sev'],9,80,HC,.28,.55,.30,.0,sil=3),48)
 if 'r' in sys.argv[1]: x=rumor(16,44);guarda('rumor',x*.6+rev(x,HC,.8)*.4,48)
 if 'o' in sys.argv[1]:   # rugido de gol/salida: vocal sostenida con cientos de voces
     no=[('_ˈe',0,1)];L=int(6*SR);d=np.zeros((L,2))
@@ -72,10 +78,10 @@ if 'o' in sys.argv[1]:   # rugido de gol/salida: vocal sostenida con cientos de 
         r=np.random.RandomState(900+i);v=int(r.randint(4));dur=r.uniform(2.6,4.6);y=canta([(r.choice(['_ˈe','_ˈo','_βˈa']),r.uniform(-3,8),dur)],v,r.uniform(.86,1.14),1 if v==3 else 0,r,60,r.uniform(230,330),True);t=abs(r.normal(0,.28));p=r.rand();n=min(len(y),L-int(t*SR));k=int(t*SR);d[k:k+n]+=y[:n,None]*np.array([1-p,p])*r.uniform(.3,1)*np.minimum(1,np.arange(n)/SR/.25)[:,None]
     a=rg.normal(0,1,(L,2));a=np.stack([sosfilt(butter(2,[500,2600],'band',fs=SR,output='sos'),a[:,c]) for c in(0,1)],1)*(np.minimum(1,np.arange(L)/SR/.5)*np.exp(-np.arange(L)/SR/2.2))[:,None];d=d/d.std()+a/a.std()*.55;guarda('rugido',rev(d,HE,.9)*np.minimum(1,(L-np.arange(L))/SR/1.5)[:,None],56)
 if 'v' in sys.argv[1]:   # frases de la calle
-    F=[('d1',1,'ˈoi no se tɾaβˈaxa, ˈoi no se kˈome, ˈoi ˈes dˈeɾβi',1),('d2a',3,'papˈa, ja se βˈe el kˈampo?',1.1),('d2b',2,'al fˈondo. no βˈes los fˈokos?',1),('d3a',0,'poɾ dˈonde ˈentɾas?',1),('d3b',1,'poɾ la βˈejnte tɾˈes, kon los ðe sjˈempɾe',1),('d4',2,'eskˈutʃa. los ˈojes?',.95),('d5',1,'ke ja βjˈenen poɾ lwˈis aɾˈenas!',1.1),('d6',0,'kaɾnˈe en la mˈano, seɲˈoɾes',1),('d7',1,'ʎˈeβo tˈoða la βˈiða βinjˈendo, i mˈiɾa kˈomo tˈenɣo los pˈelos',1),('bar1',0,'ˈombɾe, el ke faltˈaβa! ke se kaljˈenta',1),('bar2',2,'poɾ los ke ˈoi no pwˈeðen estˈaɾ',.88),('bar3',0,'bˈamonos, ke empjˈeθa',1),('bus1',1,'aˈi βjˈenen! ke se entˈeɾe tˈoða seβˈiʎa!',1.05),('pue1',3,'kwˈal te pˈonɣo, aɾtˈista?',1),('pue2',3,'kon ˈesa no ˈemos peɾðˈiðo ˈun dˈeɾβi',1),('pre1',2,'bufˈandas! bandˈeɾas! pˈipas!',.9),('meg',1,'bˈamos, mˈas fwˈeɾte! ke no se ˈoje!',.95),('niño',3,'mˈiɾa, papˈa! laz βeŋɡˈalas!',1.1)]
+    F=[('tif1',0,'ˈetʃanos una mˈano. kwˈal sakˈamos ˈoi?',1),('tif2',2,'aʝˈa βˈa la lˈona! aɾˈiβa esas mˈanos!',1),('d1',1,'ˈoi no se tɾaβˈaxa, ˈoi no se kˈome, ˈoi ˈes dˈeɾβi',1),('d2a',3,'papˈa, ja se βˈe el kˈampo?',1.1),('d2b',2,'al fˈondo. no βˈes los fˈokos?',1),('d3a',0,'poɾ dˈonde ˈentɾas?',1),('d3b',1,'poɾ la βˈejnte tɾˈes, kon los ðe sjˈempɾe',1),('d4',2,'eskˈutʃa. los ˈojes?',.95),('d5',1,'ke ja βjˈenen poɾ lwˈis aɾˈenas!',1.1),('d6',0,'kaɾnˈe en la mˈano, seɲˈoɾes',1),('d7',1,'ʎˈeβo tˈoða la βˈiða βinjˈendo, i mˈiɾa kˈomo tˈenɣo los pˈelos',1),('bar1',0,'ˈombɾe, el ke faltˈaβa! ke se kaljˈenta',1),('bar2',2,'poɾ los ke ˈoi no pwˈeðen estˈaɾ',.88),('bar3',0,'bˈamonos, ke empjˈeθa',1),('bus1',1,'aˈi βjˈenen! ke se entˈeɾe tˈoða seβˈiʎa!',1.05),('pue1',3,'kwˈal te pˈonɣo, aɾtˈista?',1),('pue2',3,'kon ˈesa no ˈemos peɾðˈiðo ˈun dˈeɾβi',1),('pre1',2,'bufˈandas! bandˈeɾas! pˈipas!',.9),('meg',1,'bˈamos, mˈas fwˈeɾte! ke no se ˈoje!',.95),('niño',3,'mˈiɾa, papˈa! laz βeŋɡˈalas!',1.1)]
     for n,v,t,s in F:
         x=recorta(tts(t if t[-1] in'?!' else t+'.',VO[v],s),.02);x=x/np.sqrt(np.mean(x**2))*.16
-        if n in('d5','bus1','pre1','bar1','niño'): x=np.tanh((x+sosfilt(butter(2,[1200,4500],'band',fs=SR,output='sos'),x)*.8)*1.8)
+        if n in('tif2','d5','bus1','pre1','bar1','niño'): x=np.tanh((x+sosfilt(butter(2,[1200,4500],'band',fs=SR,output='sos'),x)*.8)*1.8)
         if n in('d2a','niño'):   # voz infantil
             f0,tt=pw.harvest(x,SR,f0_ceil=500,frame_period=FP);sp=pw.cheaptrick(x,f0,tt,SR);ap=pw.d4c(x,f0,tt,SR);k=np.arange(sp.shape[1]);sp=np.array([np.interp(k/1.24,k,q) for q in sp]);x=pw.synthesize(f0*1.38,sp.copy(order='C'),ap,SR,FP)
         if n=='meg': x=np.tanh(sosfilt(butter(3,[480,3300],'band',fs=SR,output='sos'),x)*7)*.4

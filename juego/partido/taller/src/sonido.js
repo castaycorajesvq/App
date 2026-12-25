@@ -34,7 +34,7 @@ export function sonido(){
     corazon(){ if(!on) return; const t=ac.currentTime; tono(t,62,38,.16,.6); tono(t+.24,54,34,.18,.42); },
     canto(q,v){ cant=q; vc=v; },
     /* grabaciones reales: si existen en audio/lista.json suenan en lugar de los cánticos fabricados */
-    async trae(base){ try{ const j=await (await fetch(base+'lista.json?v=3')).json(); await Promise.all(Object.entries(j).map(async([k,f])=>{ const r=await fetch(base+f+'?v=3'); if(r.ok) crudo[k]=await r.arrayBuffer(); })); }catch(e){} },
+    async trae(base){ try{ const j=await (await fetch(base+'lista.json?v=4')).json(); await Promise.all(Object.entries(j).map(async([k,f])=>{ const r=await fetch(base+f+'?v=4'); if(r.ok) crudo[k]=await r.arrayBuffer(); })); }catch(e){} },
     async prepara(){ if(!on) return; await Promise.all(Object.keys(crudo).map(async k=>{ try{ BU[k]=await ac.decodeAudioData(crudo[k]); }catch(e){} })); crudo={}; for(const k of ['corteo','grada','grupo','rumor']) if(BU[k]){ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=BU[k]; s.loop=true; f.type='lowpass'; f.frequency.value=600; f.Q.value=.3; g.gain.value=0; s.connect(f); f.connect(g); g.connect(out); s.start(0,k==='grupo'?6:0); GR[k]={g,f}; } listo=!!GR.corteo&&!!GR.grada; },
     get real(){ return listo; },
     /* nivel y «cuánto muro hay delante» de cada coro */
