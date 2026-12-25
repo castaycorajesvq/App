@@ -1,0 +1,13 @@
+name: prueba
+on: {push: {branches: [prueba]}}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA='CastaYCoraje/1.0 (+https://castaycorajesvq.github.io/App/; titulares con enlace al medio)'
+          echo "R robots as"; curl -sL -m 20 -A "$UA" https://as.com/robots.txt | grep -v '^$' | head -30 | sed 's/^/R /'
+          for u in https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/ https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/subsection/primera/ https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/subsection/primera/portada/ https://feeds.as.com/mrss-s/pages/as/site/as.com/portada/ https://feeds.as.com/mrss-s/list/as/site/as.com/tag/sevilla_futbol_club_a/ https://feeds.as.com/mrss-s/list/as/site/as.com/tag/sevilla_a/ https://feeds.as.com/mrss-s/list/as/site/as.com/section/futbol/ https://as.com/rss/futbol/primera.xml; do
+          echo "R $(curl -sL -m 20 -A "$UA" -o /tmp/b -w '%{http_code} %{content_type}' $u) $(grep -c . /tmp/b) items=$(grep -o '<item' /tmp/b | wc -l) sevilla=$(grep -oi '<link>[^<]*sevilla[^<]*' /tmp/b | wc -l) $u"; done
+          grep -o '<link>[^<]*' /tmp/b | head -3 | sed 's/^/R /'
+          curl -s -m 20 -D - -o /dev/null -A "$UA" -H 'Origin: https://castaycorajesvq.github.io' 'https://www.muchodeporte.com/wp-json/wp/v2/posts?per_page=1&_fields=id' | grep -i '^http\|allow-origin' | sed 's/^/R MD /'
