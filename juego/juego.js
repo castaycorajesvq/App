@@ -14,7 +14,7 @@ function build(){
    '<div class="jg-banner">'+
     '<p class="jg-ribbon">CASTAYCORAJESVQ PRESENTA</p>'+
     '<h2 class="jg-logo">MINI<br>JUEGOS</h2>'+
-    '<p class="jg-subl">Edición Sevilla FC · '+(window.CYC_PUB?3:4)+' cartuchos</p>'+
+    '<p class="jg-subl">Edición Sevilla FC · '+(window.CYC_PUB?3:5)+' cartuchos</p>'+
     '<span class="jg-sticker">NUEVO</span>'+
     '<p class="jg-press">▶︎ PRESS START</p>'+
    '</div>'+
@@ -25,6 +25,13 @@ function build(){
      '<span class="jg-card-d">Tejemos tu bufanda año a año: títulos en oro, sequías en negro y tus ídolos en el carné.</span>'+
      '<span class="cyc-btn">SACAR CARNÉ ▶︎</span>'+
     '</button>'+
+    (window.CYC_PUB?'':                          // El camino al Pizjuán: en pruebas, solo con código
+    '<button type="button" class="jg-card jg-partido">'+
+     '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/partido/tarjeta.jpg?v=1" alt="El camino al Pizjuán" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-card-t">EL CAMINO AL PIZJUÁN</span>'+
+     '<span class="jg-card-d">Nervión, de noche, a media hora del partido. Anda hasta tu asiento en primera persona.</span>'+
+     '<span class="cyc-btn">SALIR DE CASA ▶︎</span>'+
+    '</button>')+
     (window.CYC_PUB?'':                          // Siete noches: solo con código de acceso
     '<button type="button" class="jg-card" data-game="siete">'+
      '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/siete-cover.jpg?v=1797933904" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
@@ -53,6 +60,7 @@ function build(){
    '</div>'+
   '</div>';
  const cn=root.querySelector('.jg-carne'); if(cn) cn.addEventListener('click',()=>{ location.href='carne/'; });
+ const pa=root.querySelector('.jg-partido'); if(pa) pa.addEventListener('click',()=>{ location.href='juego/partido/'; });
  root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ const g=window[GAMES[b.dataset.game]]; if(g){ if(window.CYCVisita) CYCVisita(b.dataset.game); g.open(); } }));
 }
 function show(){ build(); if(window.CYC_PUB) return; const f=()=>window.CYCSiete&&CYCSiete.prepara(); setTimeout(f,700); }   // el juego grande se va descargando mientras se mira la portada
