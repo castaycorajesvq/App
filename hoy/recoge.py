@@ -56,6 +56,7 @@ def autor(x):
     return meta(x,'author')
 # Medios que han dado permiso a castaycorajesvq para mostrar el artículo completo. Quitar uno de aquí retira sus textos en la siguiente lectura.
 PERMISO={'Orgullo Biri','Vamos Mi Sevilla'}
+BASURA=re.compile(r'(?:lee(?:r)? (?:también|tambien|más|mas)|fuente preferida|te puede interesar|también te|síguenos|siguenos|únete|unete|suscríbete|compart(?:e|ir) |foto:|publicidad|más noticias|noticias relacionadas)',re.I)
 class Texto(HTMLParser):
     """Saca el cuerpo del artículo como párrafos de texto limpio: sin código, fotos, anuncios ni enlaces relacionados."""
     CAJA=re.compile(r'(?:^|\s)(?:entry-content|post-content|article-content|td-post-content|single-content|post-body|entry__content|article-body|elementor-widget-theme-post-content|wp-block-post-content)(?:\s|$)')
@@ -83,8 +84,8 @@ class Texto(HTMLParser):
         if s.en and not s.no and s.t is not None: s.t+=d
     def cierra(s):
         if s.t is not None:
-            t=re.sub(r'\s+',' ',s.t).strip()
-            if t and not re.match(r'(?:lee(?:r)? (?:también|tambien|más|mas)|te puede interesar|también te|síguenos|siguenos|únete|unete|suscríbete|compart|foto:|fuente de la imagen|publicidad|más noticias|noticias relacionadas)',t,re.I): s.b.append([s.k,t])
+            t=re.sub(r'\s+',' ',s.t).strip().strip('\u200b')
+            if t.strip('\u200b ') and not BASURA.match(t): s.b.append([s.k,t])
         s.t=None
 def cuerpo(w):
     q=Texto()
@@ -186,7 +187,7 @@ def main(sal):
     try: ANT=json.load(open(sys.argv[3]))
     except Exception as e: print('sin textos',type(e).__name__)
     hid=lambda l:hashlib.sha1(l.encode()).hexdigest()[:10]
-    TX={hid(n['l']):ANT[hid(n['l'])] for n in N if n['m'] in PERMISO and hid(n['l']) in ANT}
+    TX={hid(n['l']):[[k,t.strip('\u200b ')] for k,t in ANT[hid(n['l'])] if not BASURA.match(t)] for n in N if n['m'] in PERMISO and hid(n['l']) in ANT}
     falta=[n['l'] for n in N if n['l'] not in V or (n['m'] in PERMISO and hid(n['l']) not in TX)][:60];MED={n['l']:n['m'] for n in N}
     for l in falta: permite(l)
     with ThreadPoolExecutor(4) as p:
