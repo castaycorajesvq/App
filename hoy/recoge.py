@@ -11,6 +11,18 @@ F=[('Vamos Mi Sevilla','https://www.vamosmisevillafc.com/feed/',''),('Orgullo Bi
 ('Marca','https://e00-marca.uecdn.es/rss/futbol/sevilla.xml',''),('Diario de Sevilla','https://www.diariodesevilla.es/rss/sevillafc/',''),('Muchodeporte','https://www.muchodeporte.com/rss/sevilla_fc.xml','/sevilla-fc/'),('Muchodeporte','https://www.muchodeporte.com/feed/','/sevilla-fc/')]
 UA='CastaYCoraje/1.0 (+https://castaycorajesvq.github.io/App/; titulares con enlace al medio)'
 FUERA=re.compile(r'apuesta|cuota|pron[oó]stico|casino|hor[oó]scopo|loter[ií]a|c[oó]digo promocional',re.I)
+TW=re.compile(r'(?:twitter|x)\.com/(\w{1,15})/status(?:es)?/(\d{17,20})')
+def tuits(i):
+    # tuits que el propio medio incrusta en su noticia; de cada cita cuenta el último enlace, que es el del tuit
+    x=html.unescape(html.unescape(''.join((c.text or '') for c in i.iter())));o=[]
+    for b in re.findall(r'<blockquote[^>]*twitter-tweet.*?</blockquote>',x,re.S) or ([x] if TW.search(x) else []):
+        m=TW.findall(b)
+        if m: o.append(m[-1])
+    return o
+def existe(u,i):
+    # servicio oficial de X para incrustar: confirma que el tuit sigue publicado
+    try: return bool(json.load(urllib.request.urlopen(urllib.request.Request('https://publish.twitter.com/oembed?omit_script=1&dnt=true&url=https://twitter.com/%s/status/%s'%(u,i),headers={'User-Agent':UA}),timeout=15)).get('html'))
+    except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return False
 def baja(f):
     m,u,solo=f
     try:
@@ -31,7 +43,7 @@ def baja(f):
                 except Exception: continue
             if h.tzinfo is None: h=h.replace(tzinfo=timezone.utc)
             if not t or not l.startswith('http') or FUERA.search(t) or solo not in l: continue
-            o.append(dict(m=m,t=t,l=l.split('?utm')[0],h=int(h.timestamp())))
+            o.append(dict(m=m,t=t,l=l.split('?utm')[0],h=int(h.timestamp()),x=tuits(i)))
         return m,u,'bien' if o else 'vacío',o
     except Exception as e: return m,u,f'{type(e).__name__} {getattr(e,"code","")}'.strip(),[]
 PARA=set('el la los las un una unos unas de del al a en y e o u que se su sus con por para es ha han no si lo le les mas ya sin sobre ante tras entre este esta estos estas ser como cuando muy pero sevilla fc futbol club sevillista sevillistas nervion equipo partido jugador liga laliga hoy asi todo toda video oficial ultima hora dia ano anos nuevo nueva tras hace gran primer primera sanchez pizjuan ramon'.split())
@@ -64,8 +76,20 @@ def main(sal):
         L=sorted(por.values(),key=lambda n:-n['h']);id_=hashlib.sha1(min(g['n'],key=lambda n:n['h'])['l'].encode()).hexdigest()[:10]
         edad=(ah-L[0]['h'])/3600;S.append(dict(id=id_,t=L[0]['t'],h=L[0]['h'],n=len(L),p=round(len(L)*10-edad*.55,2),f=[dict(i=hashlib.sha1(n['l'].encode()).hexdigest()[:10],m=n['m'],t=n['t'],l=n['l'],h=n['h']) for n in L]))
     S.sort(key=lambda s:-s['p'])
+    X={}
+    for s in S:
+        for n in N:
+            if any(n['l']==q['l'] for q in s['f']):
+                for u,i in n['x']:
+                    h=((int(i)>>22)+1288834974657)//1000            # la fecha va dentro del número del tuit
+                    if ah-48*3600<h<ah+900:
+                        q=X.setdefault(i,dict(u=u,i=i,h=h,m=[],t=n['t'],l=n['l'],k=s['n']))
+                        if n['m'] not in q['m']: q['m'].append(n['m'])
+                        q['k']=max(q['k'],s['n'])
+    C=sorted(X.values(),key=lambda q:-(len(q['m'])*10+q['k']*5-(ah-q['h'])/3600*.55));print(len(C),'tuits');[print(' ',q['u'],q['i'],q['m'],q['k'],round((ah-q['h'])/3600),q['t']) for q in C]
+    tu=next((q for q in C[:6] if existe(q['u'],q['i'])),None)
     if not S: print('sin noticias',E);sys.exit(1)
-    json.dump(dict(a=ah,temas=S[:40],canales=E),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
     for e in E: print(*e)
     for s in S[:12]: print(s['n'],s['t'],[q['m'] for q in s['f']])
 if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else 'noticias.json')
