@@ -6,14 +6,11 @@ from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 from datetime import datetime,timezone
 import xml.etree.ElementTree as ET
-# medio, canal, ¿es solo del Sevilla?
-F=[('Vamos Mi Sevilla','https://www.vamosmisevillafc.com/feed/',1),('ElDesmarque','https://www.eldesmarque.com/sevilla/sevilla-futbol-club/feed/',1),('ElDesmarque','https://www.eldesmarque.com/rss/futbol/sevilla-fc',1),
-('La Colina de Nervión','https://www.lacolinadenervion.com/feed/',1),('Orgullo Biri','https://orgullobiri.com/feed/',1),('ElSevillista','https://www.elsevillista.es/feeds/posts/default?alt=rss',1),('ElSevillista.net','https://www.elsevillista.net/feeds/posts/default?alt=rss',1),
-('Marca','https://e00-marca.uecdn.es/rss/futbol/sevilla.xml',1),('Marca','https://objetos.estaticos-marca.com/rss/futbol/sevilla.xml',1),('AS','https://feeds.as.com/mrss-s/list/as/site/as.com/tag/sevilla_fc_a',1),('AS','https://as.com/rss/tags/sevilla_fc_a.xml',1),
-('Diario de Sevilla','https://www.diariodesevilla.es/rss/sevillafc/',1),('Estadio Deportivo','https://www.estadiodeportivo.com/rss/sevilla-fc.xml',1),('Estadio Deportivo','https://www.estadiodeportivo.com/rss/futbol/sevilla-fc/',1),('ABC de Sevilla','https://www.abc.es/rss/2.0/deportes/sevilla-fc/',1),('ABC de Sevilla','https://www.abc.es/rss/feeds/abc_SevillaFC.xml',1),
-('Mundo Deportivo','https://www.mundodeportivo.com/rss/futbol/sevilla-fc',1),('Sport','https://www.sport.es/es/rss/sevilla/rss.xml',1),('Muchodeporte','https://www.muchodeporte.com/rss/sevilla_fc.xml',1),('Muchodeporte','https://www.muchodeporte.com/feed/',0),('El Correo de Andalucía','https://www.elcorreoweb.es/rss/section/1220025',0),('Superdeporte','https://www.estadiodeportivo.com/feed/',0)]
+# medio, canal y, si el canal mezcla deportes, el trozo de dirección que identifica al Sevilla. Solo medios que dejan leer su canal.
+F=[('Vamos Mi Sevilla','https://www.vamosmisevillafc.com/feed/',''),('Orgullo Biri','https://orgullobiri.com/feed/',''),('ElSevillista','https://www.elsevillista.es/feeds/posts/default?alt=rss',''),
+('Marca','https://e00-marca.uecdn.es/rss/futbol/sevilla.xml',''),('Diario de Sevilla','https://www.diariodesevilla.es/rss/sevillafc/',''),('Muchodeporte','https://www.muchodeporte.com/rss/sevilla_fc.xml','/sevilla-fc/'),('Muchodeporte','https://www.muchodeporte.com/feed/','/sevilla-fc/')]
 UA='CastaYCoraje/1.0 (+https://castaycorajesvq.github.io/App/; titulares con enlace al medio)'
-SEV=re.compile(r'sevill|nervi[oó]n|pizju[aá]n|\bbiris\b',re.I);FUERA=re.compile(r'apuesta|cuota|pron[oó]stico|casino|hor[oó]scopo|loter[ií]a|c[oó]digo promocional',re.I)
+FUERA=re.compile(r'apuesta|cuota|pron[oó]stico|casino|hor[oó]scopo|loter[ií]a|c[oó]digo promocional',re.I)
 def baja(f):
     m,u,solo=f
     try:
@@ -33,7 +30,7 @@ def baja(f):
                 try: h=datetime.fromisoformat(p.replace('Z','+00:00'))
                 except Exception: continue
             if h.tzinfo is None: h=h.replace(tzinfo=timezone.utc)
-            if not t or not l.startswith('http') or FUERA.search(t) or (not solo and not SEV.search(t+' '+l)): continue
+            if not t or not l.startswith('http') or FUERA.search(t) or solo not in l: continue
             o.append(dict(m=m,t=t,l=l.split('?utm')[0],h=int(h.timestamp())))
         return m,u,'bien' if o else 'vacío',o
     except Exception as e: return m,u,f'{type(e).__name__} {getattr(e,"code","")}'.strip(),[]
@@ -53,12 +50,10 @@ def junta(N):
         else: G.append({'n':[n],'k':[k]})
     return G
 def main(sal):
-    ah=int(time.time());E=[];N=[];vis=set();ok=set()
+    ah=int(time.time());E=[];N=[];vis=set()
     with ThreadPoolExecutor(8) as p: R=list(p.map(baja,F))
     for m,u,e,o in R:
         E.append([m,u,e,len(o)])
-        if o and m in ok: continue
-        if o: ok.add(m)
         for n in o:
             if n['l'] in vis or not ah-48*3600<n['h']<ah+900: continue
             vis.add(n['l']);N.append(n)
@@ -67,7 +62,7 @@ def main(sal):
         por={}
         for n in g['n']: por.setdefault(n['m'],n)
         L=sorted(por.values(),key=lambda n:-n['h']);id_=hashlib.sha1(min(g['n'],key=lambda n:n['h'])['l'].encode()).hexdigest()[:10]
-        edad=(ah-L[0]['h'])/3600;S.append(dict(id=id_,t=L[0]['t'],h=L[0]['h'],n=len(L),p=round(len(L)*10-edad*.55,2),f=[dict(m=n['m'],t=n['t'],l=n['l'],h=n['h']) for n in L]))
+        edad=(ah-L[0]['h'])/3600;S.append(dict(id=id_,t=L[0]['t'],h=L[0]['h'],n=len(L),p=round(len(L)*10-edad*.55,2),f=[dict(i=hashlib.sha1(n['l'].encode()).hexdigest()[:10],m=n['m'],t=n['t'],l=n['l'],h=n['h']) for n in L]))
     S.sort(key=lambda s:-s['p'])
     if not S: print('sin noticias',E);sys.exit(1)
     json.dump(dict(a=ah,temas=S[:40],canales=E),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
