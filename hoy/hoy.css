@@ -19,3 +19,4 @@
  .hy-tw .twitter-tweet{margin:0 auto!important}
 .hy-tw>a{display:flex;align-items:center;min-height:56px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-weight:600}
 .hy-b{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 16px Barlow,sans-serif}
+.hy-n a{color:inherit;text-underline-offset:3px}
