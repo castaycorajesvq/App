@@ -4,13 +4,14 @@
 'use strict';
 const URL='https://firestore.googleapis.com/v1/projects/castaycorajesvq-e11b2/databases/(default)/documents:commit?key=AIzaSyDrGjk49cWt4xtf8Pi3md6uXAncuqYWRYs',DOC='projects/castaycorajesvq-e11b2/databases/(default)/documents/visitas/';
 let no=false; try{ no=localStorage.getItem('cycNoCuenta')==='1'; }catch(e){}
-if(no||navigator.webdriver||location.protocol!=='https:') { window.CYCVisita=window.CYCSuma=()=>{}; return; }
+if(no||navigator.webdriver||location.protocol!=='https:') { window.CYCVisita=window.CYCSuma=()=>{}; window.CYCNoCuenta=true; return; }
 const hoy=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const suma=l=>{ try{ fetch(URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({writes:[{transform:{document:DOC+hoy(),fieldTransforms:l.map(k=>({fieldPath:k,increment:{integerValue:'1'}}))}}]})}).catch(()=>{}); }catch(e){} };
 const vistos=new Set(),una=k=>{ if(vistos.has(k)) return null; vistos.add(k); return k; };
-const zona=()=>{ const h=(location.hash||'#sevilla').slice(1); return 's_'+(h==='radios'||h==='fondos'||h==='juegos'?h:'datos'); };
+const zona=()=>{ const h=(location.hash||'#sevilla').slice(1); return 's_'+(h==='radios'||h==='fondos'||h==='juegos'||h==='hoy'?h:'datos'); };
 const carne=/\/carne\//.test(location.pathname); let pub=window.CYC_PUB; if(pub===undefined) try{ pub=localStorage.getItem('cycMode')!=='full'; }catch(e){ pub=true; }
-const l=carne?[]:[una(zona())]; let ant=null; try{ ant=JSON.parse(localStorage.getItem('cycV')||'null'); }catch(e){}
+const l=carne||zona()==='s_hoy'?[]:[una(zona())]; if(!carne&&zona()==='s_hoy') suma([una('s_hoy')]);  // aparte: campo nuevo
+ let ant=null; try{ ant=JSON.parse(localStorage.getItem('cycV')||'null'); }catch(e){}
 if(!ant||Date.now()-ant.t>18e5){ l.push('v'); if(!ant) l.push('n'); if(!ant||ant.d!==hoy()) l.push('u'); if(!pub) l.push('c');
  let app=false; try{ app=navigator.standalone||matchMedia('(display-mode: standalone)').matches; }catch(e){} let r=''; try{ r=document.referrer?new window.URL(document.referrer).hostname:''; }catch(e){}
  l.push(app?'o_app':/(^|\.)(t\.co|x\.com|twitter\.com)$/.test(r)?'o_x':/(^|\.)google\./.test(r)?'o_google':r&&r!==location.hostname?'o_otra':'o_directo'); }

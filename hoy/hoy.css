@@ -1,0 +1,21 @@
+/* Hoy en Nervión */
+.pub .nav .ho{display:none}
+#v-hoy{padding-top:14px}
+.hy-c{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.hy-c h2,.hy-t{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0;color:var(--ink)}
+.hy-c span{font-size:14px;color:var(--mute);text-align:right}
+.hy-t{margin:32px 2px 10px;font-size:23px}
+.hy-l{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hy-l li{padding:14px 16px 6px}.hy-l li+li{border-top:1px solid var(--line)}
+.hy-l a{color:var(--ink);text-decoration:none}
+.hy-l a:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:4px}
+.hy-h{display:block;font:600 17px/1.3 Barlow,sans-serif;text-wrap:pretty}
+.hy-l li.uno{padding-top:18px}.uno .hy-h{font:700 28px/1.08 "Barlow Condensed",sans-serif;text-wrap:balance}
+.hy-m{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;font-size:14px;color:var(--mute)}
+.hy-m a{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.hy-m b{font-weight:600;color:light-dark(#b81d16,#ff6a60)}
+.hy-m>span,.hy-m>b{padding:11px 0}
+.hy-n{margin:10px 2px 0;font-size:14px;line-height:1.45;color:var(--mute)}
+ .hy-tw .twitter-tweet{margin:0 auto!important}
+.hy-tw>a{display:flex;align-items:center;min-height:56px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-weight:600}
+.hy-b{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink);font:600 16px Barlow,sans-serif}
