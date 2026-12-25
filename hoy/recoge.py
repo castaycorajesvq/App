@@ -1,29 +1,49 @@
 #!/usr/bin/env python3
 """Hoy en Nervión: lee los canales RSS públicos de los medios, junta los titulares que hablan de lo mismo
 y deja noticias.json. Solo titular, medio, hora y enlace: ni textos ni fotos de nadie."""
-import json,re,sys,html,time,hashlib,unicodedata,urllib.request
+import urllib.robotparser,os,json,re,sys,html,time,hashlib,unicodedata,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 from datetime import datetime,timezone
+import urllib.error
 import xml.etree.ElementTree as ET
 # medio, canal y, si el canal mezcla deportes, el trozo de dirección que identifica al Sevilla. Solo medios que dejan leer su canal.
 F=[('Vamos Mi Sevilla','https://www.vamosmisevillafc.com/feed/',''),('Orgullo Biri','https://orgullobiri.com/feed/',''),('ElSevillista','https://www.elsevillista.es/feeds/posts/default?alt=rss',''),
 ('Marca','https://e00-marca.uecdn.es/rss/futbol/sevilla.xml',''),('Diario de Sevilla','https://www.diariodesevilla.es/rss/sevillafc/',''),('Muchodeporte','https://www.muchodeporte.com/rss/sevilla_fc.xml','/sevilla-fc/'),('Muchodeporte','https://www.muchodeporte.com/feed/','/sevilla-fc/')]
 UA='CastaYCoraje/1.0 (+https://castaycorajesvq.github.io/App/; titulares con enlace al medio)'
 FUERA=re.compile(r'apuesta|cuota|pron[oó]stico|casino|hor[oó]scopo|loter[ií]a|c[oó]digo promocional',re.I)
-TW=re.compile(r'(?:twitter|x)\.com/(\w{1,15})/status(?:es)?/(\d{17,20})')
-def tuits(i):
-    # tuits que el propio medio incrusta en su noticia; de cada cita cuenta el último enlace, que es el del tuit
-    x=html.unescape(html.unescape(''.join((c.text or '') for c in i.iter())));o=[]
-    for b in re.findall(r'<blockquote[^>]*twitter-tweet.*?</blockquote>',x,re.S) or ([x] if TW.search(x) else []):
+TW=re.compile(r'(?:twitter|x)\.com/(\w{1,15})/status(?:es)?/(\d{17,20})');TI=re.compile(r'(?:data-tweet-?id=["\']|Tweet\.html\?[^"\'\s]*?\bid=)(\d{17,20})',re.I)
+RB={}
+def permite(u):
+    # lo que diga el robots.txt de cada medio
+    b='/'.join(u.split('/')[:3])
+    if b not in RB:
+        r=urllib.robotparser.RobotFileParser()
+        try: r.parse(urllib.request.urlopen(urllib.request.Request(b+'/robots.txt',headers={'User-Agent':UA}),timeout=15).read().decode('utf8','ignore').splitlines())
+        except Exception: r=None
+        RB[b]=r
+    return RB[b] is not None and RB[b].can_fetch('CastaYCoraje',u)
+def tuits(l):
+    # tuits que el propio medio incrusta en su noticia; de cada cita cuenta el último enlace, que es el del tuit. None = no se ha podido mirar
+    try:
+        if not permite(l): return []
+        x=urllib.request.urlopen(urllib.request.Request(l,headers={'User-Agent':UA}),timeout=20).read(3_000_000).decode('utf8','ignore')
+    except Exception as e: print('noticia',l,type(e).__name__,getattr(e,'code',''));return None
+    x=html.unescape(x).replace('\\/','/');o=[]
+    for b in re.findall(r'<blockquote[^>]*twitter-.*?</blockquote>',x,re.S):
         m=TW.findall(b)
-        if m: o.append(m[-1])
-    return o
+        if m: o.append(list(m[-1]))
+    o+=[['i',i] for i in TI.findall(x)]
+    d={}
+    for u,i in o: d.setdefault(i,[u,i])
+    return list(d.values())[:6]
 def existe(u,i):
-    # servicio oficial de X para incrustar: confirma que el tuit sigue publicado
-    try: return bool(json.load(urllib.request.urlopen(urllib.request.Request('https://publish.twitter.com/oembed?omit_script=1&dnt=true&url=https://twitter.com/%s/status/%s'%(u,i),headers={'User-Agent':UA}),timeout=15)).get('html'))
-    except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return False
-def baja(f):
+    # servicio oficial de X para incrustar: confirma que el tuit sigue publicado y dice de quién es
+    try:
+        j=json.load(urllib.request.urlopen(urllib.request.Request('https://publish.twitter.com/oembed?omit_script=1&dnt=true&url=https://twitter.com/%s/status/%s'%(u,i),headers={'User-Agent':UA}),timeout=15))
+        return j.get('author_url','').rstrip('/').split('/')[-1] if j.get('html') else None
+    except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None
+def baja(f,otra=True):
     m,u,solo=f
     try:
         r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':UA,'Accept':'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5'}),timeout=20);d=r.read(3_000_000)
@@ -43,9 +63,12 @@ def baja(f):
                 except Exception: continue
             if h.tzinfo is None: h=h.replace(tzinfo=timezone.utc)
             if not t or not l.startswith('http') or FUERA.search(t) or solo not in l: continue
-            o.append(dict(m=m,t=t,l=l.split('?utm')[0],h=int(h.timestamp()),x=tuits(i)))
+            o.append(dict(m=m,t=t,l=l.split('?utm')[0],h=int(h.timestamp())))
         return m,u,'bien' if o else 'vacío',o
-    except Exception as e: return m,u,f'{type(e).__name__} {getattr(e,"code","")}'.strip(),[]
+    except urllib.error.HTTPError as e: return m,u,f'HTTP {e.code}',[]
+    except Exception as e:
+        if otra: time.sleep(4);return baja(f,False)
+        return m,u,f'{type(e).__name__} {getattr(e,"code","")}'.strip(),[]
 PARA=set('el la los las un una unos unas de del al a en y e o u que se su sus con por para es ha han no si lo le les mas ya sin sobre ante tras entre este esta estos estas ser como cuando muy pero sevilla fc futbol club sevillista sevillistas nervion equipo partido jugador liga laliga hoy asi todo toda video oficial ultima hora dia ano anos nuevo nueva tras hace gran primer primera sanchez pizjuan ramon'.split())
 def claves(t):
     t=''.join(c for c in unicodedata.normalize('NFD',t.lower()) if unicodedata.category(c)!='Mn');return {w[:7] for w in re.findall(r'[a-z0-9]{3,}',t) if w not in PARA}
@@ -64,12 +87,26 @@ def junta(N):
 def main(sal):
     ah=int(time.time());E=[];N=[];vis=set()
     with ThreadPoolExecutor(8) as p: R=list(p.map(baja,F))
+    V={};A={}
+    try:
+        P=json.load(open(sys.argv[2]));V=P.get('visto',{})
+        for t in P.get('temas',[]):
+            for f in t['f']: A.setdefault(f['m'],[]).append(dict(m=f['m'],t=f['t'],l=f['l'],h=f['h']))
+    except Exception as e: print('sin memoria',type(e).__name__)
+    bien={m for m,u,e,o in R if o}
     for m,u,e,o in R:
         E.append([m,u,e,len(o)])
+        if m not in bien: o=A.pop(m,[])             # si un medio falla, vale lo que se leyó antes
         for n in o:
             if n['l'] in vis or not ah-48*3600<n['h']<ah+900: continue
             vis.add(n['l']);N.append(n)
     N.sort(key=lambda n:-n['h']);S=[]
+    falta=[n['l'] for n in N if n['l'] not in V][:40]
+    for l in falta: permite(l)
+    with ThreadPoolExecutor(4) as p:
+        for l,x in zip(falta,p.map(tuits,falta)):
+            if x is not None: V[l]=x
+    V={n['l']:V[n['l']] for n in N if n['l'] in V}
     for g in junta(N):
         por={}
         for n in g['n']: por.setdefault(n['m'],n)
@@ -80,16 +117,19 @@ def main(sal):
     for s in S:
         for n in N:
             if any(n['l']==q['l'] for q in s['f']):
-                for u,i in n['x']:
+                for u,i in V.get(n['l'],[]):
                     h=((int(i)>>22)+1288834974657)//1000            # la fecha va dentro del número del tuit
                     if ah-48*3600<h<ah+900:
                         q=X.setdefault(i,dict(u=u,i=i,h=h,m=[],t=n['t'],l=n['l'],k=s['n']))
                         if n['m'] not in q['m']: q['m'].append(n['m'])
                         q['k']=max(q['k'],s['n'])
     C=sorted(X.values(),key=lambda q:-(len(q['m'])*10+q['k']*5-(ah-q['h'])/3600*.55));print(len(C),'tuits');[print(' ',q['u'],q['i'],q['m'],q['k'],round((ah-q['h'])/3600),q['t']) for q in C]
-    tu=next((q for q in C[:6] if existe(q['u'],q['i'])),None)
+    tu=None
+    for q in C[:6]:
+        a=existe(q['u'],q['i'])
+        if a: q['u']=a;tu=q;break
     if not S: print('sin noticias',E);sys.exit(1)
-    json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu,visto=V),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
     for e in E: print(*e)
     for s in S[:12]: print(s['n'],s['t'],[q['m'] for q in s['f']])
 if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else 'noticias.json')

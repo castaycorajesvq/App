@@ -1,6 +1,6 @@
 name: Hoy en Nervión
 on:
-  schedule: [{cron: '13,43 5-23 * * *'}]
+  schedule: [{cron: '13,43 * * * *'}]
   workflow_dispatch:
   push: {branches: [main], paths: ['hoy/recoge.py', '.github/workflows/noticias.yml']}
 permissions: {contents: write}
@@ -11,7 +11,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p /tmp/d && python3 hoy/recoge.py /tmp/d/noticias.json
+      - run: |
+          mkdir -p /tmp/d; git fetch -q origin datos && git show FETCH_HEAD:noticias.json > /tmp/antes.json || true
+          python3 hoy/recoge.py /tmp/d/noticias.json /tmp/antes.json
       - name: Guarda en la rama datos
         run: |
           cd /tmp/d && git init -q -b datos && git add noticias.json
