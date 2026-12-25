@@ -23,20 +23,51 @@ def permite(u):
         except Exception: r=None
         RB[b]=r
     return RB[b] is not None and RB[b].can_fetch('CastaYCoraje',u)
-def tuits(l):
-    # tuits que el propio medio incrusta en su noticia; de cada cita cuenta el último enlace, que es el del tuit. None = no se ha podido mirar
+def corta(t,n=170):
+    # solo un extracto muy breve, el que el medio ofrece para compartir; el artículo se lee en su web
+    t=re.sub(r'\s+',' ',html.unescape(html.unescape(re.sub('<[^>]+>',' ',t or '')))).strip()
+    t=re.sub(r'\s*(\[…\]|\[\.\.\.\]|\.\.\.|…)\s*$','…',t)
+    if len(t)<=n: return t
+    return t[:n].rsplit(' ',1)[0].rstrip(' ,;:.(«"')+'…'
+def meta(x,*k):
+    for n in k:
+        for m in re.findall(r'<meta\b[^>]*>',x[:400000]):
+            if re.search(r'(?:property|name)\s*=\s*["\']'+re.escape(n)+r'["\']',m):
+                c=re.search(r'content\s*=\s*"([^"]*)"|content\s*=\s*\'([^\']*)\'',m)
+                if c and (c[1] or c[2]): return (c[1] or c[2]).strip()
+    return ''
+def autor(x):
+    for m in re.findall(r'<script[^>]*ld\+json[^>]*>(.*?)</script>',x,re.S):
+        try: j=json.loads(m)
+        except Exception: continue
+        p=[j]
+        while p:
+            q=p.pop()
+            if isinstance(q,list): p+=q
+            elif isinstance(q,dict):
+                if 'Article' in str(q.get('@type','')) and q.get('author'):
+                    a=q['author'];a=a[0] if isinstance(a,list) and a else a
+                    a=a.get('name','') if isinstance(a,dict) else a
+                    if isinstance(a,list): a=a[0] if a else ''
+                    if isinstance(a,str) and a: return a
+                p+=[v for v in q.values() if isinstance(v,(list,dict))]
+    return meta(x,'author')
+def mira(l):
+    # de cada noticia: tuits incrustados, entradilla para compartir, firma y minutos de lectura. None = no se ha podido mirar
     try:
-        if not permite(l): return []
-        x=urllib.request.urlopen(urllib.request.Request(l,headers={'User-Agent':UA}),timeout=20).read(3_000_000).decode('utf8','ignore')
+        if not permite(l): return dict(x=[],d='',a='',n=0)
+        w=urllib.request.urlopen(urllib.request.Request(l,headers={'User-Agent':UA}),timeout=20).read(3_000_000).decode('utf8','ignore')
     except Exception as e: print('noticia',l,type(e).__name__,getattr(e,'code',''));return None
-    x=html.unescape(x).replace('\\/','/');o=[]
+    x=html.unescape(w).replace('\\/','/');o=[]
     for b in re.findall(r'<blockquote[^>]*twitter-.*?</blockquote>',x,re.S):
         m=TW.findall(b)
         if m: o.append(list(m[-1]))
     o+=[['i',i] for i in TI.findall(x)]
     d={}
     for u,i in o: d.setdefault(i,[u,i])
-    return list(d.values())[:6]
+    z=re.search(r'<article\b.*?</article>',w,re.S);n=sum(len(re.sub('<[^>]+>',' ',q).split()) for q in re.findall(r'<p\b[^>]*>(.*?)</p>',z[0] if z else w,re.S))
+    a=re.sub(r'\s+',' ',html.unescape(autor(w))).strip()
+    return dict(x=list(d.values())[:6],d=corta(meta(w,'og:description','description','twitter:description')),a=a if 3<len(a)<50 and not re.search(r'https?:|@|^admin',a,re.I) else '',n=max(1,round(n/220)) if 90<n<4000 else 0)
 def existe(u,i):
     # servicio oficial de X para incrustar: confirma que el tuit sigue publicado y dice de quién es
     try:
@@ -67,7 +98,7 @@ def baja(f,otra=True):
                 except Exception: continue
             if h.tzinfo is None: h=h.replace(tzinfo=timezone.utc)
             if not t or not l.startswith('http') or FUERA.search(t) or solo not in l: continue
-            o.append(dict(m=m,t=t,l=l.split('?utm')[0],h=int(h.timestamp())))
+            o.append(dict(m=m,r=corta(g.get('description') or g.get('summary') or ''),t=t,l=l.split('?utm')[0],h=int(h.timestamp())))
         return m,u,'bien' if o else 'vacío',o
     except urllib.error.HTTPError as e: return m,u,f'HTTP {e.code}',[]
     except Exception as e:
@@ -88,14 +119,19 @@ def junta(N):
         if mejor: mejor[1]['n'].append(n);mejor[1]['k'].append(k)
         else: G.append({'n':[n],'k':[k]})
     return G
+def ficha(n,V):
+    v=V.get(n['l'],{});d=v.get('d') or n['r']
+    if len(d)<30 or d.lower().rstrip('.…')==n['t'].lower().rstrip('.…'): d=''
+    a=v.get('a','');a='' if a.lower()==n['m'].lower() else a
+    return dict(d=d,a=a,n=v.get('n',0))
 def main(sal):
     ah=int(time.time());E=[];N=[];vis=set()
     with ThreadPoolExecutor(8) as p: R=list(p.map(baja,F))
     V={};A={}
     try:
-        P=json.load(open(sys.argv[2]));V=P.get('visto',{})
+        P=json.load(open(sys.argv[2]));V={k:v for k,v in P.get('visto',{}).items() if isinstance(v,dict)}
         for t in P.get('temas',[]):
-            for f in t['f']: A.setdefault(f['m'],[]).append(dict(m=f['m'],t=f['t'],l=f['l'],h=f['h']))
+            for f in t['f']: A.setdefault(f['m'],[]).append(dict(r=f.get('d',''),m=f['m'],t=f['t'],l=f['l'],h=f['h']))
     except Exception as e: print('sin memoria',type(e).__name__)
     bien={m for m,u,e,o in R if o}
     for m,u,e,o in R:
@@ -105,23 +141,23 @@ def main(sal):
             if n['l'] in vis or not ah-48*3600<n['h']<ah+900: continue
             vis.add(n['l']);N.append(n)
     N.sort(key=lambda n:-n['h']);S=[]
-    falta=[n['l'] for n in N if n['l'] not in V][:40]
+    falta=[n['l'] for n in N if n['l'] not in V][:60]
     for l in falta: permite(l)
     with ThreadPoolExecutor(4) as p:
-        for l,x in zip(falta,p.map(tuits,falta)):
+        for l,x in zip(falta,p.map(mira,falta)):
             if x is not None: V[l]=x
     V={n['l']:V[n['l']] for n in N if n['l'] in V}
     for g in junta(N):
         por={}
         for n in g['n']: por.setdefault(n['m'],n)
         L=sorted(por.values(),key=lambda n:-n['h']);id_=hashlib.sha1(min(g['n'],key=lambda n:n['h'])['l'].encode()).hexdigest()[:10]
-        edad=(ah-L[0]['h'])/3600;S.append(dict(id=id_,t=L[0]['t'],h=L[0]['h'],n=len(L),p=round(len(L)*10-edad*1.0,2),f=[dict(i=hashlib.sha1(n['l'].encode()).hexdigest()[:10],m=n['m'],t=n['t'],l=n['l'],h=n['h']) for n in L]))
+        edad=(ah-L[0]['h'])/3600;S.append(dict(id=id_,t=L[0]['t'],h=L[0]['h'],n=len(L),p=round(len(L)*10-edad*1.0,2),f=[dict(i=hashlib.sha1(n['l'].encode()).hexdigest()[:10],m=n['m'],t=n['t'],l=n['l'],h=n['h'],**ficha(n,V)) for n in L]))
     S.sort(key=lambda s:-s['p'])
     X={}
     for s in S:
         for n in N:
             if any(n['l']==q['l'] for q in s['f']):
-                for u,i in V.get(n['l'],[]):
+                for u,i in V.get(n['l'],{}).get('x',[]):
                     h=((int(i)>>22)+1288834974657)//1000            # la fecha va dentro del número del tuit
                     if ah-48*3600<h<ah+900:
                         q=X.setdefault(i,dict(u=u,i=i,h=h,m=[],t=n['t'],l=n['l'],k=s['n']))
