@@ -52,6 +52,11 @@ function pinta(){
  F&&F.load?Promise.race([F.load('700 40px "Barlow Condensed"','AÁÑ'),new Promise(r=>setTimeout(r,1500))]).then(listo,listo):listo();
  if(F&&F.ready) F.ready.then(ajusta);
 }
+/* Modo Lector (iPhone y iPad): una web no puede activarlo, pero un atajo del propio usuario llamado «Lector» sí. Se recuerda en el dispositivo. */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1); let lector=false; try{ lector=IOS&&localStorage.getItem('cycLector')==='1'; }catch(x){}
+const ponLector=v=>{ lector=v; try{ v?localStorage.setItem('cycLector','1'):localStorage.removeItem('cycLector'); }catch(x){} const c=FI.querySelector('.fi-lt'); if(c) c.outerHTML=cajaLector(); };
+const cajaLector=()=>!IOS?'':'<div class="fi-lt">'+(lector?'<p>Los artículos se abren en modo Lector. <button type="button" data-lt="no">Quitar</button></p>':'<details><summary>Abrir los artículos en modo Lector</summary><p>Se prepara una sola vez, con la app Atajos del iPhone:</p><ol><li>Pulsa «Crear el atajo» y busca la acción <b>Mostrar página web</b>.</li><li>En la dirección, elige la variable <b>Entrada del atajo</b>.</li><li>Despliega la acción y activa el <b>Lector de Safari</b>.</li><li>Ponle de nombre <b>Lector</b>, guarda y vuelve aquí.</li></ol><a href="shortcuts://create-shortcut">Crear el atajo</a><button type="button" data-lt="si">Ya lo tengo, activar</button></details>')+'</div>';
+addEventListener('click',x=>{ if(!lector||x.defaultPrevented) return; const a=x.target.closest&&x.target.closest('.hc .pie a,.fi-l,.fi-o'); if(!a||!/^https?:/.test(a.href)) return; x.preventDefault(); location.href='shortcuts://run-shortcut?name=Lector&input=text&text='+encodeURIComponent(a.href); });
 /* Ficha de lectura: lo que cada medio ofrece para compartir (entradilla, firma, minutos). El artículo completo se lee en su web. */
 const FI=document.createElement('dialog'); FI.className='fi'; FI.setAttribute('aria-labelledby','fi-t'); document.body.append(FI); let abierta=null;
 const firma=f=>[f.a?'Por '+e(f.a):'',f.n?f.n+' min de lectura':''].filter(Boolean).join(' · '),mejor=s=>s.f.slice().sort((x,y)=>(y.d||'').length*(y.n?1:.7)-(x.d||'').length*(x.n?1:.7))[0];
@@ -69,7 +74,7 @@ function ficha(id){
  FI.innerHTML='<div class="fi-b"><button type="button" class="fi-x" data-cierra><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hoy en Nervión</button></div>'
   +'<div class="fi-f" style="background-image:url(hoy/f/'+JUEGO()+fo+'.webp)"></div>'
   +'<div class="fi-c"><p class="fi-m"><b>'+e(f.m)+'</b> '+hace(f.h)+'</p><h2 id="fi-t" tabindex="-1">'+e(f.t)+'</h2>'+(firma(f)?'<p class="fi-a">'+firma(f)+'</p>':'')+(f.c?'<div class="fi-tx" data-tx="'+e(f.i)+'">'+(TX[f.i]?texto(TX[f.i],f):'<div class="skel"></div>'.repeat(7))+'</div>':(f.d?'<p class="fi-d">'+e(f.d)+'</p>':''))
-  +'<a class="fi-l'+(f.c?' ori':'')+'" href="'+url(f.l)+'" target="_blank" rel="noopener">'+(f.c?'Ver el original en ':'Seguir leyendo en ')+e(f.m)+'</a>'
+  +'<a class="fi-l'+(f.c?' ori':'')+'" href="'+url(f.l)+'" target="_blank" rel="noopener">'+(f.c?'Ver el original en ':'Seguir leyendo en ')+e(f.m)+'</a>'+cajaLector()
   +(o.length?'<h3>Así lo cuentan los demás</h3>'+o.map(x=>'<a class="fi-o" href="'+url(x.l)+'" target="_blank" rel="noopener"><small>'+e(x.m)+(x.n?' · '+x.n+' min':'')+'</small><b>'+e(x.t)+'</b>'+(x.d?'<span>'+e(x.d)+'</span>':'')+'</a>').join(''):'')
   +(sig.length?'<h3>Siguiente noticia</h3>'+sig.map(x=>'<button type="button" class="fi-s" data-ir="'+e(x.id)+'"><b>'+e(x.t)+'</b><small>'+hace(x.h)+' en '+(x.n>1?x.n+' medios':e(x.f[0].m))+'</small></button>').join(''):'')+'</div>';
  if(f.c&&!TX[f.i]) trae(f); return true; }
@@ -78,7 +83,7 @@ function cierra(){ if(!FI.open) return; FI.close(); document.documentElement.cla
 const vuelve=()=>{ if(history.state&&history.state.ficha) history.back(); else cierra(); };
 let fy=0; FI.addEventListener('scroll',()=>{ const y=FI.scrollTop; if(Math.abs(y-fy)<8&&y>120) return; FI.classList.toggle('lee',y>120&&y>fy); fy=y; },{passive:true});
 addEventListener('popstate',cierra); addEventListener('hashchange',cierra); FI.addEventListener('cancel',x=>{ x.preventDefault(); vuelve(); });
-FI.addEventListener('click',x=>{ if(x.target.closest('[data-cierra]')) return vuelve(); const b=x.target.closest('[data-ir]'); if(b) abre(b.dataset.ir); });
+FI.addEventListener('click',x=>{ if(x.target.closest('[data-cierra]')) return vuelve(); const l=x.target.closest('[data-lt]'); if(l) return ponLector(l.dataset.lt==='si'); const b=x.target.closest('[data-ir]'); if(b) abre(b.dataset.ir); });
 if(history.state&&history.state.ficha) history.replaceState(null,'');
 async function j(u,o){ const r=await fetch(u,o); if(!r.ok) throw new Error(r.status); return r.json(); }
 async function carga(){
