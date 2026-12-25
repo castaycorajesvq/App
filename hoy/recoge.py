@@ -44,6 +44,7 @@ def existe(u,i):
         m=re.search(r'<p[^>]*>(.*?)</p>',j.get('html',''),re.S)
         x=html.unescape(re.sub('<[^>]+>','',re.sub(r'<br\s*/?>','\n',m[1]))) if m else ''
         x=re.sub(r'\s*\n\s*','\n',re.sub(r'[^\S\n]+',' ',re.sub(r'(?:https?://|pic\.twitter\.com/|pic\.x\.com/)\S+','',x))).strip()
+        if not re.search(r'<p[^>]*lang="es"',j.get('html','')): return None      # solo en español
         return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name','')) if len(x)>=12 else None   # solo foto o vídeo: se pasa al siguiente
     except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None
 def baja(f,otra=True):
@@ -128,11 +129,11 @@ def main(sal):
                         q['k']=max(q['k'],s['n'])
     C=sorted(X.values(),key=lambda q:-(len(q['m'])*10+q['k']*5-(ah-q['h'])/3600*.55));print(len(C),'tuits');[print(' ',q['u'],q['i'],q['m'],q['k'],round((ah-q['h'])/3600),q['t']) for q in C]
     tu=None;mejor=None
-    for q in C[:6]:                                     # entre los que enlazan los medios, mejor uno limpio que uno lleno de adornos
+    for q in C[:12]:                                    # entre los que enlazan los medios, mejor uno limpio que uno lleno de adornos
         a=existe(q['u'],q['i'])
         if not a: continue
         adorno=len(re.findall(r'[#@]\w',a['x']))+sum(1 for c in a['x'] if ord(c)>0x2190 and unicodedata.category(c) in('So','Lu','Ll'))/2
-        nota=len(q['m'])*10+q['k']*3-(ah-q['h'])/3600*.55-max(0,adorno-2)*4
+        nota=len(q['m'])*10+q['k']*3-(ah-q['h'])/3600*.55-min(12,max(0,adorno-2)*2)+(15 if re.search(r'sevill|nervi[oó]n|pizju[aá]n',a['x']+' '+a['a'],re.I) else 0)+(8 if a['u'].lower()=='sevillafc' else 0)
         print('  nota',round(nota,1),a['a'],a['x'][:90].replace('\n',' / '))
         if mejor is None or nota>mejor: mejor=nota;q.update(a);tu=q
     json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu,visto=V),open(sal,'w'),ensure_ascii=False,separators=(',',':'))

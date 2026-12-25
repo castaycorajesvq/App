@@ -14,24 +14,23 @@ const cartel=(s,i)=>'<article class="c'+i+'" data-t="'+e(s.t)+'">'+(i===0||i===2
  +'<h3><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a></h3>'
  +'<div class="pie">'+s.f.slice(0,4).map(f=>'<a href="'+url(f.l)+'" target="_blank" rel="noopener">'+e(f.m)+'</a>').join('')+'</div></article>';
 const cartelTuit=q=>'<article class="tu" data-t="'+e(q.x)+'"><div class="cab"><h2>El tuit del día</h2><span>'+hace(q.h)+'</span></div>'
- +'<h3><a href="'+url(tuit)+'" target="_blank" rel="noopener">'+e(q.x)+'</a></h3><p class="au"><b>'+e(q.a||q.u)+'</b> @'+e(q.u)+'</p>'
- +'<div class="pie"><a href="'+url(tuit)+'" target="_blank" rel="noopener">Ver en X</a><a href="'+url(q.l)+'" target="_blank" rel="noopener">La noticia en '+e(q.m[0])+'</a></div></article>';
+ +'<p class="tx'+(q.x.length<70?' cor':q.x.length>170?' lar':'')+'">'+e(q.x)+'</p>'
+ +'<div class="au"><p><b>'+e(q.a||q.u)+'</b>@'+e(q.u)+'</p><a href="'+url(tuit)+'" target="_blank" rel="noopener">Ver en X</a></div></article>';
 /* Titular de cartel: se prueban todos los repartos en líneas y se queda el que más llena la caja, con cada línea a todo el ancho */
 const VACIA=/^(EL|LA|LOS|LAS|LO|UN|UNA|DE|DEL|AL|A|EN|Y|E|O|U|QUE|SE|SU|SUS|CON|POR|PARA|ES|HA|YA|NO|MÁS|SIN|SOBRE|ANTE|TRAS|COMO|LE|FC)$/;
 const cx=document.createElement('canvas').getContext('2d');
 function ajusta(){
- const L=[...V.querySelectorAll('.hc article')]; if(!L.length||!L[0].clientWidth) return; cx.font='700 100px "Barlow Condensed",sans-serif';
+ const L=[...V.querySelectorAll('.hc article:not(.tu)')]; if(!L.length||!L[0].clientWidth) return; cx.font='700 100px "Barlow Condensed",sans-serif';
  const cajas=L.map(a=>{ const h=a.querySelector('h3'); h.firstElementChild.textContent=''; return h; }).map(h=>[h.clientWidth,h.clientHeight]);
- L.forEach((a,k)=>{ const [W,H]=cajas[k],tu=a.classList.contains('tu'),P=(tu?a.dataset.t:a.dataset.t.toUpperCase()).split(/\s+/),SL=new Set(),n=P.length,w=(i,j)=>cx.measureText(P.slice(i,j).join(' ')).width,M=[]; for(let i=0;i<n;i++){ M[i]=[]; for(let j=i+1;j<=n;j++) M[i][j]=w(i,j); }
-  if(tu){ let c=0; for(const r of a.dataset.t.split('\n')){ c+=r.trim().split(/\s+/).length; SL.add(c); } }
-  const HU=z=>VACIA.test(z.toUpperCase())||!/[\p{L}\p{N}]/u.test(z),tot=M[0][n],alto=t=>tu?1:.8+(/[ÁÉÍÓÚÜÑ]/.test(t)?.15:0)+(/[QÇ,;]/.test(t)?.07:0),pena=(i,j)=>{ const x=P.slice(i,j); return (x.every(HU)?1.6:0)+(j<n&&HU(x[x.length-1])?.06:0)+[...SL].filter(b=>b>i&&b<j).length*.14; }; let mejor=null;
-  for(let q=1;q<=Math.min(n,tu?14:11);q++){ const m=tot/q,C=Array.from({length:q+1},()=>Array(n+1).fill(1/0)),R=C.map(()=>[]); C[0][0]=0;
+ L.forEach((a,k)=>{ const [W,H]=cajas[k],P=a.dataset.t.toUpperCase().split(/\s+/),n=P.length,w=(i,j)=>cx.measureText(P.slice(i,j).join(' ')).width,M=[]; for(let i=0;i<n;i++){ M[i]=[]; for(let j=i+1;j<=n;j++) M[i][j]=w(i,j); }
+  const HU=z=>VACIA.test(z)||!/[\p{L}\p{N}]/u.test(z),tot=M[0][n],alto=t=>.8+(/[ÁÉÍÓÚÜÑ]/.test(t)?.15:0)+(/[QÇ,;]/.test(t)?.07:0),pena=(i,j)=>{ const x=P.slice(i,j); return (x.every(HU)?1.6:0)+(j<n&&HU(x[x.length-1])?.06:0); }; let mejor=null;
+  for(let q=1;q<=Math.min(n,11);q++){ const m=tot/q,C=Array.from({length:q+1},()=>Array(n+1).fill(1/0)),R=C.map(()=>[]); C[0][0]=0;
    for(let c=1;c<=q;c++) for(let j=c;j<=n;j++) for(let i=c-1;i<j;i++){ const v=C[c-1][i]+(Math.log(M[i][j]/m))**2+pena(i,j); if(v<C[c][j]){ C[c][j]=v; R[c][j]=i; } }
    if(C[q][n]===1/0) continue; const l=[]; for(let c=q,j=n;c>0;c--){ const i=R[c][j]; l.unshift([P.slice(i,j).join(' '),M[i][j]]); j=i; }
    const T=l.map(([t,x])=>[t,Math.min(W/x*100,H*.42)]); let h=T.reduce((z,[t,f])=>z+f*alto(t),0); const z=Math.min(1,H/h); const nota=(z<1?z*z:1)*Math.min(1,h/H)*Math.exp(-.35*C[q][n]);
    if(!mejor||nota>mejor.nota) mejor={nota,T:T.map(([t,f])=>[t,f*z])}; }
   const A=a.querySelector('h3 a'); A.setAttribute('aria-label',a.dataset.t);
-  A.innerHTML=mejor.T.map(([t,f],i)=>'<span style="font-size:'+f.toFixed(2)+'px;padding:'+(!tu&&/[ÁÉÍÓÚÜÑ]/.test(t)?.15:0)+'em 0 '+(!tu&&/[QÇ,;]/.test(t)?.07:0)+'em;--n:'+i+';--s:'+(i%2?1:-1)+'"'+'>'+(tu?t.split(' ').map(w=>/[#@]\w/.test(w)?'<i>'+e(w)+'</i>':e(w)).join(' '):e(t))+'</span>').join(''); });
+  A.innerHTML=mejor.T.map(([t,f],i)=>'<span style="font-size:'+f.toFixed(2)+'px;padding:'+(/[ÁÉÍÓÚÜÑ]/.test(t)?.15:0)+'em 0 '+(/[QÇ,;]/.test(t)?.07:0)+'em;--n:'+i+';--s:'+(i%2?1:-1)+'"'+'>'+e(t)+'</span>').join(''); });
  mueve();
 }
 /* Al bajar: el cartel que queda debajo se hunde un poco y se oscurece */
