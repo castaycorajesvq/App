@@ -25,8 +25,9 @@ def permite(u):
     return RB[b] is not None and RB[b].can_fetch('CastaYCoraje',u)
 def corta(t,n=170):
     # solo un extracto muy breve, el que el medio ofrece para compartir; el artículo se lee en su web
-    t=re.sub(r'\s+',' ',html.unescape(html.unescape(re.sub('<[^>]+>',' ',t or '')))).strip()
+    t=re.sub(r'\s+',' ',re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\b.*?</\1>',' ',html.unescape(html.unescape(t or '')),flags=re.S))).strip()
     t=re.sub(r'\s*(\[…\]|\[\.\.\.\]|\.\.\.|…)\s*$','…',t)
+    t=re.sub(r'\s*(?:\.\.\.|…)?\s*(?:leer|seguir leyendo|continuar leyendo)(?: m[aá]s)?\s*[»…]*$','…',t,flags=re.I)
     if len(t)<=n: return t
     return t[:n].rsplit(' ',1)[0].rstrip(' ,;:.(«"')+'…'
 def meta(x,*k):
@@ -55,7 +56,7 @@ def autor(x):
 def mira(l):
     # de cada noticia: tuits incrustados, entradilla para compartir, firma y minutos de lectura. None = no se ha podido mirar
     try:
-        if not permite(l): return dict(x=[],d='',a='',n=0)
+        if not permite(l): return dict(v=2,x=[],d='',a='',n=0)
         w=urllib.request.urlopen(urllib.request.Request(l,headers={'User-Agent':UA}),timeout=20).read(3_000_000).decode('utf8','ignore')
     except Exception as e: print('noticia',l,type(e).__name__,getattr(e,'code',''));return None
     x=html.unescape(w).replace('\\/','/');o=[]
@@ -67,7 +68,7 @@ def mira(l):
     for u,i in o: d.setdefault(i,[u,i])
     z=re.search(r'<article\b.*?</article>',w,re.S);n=sum(len(re.sub('<[^>]+>',' ',q).split()) for q in re.findall(r'<p\b[^>]*>(.*?)</p>',z[0] if z else w,re.S))
     a=re.sub(r'\s+',' ',html.unescape(autor(w))).strip()
-    return dict(x=list(d.values())[:6],d=corta(meta(w,'og:description','description','twitter:description')),a=a if 3<len(a)<50 and not re.search(r'https?:|@|^admin',a,re.I) else '',n=max(1,round(n/220)) if 90<n<4000 else 0)
+    return dict(v=2,x=list(d.values())[:6],d=corta(meta(w,'og:description','description','twitter:description')),a=a if 3<len(a)<50 and not re.search(r'https?:|@|^admin',a,re.I) else '',n=max(1,round(n/220)) if 90<n<4000 else 0)
 def existe(u,i):
     # servicio oficial de X para incrustar: confirma que el tuit sigue publicado y dice de quién es
     try:
@@ -121,7 +122,7 @@ def junta(N):
     return G
 def ficha(n,V):
     v=V.get(n['l'],{});d=v.get('d') or n['r']
-    if len(d)<30 or d.lower().rstrip('.…')==n['t'].lower().rstrip('.…'): d=''
+    if len(d)<30 or re.search(r'function\(|[{}<>]',d) or d.lower().rstrip('.…')==n['t'].lower().rstrip('.…'): d=''
     a=v.get('a','');a='' if a.lower()==n['m'].lower() else a
     return dict(d=d,a=a,n=v.get('n',0))
 def main(sal):
@@ -129,7 +130,7 @@ def main(sal):
     with ThreadPoolExecutor(8) as p: R=list(p.map(baja,F))
     V={};A={}
     try:
-        P=json.load(open(sys.argv[2]));V={k:v for k,v in P.get('visto',{}).items() if isinstance(v,dict)}
+        P=json.load(open(sys.argv[2]));V={k:v for k,v in P.get('visto',{}).items() if isinstance(v,dict) and v.get('v')==2}
         for t in P.get('temas',[]):
             for f in t['f']: A.setdefault(f['m'],[]).append(dict(r=f.get('d',''),m=f['m'],t=f['t'],l=f['l'],h=f['h']))
     except Exception as e: print('sin memoria',type(e).__name__)

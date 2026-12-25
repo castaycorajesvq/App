@@ -6,11 +6,11 @@ const N='https://raw.githubusercontent.com/castaycorajesvq/App/datos/noticias.js
 let D=null,T=0,mas=false,tuit=null,pidiendo=false;
 const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),url=u=>/^https?:\/\//.test(u)?e(u):'#';
 const hace=s=>{ const m=Math.max(0,Math.round((Date.now()/1000-s)/60)); return m<2?'ahora mismo':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':m<2880?'ayer':'hace '+Math.floor(m/1440)+' días'; };
-const li=s=>'<li><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a><p>'+hace(s.h)+(s.n>1?', en '+s.n+' medios':', en '+e(s.f[0].m))+'</p></li>';
+const li=s=>'<li data-n="'+e(s.id)+'"><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a><p>'+hace(s.h)+(s.n>1?', en '+s.n+' medios':', en '+e(s.f[0].m))+'</p></li>';
 const lista=l=>'<ol class="hy-l">'+l.map(li).join('')+'</ol>',vistos=new Set();
 const fecha=()=>{ const t=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'}).format(new Date()).replace(',',''); return t[0].toUpperCase()+t.slice(1); };
 const JUEGO=()=>'ab'[Math.floor((Date.now()+36e5)/864e5)%2];      // dos juegos de fondos, uno cada día
-const cartel=(s,i)=>'<article class="c'+i+'" data-t="'+e(s.t)+'">'+'<div class="fo-i" style="background-image:url(hoy/f/'+JUEGO()+i+'.webp)"></div>'
+const cartel=(s,i)=>'<article class="c'+i+'" data-n="'+e(s.id)+'" data-t="'+e(s.t)+'">'+'<div class="fo-i" style="background-image:url(hoy/f/'+JUEGO()+i+'.webp)"></div>'
  +'<div class="cab">'+(i?'<span>'+hace(s.h)+'</span>':'<div><h2>Hoy en Nervión</h2><p>'+fecha()+'</p></div>')+'<span>'+(i?'':(Date.now()/1000-D.a>6*3600?'Sin novedades<br>desde ':'Actualizado<br>')+hace(D.a))+(i&&s.n>1?'Lo cuentan '+s.n+' medios':'')+'</span></div>'
  +'<h3><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a></h3>'
  +'<div class="pie">'+s.f.slice(0,4).map(f=>'<a href="'+url(f.l)+'" target="_blank" rel="noopener">'+e(f.m)+'</a>').join('')+'</div></article>';
@@ -46,12 +46,30 @@ function pinta(){
  const q=D.temas.slice(5,mas?40:13);
  V.innerHTML='<div class="hc">'+D.temas.slice(0,5).map(cartel).join('')+(tuit?cartelTuit(D.tuit):'')+'</div>'
   +(q.length?'<h2 class="hy-t">También hoy</h2>'+lista(q):'')+(!mas&&D.temas.length>13?'<button type="button" class="hy-b" data-mas>Ver todos los titulares</button>':'')
-  +'<p class="hy-n">Arriba sale lo que cuentan más medios, y lo nuevo va desbancando a lo de ayer. Cada titular abre la noticia en el medio que la publica. Las imágenes son de castaycorajesvq.</p>';
+  +'<p class="hy-n">Arriba sale lo que cuentan más medios, y lo nuevo va desbancando a lo de ayer. Cada titular abre su ficha, y desde ella se lee el artículo en el medio que lo publica. Las imágenes son de castaycorajesvq.</p>';
  if(ojo&&!quieto.matches) V.querySelectorAll('.hc article').forEach(a=>{ if(!vistos.has(a.dataset.t)){ a.classList.add('pre'); } });
  an=innerWidth; ajusta(); const F=document.fonts; const listo=()=>{ ajusta(); if(ojo) V.querySelectorAll('.hc .pre').forEach(a=>ojo.observe(a)); };
  F&&F.load?Promise.race([F.load('700 40px "Barlow Condensed"','AÁÑ'),new Promise(r=>setTimeout(r,1500))]).then(listo,listo):listo();
  if(F&&F.ready) F.ready.then(ajusta);
 }
+/* Ficha de lectura: lo que cada medio ofrece para compartir (entradilla, firma, minutos). El artículo completo se lee en su web. */
+const FI=document.createElement('dialog'); FI.className='fi'; FI.setAttribute('aria-labelledby','fi-t'); document.body.append(FI); let abierta=null;
+const firma=f=>[f.a?'Por '+e(f.a):'',f.n?f.n+' min de lectura':''].filter(Boolean).join(' · '),mejor=s=>s.f.slice().sort((x,y)=>(y.d||'').length*(y.n?1:.7)-(x.d||'').length*(x.n?1:.7))[0];
+function ficha(id){
+ const k=D?D.temas.findIndex(s=>s.id===id):-1; if(k<0) return false; const s=D.temas[k],f=s.f[0].d?s.f[0]:mejor(s),o=s.f.filter(x=>x!==f),sig=D.temas.slice(k+1,k+4),fo=k<5?k:[0,3,4][k%3];
+ FI.innerHTML='<div class="fi-b"><button type="button" class="fi-x" data-cierra><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hoy en Nervión</button></div>'
+  +'<div class="fi-f" style="background-image:url(hoy/f/'+JUEGO()+fo+'.webp)"></div>'
+  +'<div class="fi-c"><p class="fi-m"><b>'+e(f.m)+'</b> '+hace(f.h)+'</p><h2 id="fi-t" tabindex="-1">'+e(f.t)+'</h2>'+(firma(f)?'<p class="fi-a">'+firma(f)+'</p>':'')+(f.d?'<p class="fi-d">'+e(f.d)+'</p>':'')
+  +'<a class="fi-l" href="'+url(f.l)+'" target="_blank" rel="noopener">Seguir leyendo en '+e(f.m)+'</a>'
+  +(o.length?'<h3>Así lo cuentan los demás</h3>'+o.map(x=>'<a class="fi-o" href="'+url(x.l)+'" target="_blank" rel="noopener"><small>'+e(x.m)+(x.n?' · '+x.n+' min':'')+'</small><b>'+e(x.t)+'</b>'+(x.d?'<span>'+e(x.d)+'</span>':'')+'</a>').join(''):'')
+  +(sig.length?'<h3>Siguiente noticia</h3>'+sig.map(x=>'<button type="button" class="fi-s" data-ir="'+e(x.id)+'"><b>'+e(x.t)+'</b><small>'+hace(x.h)+' en '+(x.n>1?x.n+' medios':e(x.f[0].m))+'</small></button>').join(''):'')+'</div>';
+ return true; }
+function abre(id){ if(!ficha(id)) return false; const nueva=!FI.open; abierta=id; if(nueva){ history.pushState({ficha:id},''); document.documentElement.classList.add('leyendo'); FI.showModal(); } FI.scrollTop=0; document.getElementById('fi-t').focus({preventScroll:true}); return true; }
+function cierra(){ if(!FI.open) return; FI.close(); document.documentElement.classList.remove('leyendo'); const a=V.querySelector('[data-n="'+abierta+'"] a'); abierta=null; if(a) a.focus({preventScroll:true}); }
+const vuelve=()=>{ if(history.state&&history.state.ficha) history.back(); else cierra(); };
+addEventListener('popstate',cierra); addEventListener('hashchange',cierra); FI.addEventListener('cancel',x=>{ x.preventDefault(); vuelve(); });
+FI.addEventListener('click',x=>{ if(x.target.closest('[data-cierra]')) return vuelve(); const b=x.target.closest('[data-ir]'); if(b) abre(b.dataset.ir); });
+if(history.state&&history.state.ficha) history.replaceState(null,'');
 async function j(u,o){ const r=await fetch(u,o); if(!r.ok) throw new Error(r.status); return r.json(); }
 async function carga(){
  if(pidiendo||(T>0&&Date.now()-T<3e5)) return; pidiendo=true; if(!D){ T=0; pinta(); }
@@ -60,6 +78,7 @@ async function carga(){
  pidiendo=false; const q=D&&D.tuit,n=q&&Date.now()/1000-q.h<216000&&/^\w{1,15}$/.test(q.u)&&/^\d+$/.test(q.i)&&q.x?'https://twitter.com/'+q.u+'/status/'+q.i:null;
  tuit=n; pinta();
 }
-V.addEventListener('click',x=>{ if(x.target.closest('[data-mas]')){ mas=true; const y=scrollY; pinta(); scrollTo(0,y); return; } if(x.target.closest('[data-otra]')){ carga(); } });
+V.addEventListener('click',x=>{ if(x.target.closest('[data-mas]')){ mas=true; const y=scrollY; pinta(); scrollTo(0,y); return; } if(x.target.closest('[data-otra]')){ carga(); return; }
+ const a=x.target.closest('h3 a,.hy-l a'),c=a&&a.closest('[data-n]'); if(c&&!x.metaKey&&!x.ctrlKey&&!x.shiftKey&&abre(c.dataset.n)) x.preventDefault(); });
 const mira=()=>{ if(location.hash==='#hoy') carga(); }; addEventListener('hashchange',mira); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) mira(); }); mira();
 })();
