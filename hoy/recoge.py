@@ -9,7 +9,7 @@ import urllib.error
 import xml.etree.ElementTree as ET
 # medio, canal y, si el canal mezcla deportes, el trozo de dirección que identifica al Sevilla. Solo medios que dejan leer su canal.
 F=[('Vamos Mi Sevilla','https://www.vamosmisevillafc.com/feed/',''),('Orgullo Biri','https://orgullobiri.com/feed/',''),('ElSevillista','https://www.elsevillista.es/feeds/posts/default?alt=rss',''),
-('Marca','https://e00-marca.uecdn.es/rss/futbol/sevilla.xml',''),('Diario de Sevilla','https://www.diariodesevilla.es/rss/sevillafc/',''),('Muchodeporte','https://www.muchodeporte.com/rss/sevilla_fc.xml','/sevilla-fc/'),('Muchodeporte','https://www.muchodeporte.com/feed/','/sevilla-fc/')]
+('Marca','https://e00-marca.uecdn.es/rss/futbol/sevilla.xml',''),('AS','https://feeds.as.com/mrss-s/list/as/site/as.com/tag/sevilla_futbol_club_a/','sevilla'),('Diario de Sevilla','https://www.diariodesevilla.es/rss/sevillafc/',''),('Muchodeporte','https://www.muchodeporte.com/rss/sevilla_fc.xml','/sevilla-fc/'),('Muchodeporte','https://www.muchodeporte.com/feed/','/sevilla-fc/')]
 UA='CastaYCoraje/1.0 (+https://castaycorajesvq.github.io/App/; titulares con enlace al medio)'
 FUERA=re.compile(r'apuesta|cuota|pron[oó]stico|casino|hor[oó]scopo|loter[ií]a|c[oó]digo promocional',re.I)
 TW=re.compile(r'(?:twitter|x)\.com/(\w{1,15})/status(?:es)?/(\d{17,20})');TI=re.compile(r'(?:data-tweet-?id=["\']|Tweet\.html\?[^"\'\s]*?\bid=)(\d{17,20})',re.I)
