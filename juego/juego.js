@@ -27,9 +27,9 @@ function build(){
     '</button>'+
     (window.CYC_PUB?'':                          // El camino al Pizjuán: en pruebas, solo con código
     '<button type="button" class="jg-card jg-partido">'+
-     '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/partido/tarjeta.jpg?v=2" alt="El camino al Pizjuán" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/partido/tarjeta.jpg?v=3" alt="El camino al Pizjuán" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">EL CAMINO AL PIZJUÁN</span>'+
-     '<span class="jg-card-d">Noche de derbi. Entra en primera persona por la puerta 23, a la grada baja de Gol Norte.</span>'+
+     '<span class="jg-card-d">Tarde de derbi en Gol Norte, dentro de fotos reales: de la calle a la grada, con la lona por encima.</span>'+
      '<span class="cyc-btn">SALIR DE CASA ▶︎</span>'+
     '</button>')+
     (window.CYC_PUB?'':                          // Siete noches: solo con código de acceso
