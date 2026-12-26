@@ -1,13 +1,12 @@
 import bpy,numpy as np,sys,math
 from mundo import *
-def cielo(W):   # hora azul: arriba azul hondo, hacia poniente un resto de naranja
-    nt=W.node_tree;N=nt.nodes;bg=N['Background'];tc=N.new('ShaderNodeTexCoord');se=N.new('ShaderNodeSeparateXYZ');nt.links.new(tc.outputs['Generated'],se.inputs[0]);cr=N.new('ShaderNodeValToRGB');nt.links.new(se.outputs[2],cr.inputs[0]);e=cr.color_ramp.elements
-    e[0].position=0;e[0].color=(.62,.40,.30,1);e[1].position=1;e[1].color=(.10,.19,.42,1);q=cr.color_ramp.elements.new(.12);q.color=(.42,.42,.50,1);q=cr.color_ramp.elements.new(.35);q.color=(.20,.31,.55,1)
-    nt.links.new(cr.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=CIE
-CIE=.55
+def cielo(W):   # cielo real de atardecer (Poly Haven, CC0), ya girado: el resplandor queda detrás del estadio, a la derecha
+    nt=W.node_tree;t=nt.nodes.new('ShaderNodeTexEnvironment');t.image=bpy.data.images.load('/tmp/p5/cielo.hdr');nt.links.new(t.outputs[0],nt.nodes['Background'].inputs[0]);nt.nodes['Background'].inputs[1].default_value=CIE
+CIE=.34
+TAM={'A':3072,'B':3072,'C':1024,'D':1024}
 def monta(estadio=None):
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU'
-    A,B,C,ex=mundo();CJ=list(zip('ABC',(A,B,C))) if estadio is None else [('D',estadio),('C',C)];obs={};tam={'A':2048,'B':2048,'C':1024,'D':1024}
+    A,B,C,ex=mundo();CJ=list(zip('ABC',(A,B,C))) if estadio is None else [('D',estadio),('C',C)];obs={};tam=TAM
     mats=[]
     for m in MATS:
         M=bpy.data.materials.new(m);M.use_nodes=True;nt=M.node_tree;N=nt.nodes;N.clear();o=N.new('ShaderNodeOutputMaterial');p=N.new('ShaderNodeBsdfPrincipled');nt.links.new(p.outputs[0],o.inputs[0])
@@ -16,14 +15,16 @@ def monta(estadio=None):
         f={'coche':'liso','cristal':'liso'}.get(m,m);t.image=bpy.data.images.load(f'/tmp/p4/tx/{f}.webp')
         mu=N.new('ShaderNodeMix');mu.data_type='RGBA';mu.blend_type='MULTIPLY';mu.inputs[0].default_value=1;nt.links.new(t.outputs[0],mu.inputs[6]);nt.links.new(c.outputs[0],mu.inputs[7]);nt.links.new(mu.outputs[2],p.inputs['Base Color'])
         ec=e.outputs[0]
+        if m=='calca': pass
         if m in('ventanas','bajos','rotulos'):
             t2=N.new('ShaderNodeTexImage');t2.image=bpy.data.images.load(f"/tmp/p4/tx/{m+'_e' if m!='rotulos' else m}.webp");nt.links.new(uv.outputs[0],t2.inputs[0]);m2=N.new('ShaderNodeMix');m2.data_type='RGBA';m2.blend_type='MULTIPLY';m2.inputs[0].default_value=1;nt.links.new(t2.outputs[0],m2.inputs[6]);nt.links.new(e.outputs[0],m2.inputs[7]);ec=m2.outputs[2]
         nt.links.new(ec,p.inputs['Emission Color']);p.inputs['Emission Strength'].default_value=1
         p.inputs['Roughness'].default_value={'coche':.25,'cristal':.05,'asfalto':.28,'acera':.6}.get(m,.8)
         im=N.new('ShaderNodeTexImage');im.name='LM';mats.append(M)
     for n,g in CJ:
+        cal=MATS.index('calca')
         d,pos=empaqueta(g,tam[n]);S=tam[n];nq=len(g.q);V=np.concatenate([q[1] for q in g.q]).astype(np.float32)
-        me=bpy.data.meshes.new(n);me.vertices.add(nq*4);b=V.copy();b[:,1]=-V[:,2];b[:,2]=V[:,1];me.vertices.foreach_set('co',b.ravel())
+        me=bpy.data.meshes.new(n);me.vertices.add(nq*4);b=V.copy();b[:,1]=-V[:,2];b[:,2]=V[:,1];es=np.repeat(np.array([q[0]==cal for q in g.q]),4);b[es]=(0,0,-60);me.vertices.foreach_set('co',b.ravel())
         me.loops.add(nq*4);me.loops.foreach_set('vertex_index',np.arange(nq*4,dtype='i4'));me.polygons.add(nq);me.polygons.foreach_set('loop_start',np.arange(nq,dtype='i4')*4)
         me.polygons.foreach_set('material_index',np.array([q[0] for q in g.q],dtype='i4'))
         u=me.uv_layers.new(name='uv');u.data.foreach_set('uv',np.concatenate([q[2] for q in g.q]).astype('f4').ravel())
@@ -46,9 +47,12 @@ def monta(estadio=None):
     for i in range(11): luz((-30+i*6,7.0,-124.5),420,(1,.90,.76),.2)
     for x in(-8,3): luz((x,3.3,-134.6),45,(.95,1,1),.2)
     for l in LAM: luz(l[:3],l[3]*2.2,l[4],.12)
-    # copas de naranjo como ocultadores
-    for x,y,z,s in ex['arboles']:
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1.15*s,location=(x,-z,3.1*s));o=bpy.context.object;M=bpy.data.materials.get('hoja') or bpy.data.materials.new('hoja');M.use_nodes=True;M.node_tree.nodes['Principled BSDF'].inputs[0].default_value=(.03,.07,.02,1);o.data.materials.append(M)
+    # los mismos árboles del juego, para que den sombra de verdad
+    sys.path.insert(0,'/tmp/p5');import arboles as AR
+    mh=bpy.data.materials.new('hoja');mh.use_nodes=True;mh.node_tree.nodes['Principled BSDF'].inputs[0].default_value=(.06,.09,.03,1);mb=bpy.data.materials.new('tronco');mb.use_nodes=True;mb.node_tree.nodes['Principled BSDF'].inputs[0].default_value=(.2,.18,.14,1);ME=[]
+    for e,(r,h,E) in AR.todos():
+        P,N_,UV,I,hp,hn,hu,ha=AR.malla(r,h,E,1);q=hp.reshape(-1,4,3);c=q.mean(1,keepdims=True);q=(c+(q-c)*.50);V=np.concatenate([P,q.reshape(-1,3)]);F=I.reshape(-1,3).tolist()+(np.arange(len(q)*4).reshape(-1,4)+len(P)).tolist();me=bpy.data.meshes.new('ar');me.from_pydata(np.stack([V[:,0],-V[:,2],V[:,1]],1).tolist(),[],F);me.materials.append(mb);me.materials.append(mh);me.polygons.foreach_set('material_index',np.array([0]*(len(I)//3)+[1]*len(q),'i4'));ME.append(me)
+    for x,y,z,s,t,g in ex['arboles']: o=bpy.data.objects.new('ar',ME[t]);o.location=(x,-z,y);o.scale=(s,s,s);o.rotation_euler=(0,0,g);sc.collection.objects.link(o)
     return sc,obs,ex
 def cam(sc,p,t,f=70):
     from mathutils import Vector

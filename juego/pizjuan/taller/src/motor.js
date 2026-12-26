@@ -2,8 +2,8 @@ import * as T from 'three';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export const U={t:{value:0},camP:{value:V(0,0,0)},mir:{value:0},res:{value:new T.Vector2(1,1)},ref:{value:null},refOn:{value:0},fogC:{value:new T.Color(.012,.014,.022)},fogK:{value:.006},dP:{value:Array.from({length:6},()=>V(0,-99,0))},dC:{value:Array.from({length:6},()=>V(0,0,0))},lmR:{value:8},tarj:{value:0},amb:{value:new T.Color(.17,.21,.30)},suel:{value:new T.Color(.10,.085,.08)},exc:{value:0}};
 export async function gz(u){ const r=await fetch(u); if(!r.ok) throw Error(u+' '+r.status); if(!('DecompressionStream' in self)) throw Error('navegador antiguo'); return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
-const LUCES=`uniform vec3 dP[6];uniform vec3 dC[6];vec3 dyn(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 l=dP[i]-p;float d2=dot(l,l);float w=max(0.,1.-d2/900.);s+=dC[i]*(max(dot(n,l)/sqrt(d2+.01),0.)*.8+.2)*w*w/(d2+1.5);}return s;}`;
-const NIEBLA=`uniform vec3 fogC;uniform float fogK;vec3 nie(vec3 c,float d){return mix(c,fogC,1.-exp(-d*fogK));}`;
+export const LUCES=`uniform vec3 dP[6];uniform vec3 dC[6];vec3 dyn(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 l=dP[i]-p;float d2=dot(l,l);float w=max(0.,1.-d2/900.);s+=dC[i]*(max(dot(n,l)/sqrt(d2+.01),0.)*.8+.2)*w*w/(d2+1.5);}return s;}`;
+export const NIEBLA=`uniform vec3 fogC;uniform float fogK;vec3 nie(vec3 c,float d){return mix(c,fogC,1.-exp(-d*fogK));}`;
 export function lee(buf){ const dv=new DataView(buf),n=dv.getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))); return {J,b:4+n,buf}; }
 const half=T.DataUtils.fromHalfFloat;
 export function malla(W,k,tx,env){
@@ -16,9 +16,9 @@ export function malla(W,k,tx,env){
   const M=new T.Mesh(g,mats); M.position.set(...s.c); M.scale.setScalar(s.s); M.frustumCulled=false; M.updateMatrixWorld(); M.matrixAutoUpdate=false; return M;
 }
 function material(m,k,tx,env){
-  const suelo=(m==='asfalto'||(m==='acera'))&&(k==='A'||k==='B'), brillo={coche:.9,cristal:1.3,ventanas:.7,bajos:.45,liso:.12}[m]||0, f={coche:'liso',cristal:'liso'}[m]||m, nm=['ladrillo','acera','asfalto','hormigon','revoco'].includes(m);
-  return new T.ShaderMaterial({ name:m, glslVersion:T.GLSL3, uniforms:{...U,tC:{value:tx[f]},tN:{value:nm?tx[f+'_n']:null},tE:{value:tx[f+'_e']||tx[f]},tL:{value:tx['L'+k]},tR:{value:tx.hormigon},env:{value:env},bri:{value:brillo}},
-  defines:{...(suelo?{SUELO:1}:{}),...(m==='asfalto'?{ASF:1}:{}),...(brillo&&k!=='D'?{BRI:1}:{}),...(nm?{NM:1}:{}),...(['ventanas','bajos'].includes(m)?{EMT:1}:{}),...(m==='rotulos'?{ROT:1}:{}),...(m==='mosaico'?{MOS:1}:{}),...(m==='cesped'?{CES:1}:{}),...(k==='D'?{EST:1}:{}),...(k==='C'?{TUN:1}:{})},
+  const suelo=['asfalto','acera','losa','albero'].includes(m)&&(k==='A'||k==='B'),muro=['ladrillo','crema','revoco'].includes(m), brillo={coche:.9,cristal:1.3,ventanas:1.7,bajos:1.1,liso:.12}[m]||0, f={coche:'liso',cristal:'liso'}[m]||m, nm=['ladrillo','crema','acera','asfalto','losa','albero','hormigon','revoco'].includes(m),cal=m==='calca';
+  return new T.ShaderMaterial({ name:m, glslVersion:T.GLSL3, ...(cal?{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}:{}), uniforms:{...U,tC:{value:tx[f]},tN:{value:nm?tx[f+'_n']:null},tE:{value:tx[f+'_e']||tx[f]},tL:{value:tx['L'+k]},tR:{value:tx.ruido},env:{value:env},bri:{value:brillo}},
+  defines:{...(suelo?{SUELO:1}:{}),...(m==='asfalto'?{ASF:1}:{}),...(m==='albero'?{ALB:1}:{}),...(muro?{MURO:1}:{}),...(cal?{CAL:1}:{}),...(brillo&&k!=='D'?{BRI:1}:{}),...(nm?{NM:1}:{}),...(['ventanas','bajos'].includes(m)?{EMT:1}:{}),...(m==='rotulos'?{ROT:1}:{}),...(m==='mosaico'?{MOS:1}:{}),...(m==='cesped'?{CES:1}:{}),...(k==='D'?{EST:1}:{}),...(k==='C'?{TUN:1}:{})},
   vertexShader:`in vec2 uvl;in vec3 col,emi;out vec2 u,ul;out vec3 vc,ve,wp,wn;void main(){u=uv;ul=uvl;vc=col*1.4167;ve=emi;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;wn=normal;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`precision highp float;in vec2 u,ul;in vec3 vc,ve,wp,wn;out vec4 o;uniform sampler2D tC,tN,tE,tL,tR,ref;uniform samplerCube env;uniform vec3 camP;uniform vec2 res;uniform float mir,refOn,bri,lmR,t;${LUCES}${NIEBLA}
   void main(){
@@ -26,7 +26,17 @@ function material(m,k,tx,env){
    if(mir>.5) discard;
    #endif
    if(mir>.5&&wp.y<.0) discard;
-   vec3 V=camP-wp;float d=length(V);V/=d;vec3 N=normalize(wn);vec3 a=texture(tC,u).rgb;
+   vec3 V=camP-wp;float d=length(V);V/=d;vec3 N=normalize(wn);vec4 tc=texture(tC,u);vec3 a=tc.rgb;
+   #ifdef CAL
+   if(mir>.5||tc.a<.02) discard;
+   #endif
+   #ifdef MURO
+   // manchas grandes, churretes de lluvia y zócalo sucio: rompen la repetición del material
+   float mu=dot(abs(N),vec3(wp.z,0.,wp.x));float m1=texture(tR,vec2(mu*.031,wp.y*.043)+.3).r,m2=texture(tR,vec2(mu*.45,wp.y*.022)).r;a*=(.72+1.15*m1)*(.86+.55*m2)*mix(.72,1.,smoothstep(.1,1.6,wp.y));
+   #endif
+   #ifdef SUELO
+   float m3=texture(tR,wp.xz*.021+.17).r,m4=texture(tR,wp.zx*.13).r;a*=(.70+1.1*m3)*(.88+.45*m4);
+   #endif
    #ifdef MOS
    a*=1.25;
    #endif
@@ -71,18 +81,30 @@ function material(m,k,tx,env){
    #endif
    c+=e;
    #ifdef BRI
-   if(mir<.5){vec3 R=reflect(-V,N);float F=.05+.95*pow(1.-max(dot(N,V),0.),5.);c+=textureLod(env,vec3(R.x,R.y,R.z),1.).rgb*F*bri;}
+   if(mir<.5){vec3 R=reflect(-V,N);float F=.05+.95*pow(1.-max(dot(N,V),0.),5.);
+   #ifdef EMT
+   F*=1.-smoothstep(.02,.10,dot(tc.rgb,vec3(.33)));
+   #endif
+   c+=textureLod(env,vec3(R.x,R.y,R.z),1.).rgb*F*bri;}
    #endif
    #ifdef SUELO
-   float ch=smoothstep(.50,.62,texture(tR,wp.xz*.055).r*1.9-.12);
+   float ch=smoothstep(.62,.74,texture(tR,wp.xz*.047+.11).r*1.9-.12);
    #ifndef ASF
-   ch*=.55;
+   ch*=.0;
    #endif
-   float rr=mix(ro*.75,.03,ch);float F=.03+.97*pow(1.-max(V.y,0.),4.2);vec2 s=gl_FragCoord.xy/res;s.y=1.-s.y;s+=mix(b,vec2(0.),ch*.93)*vec2(.05,.09);
+   float rr=mix(.42+ro*.45,.03,ch);float F=.03+.97*pow(1.-max(V.y,0.),4.6);F*=mix(.55,1.,ch);
+   #ifdef ALB
+   F*=.12;
+   #endif
+vec2 s=gl_FragCoord.xy/res;s.y=1.-s.y;s+=mix(b,vec2(0.),ch*.93)*vec2(.05,.09);
    float lo=rr*4.6;vec3 r=vec3(0.);float an=.012+rr*.11;for(int i=-2;i<=2;i++)r+=textureLod(ref,s+vec2(0.,float(i)*an*.5),lo).rgb*(i==0?.28:.18);
-   c=c*mix(.8,.42,ch)+r*F*mix(.95,1.5,ch)*refOn;
+   c=c*mix(1.,.45,ch)+r*F*mix(.95,1.35,ch)*refOn;
    #endif
+   #ifdef CAL
+   o=vec4(nie(c,d),tc.a);
+   #else
    o=vec4(nie(c,d),1.);
+   #endif
   }`});
 }
 /* ---------- gente ---------- */
@@ -129,8 +151,8 @@ export function gente(G,luzEn,tx){
   const NL=900,fg=new T.InstancedBufferGeometry(); fg.setAttribute('position',new T.BufferAttribute(new Float32Array([-.575,0,0,.575,0,0,.575,2.3,0,-.575,2.3,0]),3)); fg.setIndex([0,1,2,0,2,3]); const fa={}; for(const a of ['iP','iQ','iL']){ fa[a]=new T.InstancedBufferAttribute(new Float32Array(NL*4),4); fa[a].setUsage(T.DynamicDrawUsage); fg.setAttribute(a,fa[a]); } fg.instanceCount=0; const fm=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...U,tC:{value:null}},vertexShader:`in vec4 iP,iQ,iL;out vec2 u;out vec3 lz,w;uniform vec3 camP;uniform float mir;void main(){vec3 p=iP.xyz;vec2 v=normalize(camP.xz-p.xz);float fr=dot(v,vec2(sin(iP.w),cos(iP.w))),la=dot(vec2(v.y,-v.x),vec2(sin(iP.w),cos(iP.w)));vec2 q=position.xy;p.xz+=vec2(v.y,-v.x)*q.x;p.y+=q.y;float f=iQ.y;if(fr<0.)f+=1.;u=vec2((iQ.x+q.x/1.15+.5)/16.,(f+q.y/2.3)/8.);float I=iL.w;vec3 c=mix(vec3(1.,.74,.48),vec3(.92,.97,1.),step(9.,I));if(I>9.)I-=10.;lz=c*I*.62+vec3(.02,.025,.04);w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
    fragmentShader:`precision highp float;in vec2 u;in vec3 lz,w;out vec4 o;uniform sampler2D tC;uniform vec3 camP;${LUCES}${NIEBLA}void main(){vec4 c=texture(tC,u);if(c.a<.42)discard;vec3 a=c.rgb/max(c.a,.01);o=vec4(nie(a*(lz+dyn(w,vec3(0.,.3,0.))),length(camP-w)),1.);}`}); const FM=new T.Mesh(fg,fm); FM.frustumCulled=false; grupo.add(FM);
   const alturas=tipos.map(t=>t.h);
-  function pinta(L,cam,dir,lejos=75,cerca=13,medio=99){ for(const l of lotes) l.n=0; let ns=0,nl=0;
-    for(const p of L){ if(p.ocu) continue; const dx=p.x-cam.x,dz=p.z-cam.z,d=Math.hypot(dx,dz); if((d>lejos&&!p.jug)||d<.55) continue; if(d>3&&(dx*dir.x+dz*dir.z)<-.15*d) continue; if(d>medio&&!p.jug&&p.co!==undefined){ if(nl>=NL) continue; const i=nl++*4; fa.iP.array.set([p.x,p.y+(p.a>3?Math.abs(Math.sin(p.f*12.57))*.10:0),p.z,p.r],i); fa.iQ.array.set([p.co,p.a<2?(p.f*2%1<.5?4:6):p.a>3?2:0,0,0],i); fa.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); continue; } let l=lotes[p.k*2+(d<cerca?0:1)]; if(l.n>=l.mx) l=lotes[p.k*2+1]; if(l.n>=l.mx) continue; const i=l.n++*4,a=l.at;
+  function pinta(L,cam,dir,lejos=75,cerca=13,medio=99,tg=9){ const dl=Math.hypot(dir.x,dir.z)||1,ux=dir.x/dl,uz=dir.z/dl; for(const l of lotes) l.n=0; let ns=0,nl=0;
+    for(const p of L){ if(p.ocu) continue; const dx=p.x-cam.x,dz=p.z-cam.z,d=Math.hypot(dx,dz); if((d>lejos&&!p.jug)||d<.55) continue; if(d>2){ const f=dx*ux+dz*uz; if(f<-.4||Math.abs(dx*uz-dz*ux)>f*tg+1.3) continue; } if(d>medio&&!p.jug&&p.co!==undefined){ if(nl>=NL) continue; const i=nl++*4; fa.iP.array.set([p.x,p.y+(p.a>3?Math.abs(Math.sin(p.f*12.57))*.10:0),p.z,p.r],i); fa.iQ.array.set([p.co,p.a<2?(p.f*2%1<.5?4:6):p.a>3?2:0,0,0],i); fa.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); continue; } let l=lotes[p.k*2+(d<cerca?0:1)]; if(l.n>=l.mx) l=lotes[p.k*2+1]; if(l.n>=l.mx) continue; const i=l.n++*4,a=l.at;
       a.iP.array.set([p.x,p.y,p.z,p.r],i); { if(p.va===undefined){ p.va=(p.f*97|0)%4; p.g=p.f; p.fp=p.f; } const V_=VAR[p.a],ro=p.fila??(p.a===0&&p.cor2?9:(p.ben||p.bd)&&p.a===5?5:V_[p.va%V_.length]),df=((p.f-p.fp)%1+1)%1; p.fp=p.f; p.g=(p.g+df*RIT[ro])%1; a.iA.array.set([p.k,ro,p.fila===undefined?p.g:p.f,p.e],i); } a.iC1.array.set(p.c1,i); a.iC2.array.set([p.c2[0],p.c2[1],p.c2[2],alturas[p.k]],i); a.iK.array.set(p.ro_,i); a.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); if(ns<420&&d<40) sp.array.set([p.x,p.y,p.z,0],ns++*4); }
     for(const l of lotes){ l.g.instanceCount=l.n; l.M.visible=l.n>0; if(l.n) for(const a in l.at){ l.at[a].clearUpdateRanges(); l.at[a].addUpdateRange(0,l.n*4); l.at[a].needsUpdate=true; } } fg.instanceCount=nl; FM.visible=nl>0&&!!fm.uniforms.tC.value; if(nl) for(const a in fa){ fa[a].clearUpdateRanges(); fa[a].addUpdateRange(0,nl*4); fa[a].needsUpdate=true; } sg.instanceCount=ns; som.visible=ns>0; sp.needsUpdate=true; }
   return {grupo,pinta,lotes,mats,alturas,lejanos:fm,som,FM};

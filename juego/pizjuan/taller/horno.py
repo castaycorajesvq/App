@@ -4,7 +4,8 @@ sc,obs,ex=monta();json.dump({k:v for k,v in ex.items()},open('ex.json','w'))
 import mathutils
 l=bpy.data.lights.new('boca','AREA');l.energy=5200;l.size=5;l.color=(.9,.96,1);l.spread=math.radians(150);o=bpy.data.objects.new('boca',l);a=mathutils.Vector((3,173,12.5));o.location=a;o.rotation_euler=(mathutils.Vector((3,161,2.5))-a).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
 cy=sc.cycles;cy.max_bounces=4;cy.diffuse_bounces=4;cy.glossy_bounces=0;cy.transmission_bounces=0;cy.sample_clamp_indirect=4;cy.sample_clamp_direct=0;cy.caustics_reflective=False;cy.use_adaptive_sampling=False
-for n,sp in(('B',36),('C',64),('A',36)):
+import os;MUE=os.environ.get('MUE')
+for n,sp in(('B',int(MUE or 40)),('C',64),('A',int(MUE or 40))):
     if len(sys.argv)>1 and n not in sys.argv[1]: continue
     t=time.time();o,g,lm,S=obs[n];im=bpy.data.images.new('L'+n,S,S,float_buffer=True,alpha=True);im.generated_color=(0,0,0,0)
     for M in bpy.data.materials:

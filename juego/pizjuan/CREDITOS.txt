@@ -1,3 +1,11 @@
+El camino al Pizjuán · créditos
+
+Materiales, hojas, cielo y modelos fotografiados: ambientCG (ambientcg.com) y Poly Haven (polyhaven.com), licencia CC0,
+descargados de la copia pública github.com/zuujis-cc0. Ladrillo Bricks101 y Bricks105, revoco PaintedPlaster017 y Plaster002,
+asfalto Asphalt026B, hormigón Concrete034, corteza Bark009, hojas LeafSet010/021/022, hojarasca ScatteredLeaves003/006,
+tapas ManholeCover003/006/011, pintadas GraffitiSet001; Poly Haven: jacaranda_tree, floor_pavement, dirt_floor,
+grey_plaster_03 y el cielo belfast_sunset_puresky.
+
 Personajes y animaciones: Microsoft Rocketbox Avatar Library
 https://github.com/microsoft/Microsoft-Rocketbox
 
