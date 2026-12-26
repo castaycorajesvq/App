@@ -35,22 +35,23 @@ def persiana(x0,x1,z0,z1,y,c,paso=.045):
     m=mat(c,r=.5);n=int((z1-z0)/paso)
     for i in range(n): z=z1-(i+1)*paso;o=caja(x0,x1,y-.012,y,z+.004,z+paso-.002,m);q=o.modifiers.new('b','BEVEL');q.width=.006;q.segments=2
     caja(x0,x1,y-.018,y+.005,z1-n*paso-.03,z1-n*paso,m)
+oz_=0
 def cuarto(ox,w,h,luzon,puerta):
     pc=random.choice([(.80,.74,.62),(.74,.78,.80),(.82,.80,.76),(.78,.66,.52),(.62,.70,.64)]);W=max(w,3.6);z0=0 if puerta else -.95;H=z0+2.6;x0,x1=ox+w/2-W/2-U(0,.8),ox+w/2+W/2+U(0,.8);p=mat(pc,r=.9);y1=3.8
     caja(x0,x1,y1,y1+.05,z0,H,p);caja(x0-.05,x0,.06,y1,z0,H,p);caja(x1,x1+.05,.06,y1,z0,H,p);caja(x0,x1,.06,y1,H,H+.05,mat((.85,.85,.83),r=.9));caja(x0,x1,.06,y1,z0-.05,z0,mat((.42,.27,.16),r=.5))
     k=random.choice('salon salon cocina dormitorio'.split());c=ox+w/2
-    for i in range(random.choice([1,2,3])): a=c+U(-1.2,1.2);b=z0+U(1.35,1.7);s=U(.18,.4);caja(a-s,a+s,y1-.04,y1,b-s*.7,b+s*.7,mat((.06,.04,.03)));caja(a-s+.04,a+s-.04,y1-.05,y1-.03,b-s*.7+.04,b+s*.7-.04,mat((U(.2,.8),U(.2,.7),U(.2,.6))))
+    for i in range(random.choice([1,2,3])): a=c+U(-1.2,1.2);b=z0+U(1.35,1.7);s=U(.18,.4);caja(a-s,a+s,y1-.04,y1,b-s*.7,b+s*.7,mat((.06,.04,.03)));caja(a-s+.04,a+s-.04,y1-.05,y1-.03,b-s*.7+.04,b+s*.7-.04,mat(random.choice([(.35,.30,.24),(.24,.30,.34),(.45,.36,.26),(.30,.18,.14)])))
     if k=='salon':
         caja(c-1.3,c+.7,y1-.5,y1-.04,z0,z0+2.05,mat((.25,.14,.08),r=.5))
         for i in range(4):
-            for j in range(9): a=c-1.22+j*.2;b=z0+.25+i*.46;q=U(.12,.34);caja(a,a+U(.05,.16),y1-.56,y1-.4,b,b+q,mat((U(.1,.8),U(.1,.6),U(.1,.5))))
+            for j in range(9): a=c-1.22+j*.2;b=z0+.25+i*.46;q=U(.12,.34);caja(a,a+U(.05,.16),y1-.56,y1-.4,b,b+q,mat(random.choice([(.22,.10,.06),(.34,.26,.18),(.12,.14,.18),(.45,.40,.32),(.28,.07,.06),(.14,.20,.15),(.55,.50,.42)])))
         caja(c-.2,c+1.6,1.6,2.4,z0,z0+.45,mat((.20,.24,.34)));caja(c-.2,c+1.6,2.2,2.45,z0+.45,z0+.85,mat((.20,.24,.34)))
     elif k=='cocina':
         caja(x0,x1,y1-.6,y1,z0,z0+.9,mat((.75,.74,.70)));caja(x0,x1,y1-.35,y1,z0+1.5,z0+2.2,mat((.70,.62,.50)));caja(c-1.7,c-1.05,y1-.7,y1,z0,z0+1.9,mat((.82,.83,.84),r=.3))
-        for i in range(6): a=c+U(-.9,1.4);caja(a,a+.12,y1-.4,y1-.28,z0+.9,z0+U(1.05,1.3),mat((U(.2,.9),U(.1,.6),U(.1,.4))))
+        for i in range(6): a=c+U(-.9,1.4);caja(a,a+.12,y1-.4,y1-.28,z0+.9,z0+U(1.05,1.3),mat(random.choice([(.5,.45,.38),(.4,.12,.08),(.2,.25,.2),(.7,.68,.62)])))
     else: caja(c+.2,c+1.8,y1-.7,y1-.05,z0,z0+2.2,mat((.45,.30,.18)));caja(c-1.8,c,1.8,y1-.1,z0,z0+.55,mat((.72,.70,.72)))
     if luzon:
-        t=[(1,.70,.42),(1,.78,.54),(1,.62,.33),(.86,.93,1)][random.choice([0,0,1,1,2,3])];luz(c,2.0,H-.35,.5,.5,42 if t[2]<.9 else 34,t);bpy.ops.mesh.primitive_uv_sphere_add(radius=.16,location=(c+U(-.3,.3),2.2,H-.42));bpy.context.object.data.materials.append(mat(t,5.0));caja(c-.005,c+.005,2.19,2.2,H-.3,H,mat((.1,.1,.1)))
+        t=[(1,.70,.42),(1,.80,.58),(1,.58,.28),(.80,.90,1),(.45,.62,1)][(sum(ord(q) for q in k)+int(ox/12)+int(oz_*3))%5];lx=c+U(-.9,.9);luz(lx,2.0,H-.35,.5,.5,40*(.35 if t[2]>.99 and t[0]<.6 else U(.6,1.1)),t);bpy.ops.mesh.primitive_uv_sphere_add(radius=.16,location=(lx,2.2,H-.42));bpy.context.object.data.materials.append(mat(t,5.0));caja(c-.005,c+.005,2.19,2.2,H-.3,H,mat((.1,.1,.1)))
 def marco(x0,w,h,al,hojas=2,g=.055,zoc=0):
     m=mat(al,r=.35,met=.0);caja(x0,x0+w,.0,.07,h-g,h,m);caja(x0,x0+w,.0,.07,0,g,m);caja(x0,x0+g,.0,.07,0,h,m);caja(x0+w-g,x0+w,.0,.07,0,h,m)
     for i in range(hojas):
@@ -60,7 +61,7 @@ def marco(x0,w,h,al,hojas=2,g=.055,zoc=0):
         if i==hojas-1: caja(a+.012,a+.03,y-.02,y,h*.46,h*.54,mat((.05,.05,.05)))
 ALU=[(.72,.72,.70),(.80,.80,.79),(.10,.075,.055),(.78,.78,.77)]
 def ventana(ox,oz,w,h,sem,puerta,luzon):
-    random.seed(sem);n0=len(sc.collection.objects);al=random.choice(ALU);marco(ox,w,h,al,2 if w<2 else random.choice([2,3]))
+    global oz_;oz_=oz/9;random.seed(sem);n0=len(sc.collection.objects);al=random.choice(ALU);marco(ox,w,h,al,2 if w<2 else random.choice([2,3]))
     cuarto(ox,w,h,luzon,puerta);t=random.choice(['v','c','vc','n']) if luzon else random.choice(['v','c','vc']);cu=random.choice([(.86,.84,.79),(.80,.74,.62),(.60,.20,.16),(.72,.76,.80)])
     if 'v' in t: cortina(ox+.03,ox+w-.03,.02 if puerta else -.1,h-.06,.16,(.88,.87,.83),.42,.02,90,.09)
     if 'c' in t: q=w*U(.16,.34);cortina(ox,ox+q,.02,h-.04,.24,cu,0,.045);cortina(ox+w-q*U(.6,1),ox+w,.02,h-.04,.24,cu,0,.045)

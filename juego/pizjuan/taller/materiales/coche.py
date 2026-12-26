@@ -58,7 +58,7 @@ T.pol([(1.86,-.60),(1.86,.60)],JU,0,.011,False)
 b=np.frombuffer(sf.get_data(),'u1').reshape(AH*s2,AW*s2,4)[...,:3].astype('f4')/255
 # separa la chapa (magenta) del resto
 m=np.clip(np.minimum(b[...,0],b[...,2])-b[...,1],0,1);m=np.where((abs(b[...,0]-b[...,2])<.25),m,0);m=np.clip((m-.02)/.96,0,1);c=np.where(m[...,None]<.98,(b-m[...,None]*np.array([1,0,1]))/np.maximum(1-m[...,None],.02),.03).clip(0,1)
-o=np.dstack([c,m]);o=cv2.resize(o,(AW,AH),interpolation=cv2.INTER_AREA);cv2.imwrite('/tmp/p4/tx/coche.webp',(o*255).astype('u1'),[cv2.IMWRITE_WEBP_QUALITY,90]);v=o[...,:3]*(1-o[...,3:])+o[...,3:]*np.array([.25,.12,.55]);cv2.imwrite('/tmp/p5/vco.jpg',(v**(1/1.6)*255).astype('u1'))
+o=np.dstack([c,m]);o=cv2.resize(o,(AW,AH),interpolation=cv2.INTER_AREA);o[...,3]=.4+.6*o[...,3];cv2.imwrite('/tmp/p4/tx/coche.webp',(o*255).astype('u1'),[cv2.IMWRITE_WEBP_QUALITY,90]);o[...,3]=(o[...,3]-.4)/.6;v=o[...,:3]*(1-o[...,3:])+o[...,3:]*np.array([.25,.12,.55]);cv2.imwrite('/tmp/p5/vco.jpg',(v**(1/1.6)*255).astype('u1'))
 # ---------- malla
 N=64;an=np.linspace(0,2*math.pi,N,endpoint=False)
 # (y, morro, cola, ancho, exponente delante, exponente detrás)

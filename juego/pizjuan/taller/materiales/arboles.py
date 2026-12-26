@@ -3,9 +3,9 @@ import numpy as np,math,random,gzip,struct,json
 def V(*a): return np.array(a,float)
 def nz(v): return v/max(np.linalg.norm(v),1e-9)
 ESP={ # alto de cruz, alto total, radio copa, radio tronco, ramas maestras, ramillete, nº láminas
- 'pl':dict(hb=3.1,H=9.6,R=3.3,r0=.19,ma=5,card=1.35,N=430,f=0,inc=.62,forma=(1.0,1.0)),
- 'ja':dict(hb=2.6,H=7.6,R=3.7,r0=.17,ma=4,card=1.12,N=470,f=1,inc=.85,forma=(1.0,.75)),
- 'na':dict(hb=1.75,H=3.9,R=1.28,r0=.085,ma=4,card=.74,N=270,f=2,inc=.7,forma=(1.0,1.0))}
+ 'pl':dict(hb=3.1,H=9.6,R=3.3,r0=.19,ma=5,card=1.22,N=350,f=0,inc=.62,forma=(1.0,1.0)),
+ 'ja':dict(hb=2.6,H=7.6,R=3.7,r0=.17,ma=4,card=1.12,N=380,f=1,inc=.85,forma=(1.0,.75)),
+ 'na':dict(hb=1.75,H=3.9,R=1.28,r0=.085,ma=4,card=.70,N=235,f=2,inc=.7,forma=(1.0,1.0))}
 def arbol(esp,sem):
     E=ESP[esp];rnd=random.Random(sem);U=rnd.uniform;rs=np.random.RandomState(sem)
     hb,H,R=E['hb'],E['H'],E['R'];c=V(0,(hb*.92+H)/2,0);ry=(H-hb*.92)/2
@@ -40,13 +40,30 @@ def arbol(esp,sem):
     # láminas: cerca de las puntas, repartidas para que no se amontonen
     N=E['N'];ca=[];K=T[rs.randint(len(T),size=N*14)]+rs.normal(size=(N*14,3))*E['card']*.20
     q=(K-c)/V(R,ry,R);l=np.linalg.norm(q,axis=1);e=np.array([env(x/max(y,1e-6)) for x,y in zip(q,l)]);f=l/e;K=K[(f<1.0)&(K[:,1]>hb*.80)];f=f[(f<1.0)&(q[:,1]*ry+c[1]>hb*.80)]
+    nm=(9 if esp!='na' else 7);md=[nz(rs.normal(size=3)*V(1,.8,1)) for _ in range(60)];ce=[md[0]]
+    for _ in range(nm-1): ce.append(max(md,key=lambda q:min(np.linalg.norm(q-z) for z in ce)))
+    CM=np.array([c+q*V(R,ry,R)*env(q)*U(.56,.74) for q in ce]);rm=np.array([U(.40,.60) for _ in ce])*R*(1.0 if esp!='na' else 1.12)
+    dc=np.linalg.norm(K[:,None]-CM[None],axis=2)/rm[None];ok=(dc.min(1)<1.0)|((f<.42)&(rs.rand(len(K))<.35));K=K[ok];f=f[ok];prof=np.clip(1-dc.min(1)[ok],0,1)
     el=[int(np.argmax(f))];dm=np.linalg.norm(K-K[el[0]],axis=1)
     pe=.45+.75*f
     for _ in range(min(N,len(K))-1): i=int(np.argmax(dm*pe));el.append(i);dm=np.minimum(dm,np.linalg.norm(K-K[i],axis=1))
     HJ=[]
     for i in el:
         p=K[i];o=nz((p-c)/V(R,ry,R));n=nz(o*.9+rs.normal(size=3)*.62+V(0,.35,0));s=E['card']*U(.80,1.2);g=U(0,6.283);t=nz(np.cross(n,V(0,1,.1)));b=np.cross(n,t);t,b=t*math.cos(g)+b*math.sin(g),b*math.cos(g)-t*math.sin(g)
-        ao=min(1,max(.16,(f[i]-.15)*1.05))*(.62+.38*(o[1]*.5+.5));HJ.append((p,t*s/2,b*s/2,nz(o+n*.35+V(0,.15,0)),ao,rs.randint(4),U(.82,1.15)))
+        ao=min(1,max(.13,(f[i]-.15)*1.05))*(1-.55*prof[i]*(o[1]<.35))*(.62+.38*(o[1]*.5+.5));HJ.append((p,t*s/2,b*s/2,nz(o+n*.35+V(0,.15,0)),ao,rs.randint(4),U(.82,1.15)))
+    # poda: ninguna ramita asoma pelada fuera de las hojas
+    HC=np.array([h[0] for h in HJ]);rr=[]
+    for niv,P,Rr in ram:
+        if niv==0: rr.append((niv,P,Rr));continue
+        d=np.array([np.linalg.norm(HC-q,axis=1).min() for q in P]);lim=E['card']*(.42 if niv>1 else .60);n=len(P)
+        while n>1 and d[n-1]>lim: n-=1
+        if niv>1 and n<3: continue
+        n=min(len(P),max(n,3));rr.append((niv,P[:n],Rr[:n-1]+[Rr[n-1]*.35]))
+    ram=rr
+    if esp!='na':
+        for _ in range(12):
+            a=U(0,6.283);q=nz(V(math.cos(a),U(-.55,-.05),math.sin(a)));p=c+q*V(R,ry,R)*env(q)*.92
+            for j in range(3): s=E['card']*U(.50,.74);o=nz(q+V(0,-.2,0));t=nz(np.cross(o,V(0,1,.1)));HJ.insert(rs.randint(len(HJ)),(p+V(q[0]*.10*j,-.30*j,q[2]*.10*j),t*s/2,nz(V(0,1,0)+o*.3)*s/2,nz(o+V(0,.2,0)),U(.55,.85),rs.randint(4),U(.8,1.05)))
     return ram,HJ,E
 def malla(ram,HJ,E,lod):
     P=[];N=[];UV=[];I=[];L=[]

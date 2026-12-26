@@ -32,13 +32,13 @@ export function sonido(){
     claxon(){ if(!on) return; const t=ac.currentTime; for(const [a,d] of [[0,.22],[.3,.22],[.6,.7]]) for(const f of [311,392]) tono(t+a,f,f,d,.045,'sawtooth',1,.02); },
     rugido(v=.5,d=4){ if(!on||this.suelta('rugido',Math.min(1,v*1.25),d>5?1:1.12)) return; const t=ac.currentTime; ruido(t,d*.8,'bandpass',760,.5,v,.5,1); ruido(t,d*.7,'bandpass',1500,.7,v*.45,.7,1); for(let i=0;i<6;i++) coro(t+i*.05,190+i*47+Math.random()*30,d*.7,v*.05,820,4); },
     corazon(){ if(!on) return; const t=ac.currentTime; tono(t,62,38,.16,.6); tono(t+.24,54,34,.18,.42); },
-    canto(q,v){ cant=q; vc=v; },
+    yt:false, canto(q,v){ cant=this.yt?0:q; vc=v; },
     /* grabaciones reales: si existen en audio/lista.json suenan en lugar de los cánticos fabricados */
     async trae(base){ try{ const j=await (await fetch(base+'lista.json?v=4')).json(); await Promise.all(Object.entries(j).map(async([k,f])=>{ const r=await fetch(base+f+'?v=4'); if(r.ok) crudo[k]=await r.arrayBuffer(); })); }catch(e){} },
     async prepara(){ if(!on) return; await Promise.all(Object.keys(crudo).map(async k=>{ try{ BU[k]=await ac.decodeAudioData(crudo[k]); }catch(e){} })); crudo={}; for(const k of ['corteo','grada','grupo','rumor']) if(BU[k]){ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=BU[k]; s.loop=true; f.type='lowpass'; f.frequency.value=600; f.Q.value=.3; g.gain.value=0; s.connect(f); f.connect(g); g.connect(out); s.start(0,k==='grupo'?6:0); GR[k]={g,f}; } listo=!!GR.corteo&&!!GR.grada; },
     get real(){ return listo; },
     /* nivel y «cuánto muro hay delante» de cada coro */
-    pista(k,v,corte,t=.5){ const q=GR[k]; if(!q) return; q.g.gain.setTargetAtTime(v,ac.currentTime,t); q.f.frequency.setTargetAtTime(corte,ac.currentTime,t); },
+    pista(k,v,corte,t=.5){ const q=GR[k]; if(!q) return; if(this.yt&&k!=='rumor') v=0; q.g.gain.setTargetAtTime(v,ac.currentTime,t); q.f.frequency.setTargetAtTime(corte,ac.currentTime,t); },
     voz(k,v=.9,pan=0,rate=1){ if(!on||!BU['v_'+k]) return 0; const s=ac.createBufferSource(),g=ac.createGain(); s.buffer=BU['v_'+k]; s.playbackRate.value=rate; g.gain.value=v; s.connect(g); if(ac.createStereoPanner){ const p=ac.createStereoPanner(); p.pan.value=pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(); return s.buffer.duration; },
     suelta(k,v=.8,rate=1){ if(!on||!BU[k]) return false; const s=ac.createBufferSource(),g=ac.createGain(); s.buffer=BU[k]; s.playbackRate.value=rate; g.gain.value=v; s.connect(g); g.connect(out); s.start(); return true; },
     palmas(v=.5){ if(!on) return; const t=ac.currentTime; for(let q=0;q<3;q++) for(let c=0;c<12;c++) ruido(t+q*.24+Math.random()*.03,.03,'bandpass',1200+Math.random()*1200,1.3,v*.16,.002,1); },

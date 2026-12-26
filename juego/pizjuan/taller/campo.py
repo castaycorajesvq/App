@@ -69,18 +69,25 @@ def campo():
     x=-HX-22.93;D.Q('rotulos',[(x,10.85,CZ+26),(x,10.85,CZ-26),(x,11.85,CZ-26),(x,11.85,CZ+26)],[(.06,1-6/8+.01),(.94,1-6/8+.01),(.94,1-5/8-.01),(.06,1-5/8-.01)],(.55,.03,.05),(1.5,1.45,1.4),k=.5)
     z=CZ-HZ-22.93;D.Q('rotulos',[(-12,10.85,z),(12,10.85,z),(12,11.85,z),(-12,11.85,z)],[(.2,1-3/8+.01),(.8,1-3/8+.01),(.8,1-2/8-.01),(.2,1-2/8-.01)],(.55,.03,.05),(1.5,1.45,1.4),k=.5)
     # cubierta de Preferencia: gran visera roja con costillas, focos bajo el borde y arcos
-    z0,z1=CZ-HZ-4,CZ+HZ+4;xa,ya,xb,yb=HX+12,37.0,HX+52,33.5;RV=(.50,.05,.07);F=[]
+    z0,z1=CZ-HZ-4,CZ+HZ+4;xa,ya,xb,yb=HX+12,37.0,HX+52,33.5;RV=(.26,.030,.040);F=[]
     for i in range(10):
-        za,zb=z0+(z1-z0)*i/10,z0+(z1-z0)*(i+1)/10;D.Q('hormigon',[(xa,ya,za),(xb,yb,za),(xb,yb,zb),(xa,ya,zb)],None,RV,(.34,.022,.034),k=.35);D.Q('hormigon',[(xa,ya,zb),(xa,ya+.9,zb),(xa,ya+.9,za),(xa,ya,za)][::-1],None,(.75,.10,.12),k=.35);D.Q('hormigon',[(xa,ya+.9,zb),(xb,yb+1.2,zb),(xb,yb+1.2,za),(xa,ya+.9,za)],None,(.3,.05,.06),k=.2)
+        za,zb=z0+(z1-z0)*i/10,z0+(z1-z0)*(i+1)/10;D.Q('hormigon',[(xa,ya,za),(xb,yb,za),(xb,yb,zb),(xa,ya,zb)],None,RV,(.060,.005,.007),k=.35);D.Q('hormigon',[(xa,ya,zb),(xa,ya+.9,zb),(xa,ya+.9,za),(xa,ya,za)][::-1],None,(.75,.10,.12),k=.35);D.Q('hormigon',[(xa,ya+.9,zb),(xb,yb+1.2,zb),(xb,yb+1.2,za),(xa,ya+.9,za)],None,(.3,.05,.06),k=.2)
     for i in range(17):
         z=z0+(z1-z0)*i/16;q=[(xa+.3,ya-.55),(xb,yb-1.5),(xb,yb),(xa+.3,ya)]
-        for s in(-.16,.16): p=[(a,b,z+s) for a,b in q];D.Q('hormigon',p if s>0 else p[::-1],None,(.70,.07,.09),(.55,.035,.05),k=.25)
+        for s in(-.16,.16): p=[(a,b,z+s) for a,b in q];D.Q('hormigon',p if s>0 else p[::-1],None,(.34,.036,.048),(.10,.008,.011),k=.25)
         D.Q('hormigon',[(xa+.3,ya-.55,z-.16),(xb,yb-1.5,z-.16),(xb,yb-1.5,z+.16),(xa+.3,ya-.55,z+.16)],None,(.70,.07,.09),k=.25)
         D.box('hormigon',HX+47.2,HX+48.6,28.4,33.6,z-.7,z+.7,(.42,.04,.06),k=.3)
         if i<16:   # arco entre pilares
             zc=z+(z1-z0)/32;R1=(z1-z0)/32-.7
             for k in range(6):
                 a0,a1=k/6*math.pi,(k+1)/6*math.pi;D.Q('hormigon',[(HX+47.2,31.2+R1*.8*math.sin(a0),zc-R1*math.cos(a0)),(HX+47.2,34,zc-R1*math.cos(a0)),(HX+47.2,34,zc-R1*math.cos(a1)),(HX+47.2,31.2+R1*.8*math.sin(a1),zc-R1*math.cos(a1))],None,(.42,.04,.06),k=.25)
+    # celosía bajo la visera: correas a lo largo y diagonales entre costillas
+    pt=lambda t,d=0:(xa+(xb-xa)*t,ya+(yb-ya)*t-d)
+    for t in(.02,.18,.36,.54,.72,.9): x_,y_=pt(t,.42);D.box('hormigon',x_-.09,x_+.09,y_-.09,y_+.09,z0,z1,(.30,.032,.042),'',(.05,.004,.006),k=.12)
+    for i in range(16):
+        za,zb=z0+(z1-z0)*i/16,z0+(z1-z0)*(i+1)/16
+        for j,(t0,t1) in enumerate(((.02,.18),(.18,.36),(.36,.54),(.54,.72))):
+            (x0_,y0_),(x1_,y1_)=pt(t0,.5),pt(t1,.5);p,q=((x0_,y0_,za),(x1_,y1_,zb)) if (i+j)%2 else ((x0_,y0_,zb),(x1_,y1_,za));w=.07;D.Q('liso',[(p[0]-w,p[1],p[2]),(q[0]-w,q[1],q[2]),(q[0]+w,q[1],q[2]),(p[0]+w,p[1],p[2])],None,(.30,.032,.042),(.05,.004,.006),k=.05);D.Q('liso',[(p[0]+w,p[1],p[2]),(q[0]+w,q[1],q[2]),(q[0]-w,q[1],q[2]),(p[0]-w,p[1],p[2])],None,(.30,.032,.042),(.05,.004,.006),k=.05)
     for i in range(26):
         z=CZ-50+i*100/25
         for f in(0,1): D.box('liso',HX+18+f*1.2,HX+18.5+f*1.2,34.7+f*.55,35.2+f*.55,z-1.3,z+1.3,(1,1,1),'',(62,64,68),k=.2)
@@ -89,13 +96,13 @@ def campo():
     xg=-HX-47;GR=(.62,.62,.63)
     for i in range(18):
         z=CZ-52+i*104/17
-        for k in range(5): a,b=k/5,(k+1)/5;D.box('liso',xg-3+3*a,xg-3+3*b+.14,31+7*a,31+7*b,z-.09,z+.09,GR,k=.25)
+        [D.Q('liso',q_ if r_ else q_[::-1],None,GR,k=.2) for r_ in(0,1) for q_ in([(xg-3.1,31,z+.09),(xg-2.9,31,z+.09),(xg+.1,38,z+.09),(xg-.1,38,z+.09)],[(xg-3.1,31,z-.09),(xg-3.1,31,z+.09),(xg-.1,38,z+.09),(xg-.1,38,z-.09)],[(xg-3.1,31,z-.09),(xg-2.9,31,z-.09),(xg+.1,38,z-.09),(xg-.1,38,z-.09)],[(xg-2.9,31,z-.09),(xg-2.9,31,z+.09),(xg+.1,38,z+.09),(xg+.1,38,z-.09)])]
         if i%2: D.box('liso',xg-3.4,xg-3.3,31,34.6,z+2.9,z+3.0,GR,k=.2)
     for y in(37.2,38.3): D.box('liso',xg-.1,xg+.1,y-.08,y+.08,CZ-54,CZ+54,GR,k=.25)
     for i in range(22): z=CZ-51+i*102/21;D.box('liso',xg-.1,xg+.25,37.3,38.2,z-1.35,z+1.35,(1,1,1),'',(66,68,72),k=.2);F.append((xg+1.2,37.4,z))
     # fondo sur: bastidores de focos y videomarcador
     zf=CZ-HZ-47
-    for xc,on in((-25,0),(-14,1),(33,1)):
+    for xc,on in((-14,1),(33,1)):
         for x in(xc-4,xc+4): D.box('liso',x-.1,x+.1,31,36.6,zf-.1,zf+.1,GR,k=.3)
         D.box('liso',xc-4,xc+4,36.4,36.6,zf-.1,zf+.1,GR,k=.3)
         if on:

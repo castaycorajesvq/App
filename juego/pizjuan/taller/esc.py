@@ -2,7 +2,7 @@ import bpy,numpy as np,sys,math
 from mundo import *
 def cielo(W):   # cielo real de atardecer (Poly Haven, CC0), ya girado: el resplandor queda detrás del estadio, a la derecha
     nt=W.node_tree;t=nt.nodes.new('ShaderNodeTexEnvironment');t.image=bpy.data.images.load('/tmp/p5/cielo.hdr');nt.links.new(t.outputs[0],nt.nodes['Background'].inputs[0]);nt.nodes['Background'].inputs[1].default_value=CIE
-CIE=.34
+CIE=1.9
 TAM={'A':3072,'B':3072,'C':1024,'D':1024}
 def monta(estadio=None):
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU'

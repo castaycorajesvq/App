@@ -11,6 +11,16 @@ a=cv2.imread('/tmp/p4/tx/asfalto.webp');n=cv2.resize(cv2.GaussianBlur(rs.rand(90
 e=np.maximum(abs(X)*1.05,abs(Y)*1.1)+n*.012;p=np.clip((.93-e)/.02,0,1);jun=np.clip(1-abs(e-.92)/.018,0,1);pon(2,a*.80*(1-.35*jun)[...,None],p*.62)
 d=np.hypot(X+r*.10,Y*1.1+np.roll(r,99,0)*.10);pon(3,a*0+np.array([12,11,11]),np.clip(1-d,0,1)**1.6*.62)
 for i,d_,k in((4,'ManholeCover003',.9),(5,'ManholeCover011',.75),(6,'ManholeCover006',.8)): pon(i,L(d_,'Color')*k,L(d_,'Opacity')[...,0]/255.)
+# papelillos y cáscaras de pipas
+im=np.zeros((1024,1024,3),'u1');mk=np.zeros((1024,1024),'u1');rp=np.random.RandomState(8)
+for _ in range(150):
+    r_=abs(rp.normal(0,.36));t=rp.rand()*6.28;cx,cy=512+r_*512*np.cos(t),512+r_*512*np.sin(t);w,h=rp.uniform(9,26),rp.uniform(5,14)
+    if not(30<cx<994 and 30<cy<994): continue
+    b=cv2.boxPoints(((cx,cy),(w,h),rp.rand()*180)).astype('i4');v=rp.uniform(.55,.95);col=[(200*v,205*v,210*v),(200*v,205*v,210*v),(40*v,28*v,150*v)][rp.randint(3)];cv2.fillPoly(im,[b],col,cv2.LINE_AA);cv2.fillPoly(mk,[b],255,cv2.LINE_AA)
+for _ in range(420):
+    r_=abs(rp.normal(0,.22));t=rp.rand()*6.28;cx,cy=560+r_*512*np.cos(t),470+r_*512*np.sin(t)
+    if 20<cx<1004 and 20<cy<1004: a_=rp.rand()*180;v=rp.uniform(.4,1);cv2.ellipse(im,(int(cx),int(cy)),(6,3),a_,0,360,(120*v,140*v,150*v),-1,cv2.LINE_AA);cv2.ellipse(mk,(int(cx),int(cy)),(6,3),a_,0,360,235,-1,cv2.LINE_AA)
+pon(7,im,mk/255.)
 # pintura gastada: el dibujo del desgaste sale del propio grano del asfalto
 g=cv2.cvtColor(a,cv2.COLOR_BGR2GRAY).astype('f4');g=(g-cv2.GaussianBlur(g,(0,0),25));g/=g.std()
 for j in range(4):

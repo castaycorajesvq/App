@@ -2,7 +2,7 @@ import * as T from 'three';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export const U={t:{value:0},camP:{value:V(0,0,0)},mir:{value:0},res:{value:new T.Vector2(1,1)},ref:{value:null},refOn:{value:0},fogC:{value:new T.Color(.012,.014,.022)},fogK:{value:.006},dP:{value:Array.from({length:6},()=>V(0,-99,0))},dC:{value:Array.from({length:6},()=>V(0,0,0))},lmR:{value:8},tarj:{value:0},amb:{value:new T.Color(.17,.21,.30)},suel:{value:new T.Color(.10,.085,.08)},exc:{value:0}};
 export async function gz(u){ const r=await fetch(u); if(!r.ok) throw Error(u+' '+r.status); if(!('DecompressionStream' in self)) throw Error('navegador antiguo'); return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
-export const LUCES=`uniform vec3 dP[6];uniform vec3 dC[6];vec3 dyn(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 l=dP[i]-p;float d2=dot(l,l);float w=max(0.,1.-d2/900.);s+=dC[i]*(max(dot(n,l)/sqrt(d2+.01),0.)*.8+.2)*w*w/(d2+1.5);}return s;}`;
+export const LUCES=`uniform vec3 dP[6];uniform vec3 dC[6];vec3 dyn(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 l=dP[i]-p;float d2=dot(l,l);float w=max(0.,1.-d2/330.);s+=dC[i]*(max(dot(n,l)/sqrt(d2+.01),0.)*.8+.2)*w*w/(d2+3.6);}return s;}`;
 export const NIEBLA=`uniform vec3 fogC;uniform float fogK;vec3 nie(vec3 c,float d){return mix(c,fogC,1.-exp(-d*fogK));}`;
 export function lee(buf){ const dv=new DataView(buf),n=dv.getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))); return {J,b:4+n,buf}; }
 const half=T.DataUtils.fromHalfFloat;
@@ -38,7 +38,7 @@ function material(m,k,tx,env){
    float m3=texture(tR,wp.xz*.021+.17).r,m4=texture(tR,wp.zx*.13).r;a*=(.70+1.1*m3)*(.88+.45*m4);
    #endif
    #ifdef MOS
-   a*=1.25;
+   a*=1.25*vec3(1.,.90,.80);
    #endif
    a*=vc;vec3 l=texture(tL,ul).rgb;l=l*l*lmR;
    #ifdef TUN
@@ -58,14 +58,16 @@ function material(m,k,tx,env){
    #endif
    vec3 c;
    #ifdef CES
-   vec2 g=wp.xz-vec2(0.,-234.5);float f1=smoothstep(-.06,.06,sin((g.y/5.25+.0)*3.14159)),f2=smoothstep(-.05,.05,sin(g.x/5.67*3.14159));float fr=mix(f1,1.-f1,f2*.55);a=texture(tC,g*.35).rgb*mix(.80,1.16,fr);a*=mix(.88,1.10,texture(tR,g*.03).r*2.);if(abs(g.x)>36.||abs(g.y)>55.)a*=vec3(.95,.86,1.);
-   float w=.07+d*.0009;vec2 A=abs(g);float ln=0.;
+   vec2 g=wp.xz-vec2(0.,-234.5);float f1=smoothstep(-.06,.06,sin((g.y/5.25+.0)*3.14159)),f2=smoothstep(-.05,.05,sin(g.x/5.67*3.14159));float fr=mix(f1,1.-f1,f2*.55);{vec3 t1=texture(tC,g*.35).rgb,t2=texture(tC,g*.083).rgb;a=mix(t1,vec3(dot(t2,vec3(.33)))*vec3(.62,1.25,.42),smoothstep(6.,45.,d)*.85);}a*=mix(.84,1.13,fr);a*=mix(.88,1.10,texture(tR,g*.03).r*2.);if(abs(g.x)>36.||abs(g.y)>55.)a*=vec3(.95,.86,1.);
+   vec2 fw=fwidth(g);float wx=max(.06,.62*fw.x),wy=max(.06,.62*fw.y),w=max(.06,.40*length(fw));vec2 A=abs(g);float ln=0.;
    #define LI(x) (1.-smoothstep(w*.8,w*1.5,abs(x)))
-   bool en=A.x<34.1&&A.y<52.6;if(en){ln=max(LI(A.x-34.),LI(A.y-52.5));ln=max(ln,LI(g.y));ln=max(ln,LI(length(g)-9.15));ln=max(ln,1.-smoothstep(.12,.2,length(g)));
-    if(A.y>36.){if(A.x<20.2)ln=max(ln,LI(A.y-36.));if(A.y>35.9)ln=max(ln,LI(A.x-20.16));}
-    if(A.y>47.){if(A.x<9.2)ln=max(ln,LI(A.y-47.));ln=max(ln,LI(A.x-9.16));}
+   #define LX(x) (1.-smoothstep(wx*.8,wx*1.5,abs(x)))
+   #define LY(x) (1.-smoothstep(wy*.8,wy*1.5,abs(x)))
+   bool en=A.x<34.1&&A.y<52.6;if(en){ln=max(LX(A.x-34.),LY(A.y-52.5));ln=max(ln,LY(g.y));ln=max(ln,LI(length(g)-9.15));ln=max(ln,1.-smoothstep(.12,.2,length(g)));
+    if(A.y>36.-wy*1.5){if(A.x<20.2)ln=max(ln,LY(A.y-36.));if(A.y>36.)ln=max(ln,LX(A.x-20.16));}
+    if(A.y>47.-wy*1.5){if(A.x<9.2)ln=max(ln,LY(A.y-47.));ln=max(ln,LX(A.x-9.16));}
     float r=length(vec2(A.x,A.y-41.5));if(A.y<36.)ln=max(ln,LI(r-9.15));ln=max(ln,1.-smoothstep(.12,.2,r));}
-   a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,.80)*vec3(1.55,1.12,.62);c=mix(a*1.75,vec3(.85),ln*.9)*l*1.1;
+   a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,.42)*vec3(1.28,1.18,.52);c=mix(a*1.42,vec3(.80),ln*.92)*l*1.1;
    #else
    vec3 L=l*(1.+.5*dot(N2-N,vec3(.3,.7,.4)))+dyn(wp,N2);c=a*L;
    #endif
@@ -120,7 +122,7 @@ export function gente(G,luzEn,tx){
    vec3 giro(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
    void main(){float f=fract(iA.z)*${FR}.;float f0=floor(f),f1=mod(f0+1.,${FR}.),k=f-f0;float b=(iA.x*${NA}.+iA.y)*${FR}.;vec3 p=position,nn=normal,q=vec3(0.),g=vec3(0.);float W=0.;
     for(int i=0;i<NW;i++){float w=we[i];if(w<.01)continue;W+=w;int c=int(jo[i])*2;vec4 a0=F(c,b+f0),a1=F(c,b+f1);if(dot(a0,a1)<0.)a1=-a1;vec4 r=normalize(mix(a0,a1,k));vec3 t=mix(F(c+1,b+f0).xyz,F(c+1,b+f1).xyz,k)*4.;q+=w*(giro(r,p)+t);g+=w*giro(r,nn);}
-    q/=W;q*=iA.w;if(mt>1.5&&iK.x<.5)q=vec3(0.,-50.,0.);float c=cos(iP.w),s=sin(iP.w);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);wp=R*q+iP.xyz;n=R*normalize(g+vec3(0.,1e-5,0.));rp=position;m=mt;u=tu;ca=iA.x;c1=iC1;c2=iC2;vl=iL;vk=iK;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
+    q/=W;q*=iA.w;if(mt>1.5){}if(mt>1.5&&iK.x<.5)q=vec3(0.,-50.,0.);float c=cos(iP.w),s=sin(iP.w);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);wp=R*q+iP.xyz;n=R*normalize(g+vec3(0.,1e-5,0.));rp=position;m=mt;u=tu;ca=iA.x;c1=iC1;c2=iC2;vl=iL;vk=iK;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
    fragmentShader:`precision highp float;precision highp sampler2DArray;in vec3 n,wp,rp;in vec2 u;flat in float m,ca;flat in vec4 c1,c2,vk;in vec4 vl;out vec4 o;uniform vec3 camP,amb,suel;uniform float mir,imp;uniform sampler2D tD;uniform sampler2DArray tG;${LUCES}${NIEBLA}
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
    void main(){vec3 N=normalize(n),V=normalize(camP-wp);if(imp>.5)V=vec3(0.,0.,1.);if(dot(N,V)<0.)N=normalize(N-1.2*dot(N,V)*V);vec3 a;float sp=.10,H=c2.w;vec2 r=vec2(rp.x/H,rp.y/H);
@@ -146,15 +148,15 @@ export function gente(G,luzEn,tx){
     const M=new T.Mesh(g,mats[L]); M.frustumCulled=false; grupo.add(M); lotes.push({M,g,at,n:0,mx:MX[L],k,L}); }));
   // sombra de contacto
   const sg=new T.InstancedBufferGeometry(); sg.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,0,1,1,0,1,1,0,-1,-1,0,-1]),3)); sg.setIndex([0,1,2,0,2,3]); const sp=new T.InstancedBufferAttribute(new Float32Array(420*4),4); sg.setAttribute('iP',sp); sg.instanceCount=0;
-  const som=new T.Mesh(sg,new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{mir:U.mir},transparent:true,depthWrite:false,vertexShader:`in vec4 iP;out vec2 q;void main(){q=position.xz;gl_Position=projectionMatrix*viewMatrix*vec4(iP.xyz+vec3(position.x*.48,.02,position.z*.48),1.);}`,fragmentShader:`precision mediump float;in vec2 q;out vec4 o;uniform float mir;void main(){if(mir>.5)discard;float r=length(q);o=vec4(0.,0.,0.,.62*pow(max(1.-r,0.),1.3));}`})); som.frustumCulled=false; som.renderOrder=2; grupo.add(som);
+  const sd=new T.InstancedBufferAttribute(new Float32Array(420*4),4); sg.setAttribute('iD',sd); sd.setUsage(T.DynamicDrawUsage); const som=new T.Mesh(sg,new T.ShaderMaterial({glslVersion:T.GLSL3,side:T.DoubleSide,uniforms:{mir:U.mir},transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,vertexShader:`in vec4 iP,iD;out vec2 q;flat out float f;void main(){vec2 d=iD.xy,s=vec2(-d.y,d.x);q=vec2(position.x*.62,mix(-.62,1.95,position.z*.5+.5));f=iD.z;vec2 w=d*q.y+s*q.x;gl_Position=projectionMatrix*viewMatrix*vec4(iP.xyz+vec3(w.x,.012,w.y),1.);}`,fragmentShader:`precision mediump float;in vec2 q;flat in float f;out vec4 o;uniform float mir;void main(){if(mir>.5)discard;float c=length(q*vec2(1./.40,1./.34)),h=.66*pow(max(1.-c*.72,0.),1.15)+.30*(1.-smoothstep(.2,1.,c));float y=max(q.y,0.)/1.8,an=.17+.10*y;float l=(1.-smoothstep(an*.35,an*1.7,abs(q.x)))*smoothstep(-.12,.12,q.y)*(1.-smoothstep(.15,1.,y))*.62*f;o=vec4(.010,.008,.012,1.-(1.-min(h,.86))*(1.-l));}`})); som.frustumCulled=false; som.renderOrder=2; grupo.add(som);
   // lejanos: figuras planas sacadas de las mismas personas (andan, saltan y miran a donde toca)
   const NL=900,fg=new T.InstancedBufferGeometry(); fg.setAttribute('position',new T.BufferAttribute(new Float32Array([-.575,0,0,.575,0,0,.575,2.3,0,-.575,2.3,0]),3)); fg.setIndex([0,1,2,0,2,3]); const fa={}; for(const a of ['iP','iQ','iL']){ fa[a]=new T.InstancedBufferAttribute(new Float32Array(NL*4),4); fa[a].setUsage(T.DynamicDrawUsage); fg.setAttribute(a,fa[a]); } fg.instanceCount=0; const fm=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...U,tC:{value:null}},vertexShader:`in vec4 iP,iQ,iL;out vec2 u;out vec3 lz,w;uniform vec3 camP;uniform float mir;void main(){vec3 p=iP.xyz;vec2 v=normalize(camP.xz-p.xz);float fr=dot(v,vec2(sin(iP.w),cos(iP.w))),la=dot(vec2(v.y,-v.x),vec2(sin(iP.w),cos(iP.w)));vec2 q=position.xy;p.xz+=vec2(v.y,-v.x)*q.x;p.y+=q.y;float f=iQ.y;if(fr<0.)f+=1.;u=vec2((iQ.x+q.x/1.15+.5)/16.,(f+q.y/2.3)/8.);float I=iL.w;vec3 c=mix(vec3(1.,.74,.48),vec3(.92,.97,1.),step(9.,I));if(I>9.)I-=10.;lz=c*I*.62+vec3(.02,.025,.04);w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
    fragmentShader:`precision highp float;in vec2 u;in vec3 lz,w;out vec4 o;uniform sampler2D tC;uniform vec3 camP;${LUCES}${NIEBLA}void main(){vec4 c=texture(tC,u);if(c.a<.42)discard;vec3 a=c.rgb/max(c.a,.01);o=vec4(nie(a*(lz+dyn(w,vec3(0.,.3,0.))),length(camP-w)),1.);}`}); const FM=new T.Mesh(fg,fm); FM.frustumCulled=false; grupo.add(FM);
   const alturas=tipos.map(t=>t.h);
   function pinta(L,cam,dir,lejos=75,cerca=13,medio=99,tg=9){ const dl=Math.hypot(dir.x,dir.z)||1,ux=dir.x/dl,uz=dir.z/dl; for(const l of lotes) l.n=0; let ns=0,nl=0;
     for(const p of L){ if(p.ocu) continue; const dx=p.x-cam.x,dz=p.z-cam.z,d=Math.hypot(dx,dz); if((d>lejos&&!p.jug)||d<.55) continue; if(d>2){ const f=dx*ux+dz*uz; if(f<-.4||Math.abs(dx*uz-dz*ux)>f*tg+1.3) continue; } if(d>medio&&!p.jug&&p.co!==undefined){ if(nl>=NL) continue; const i=nl++*4; fa.iP.array.set([p.x,p.y+(p.a>3?Math.abs(Math.sin(p.f*12.57))*.10:0),p.z,p.r],i); fa.iQ.array.set([p.co,p.a<2?(p.f*2%1<.5?4:6):p.a>3?2:0,0,0],i); fa.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); continue; } let l=lotes[p.k*2+(d<cerca?0:1)]; if(l.n>=l.mx) l=lotes[p.k*2+1]; if(l.n>=l.mx) continue; const i=l.n++*4,a=l.at;
-      a.iP.array.set([p.x,p.y,p.z,p.r],i); { if(p.va===undefined){ p.va=(p.f*97|0)%4; p.g=p.f; p.fp=p.f; } const V_=VAR[p.a],ro=p.fila??(p.a===0&&p.cor2?9:(p.ben||p.bd)&&p.a===5?5:V_[p.va%V_.length]),df=((p.f-p.fp)%1+1)%1; p.fp=p.f; p.g=(p.g+df*RIT[ro])%1; a.iA.array.set([p.k,ro,p.fila===undefined?p.g:p.f,p.e],i); } a.iC1.array.set(p.c1,i); a.iC2.array.set([p.c2[0],p.c2[1],p.c2[2],alturas[p.k]],i); a.iK.array.set(p.ro_,i); a.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); if(ns<420&&d<40) sp.array.set([p.x,p.y,p.z,0],ns++*4); }
-    for(const l of lotes){ l.g.instanceCount=l.n; l.M.visible=l.n>0; if(l.n) for(const a in l.at){ l.at[a].clearUpdateRanges(); l.at[a].addUpdateRange(0,l.n*4); l.at[a].needsUpdate=true; } } fg.instanceCount=nl; FM.visible=nl>0&&!!fm.uniforms.tC.value; if(nl) for(const a in fa){ fa[a].clearUpdateRanges(); fa[a].addUpdateRange(0,nl*4); fa[a].needsUpdate=true; } sg.instanceCount=ns; som.visible=ns>0; sp.needsUpdate=true; }
+      a.iP.array.set([p.x,p.y,p.z,p.r],i); { if(p.va===undefined){ p.va=(p.f*97|0)%4; p.g=p.f; p.fp=p.f; } const V_=VAR[p.a],ro=p.fila??(p.a===0&&p.cor2?9:(p.ben||p.bd)&&p.a===5?5:V_[p.va%V_.length]),df=((p.f-p.fp)%1+1)%1; p.fp=p.f; p.g=(p.g+df*RIT[ro])%1; a.iA.array.set([p.k,ro,p.fila===undefined?p.g:p.f,p.e],i); } a.iC1.array.set(p.c1,i); a.iC2.array.set([p.c2[0],p.c2[1],p.c2[2],alturas[p.k]],i); a.iK.array.set(p.ro_,i); a.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); if(ns<420&&d<46){ const q=p.l,h=Math.hypot(q[0],q[2])||1,k=Math.min(1,h/(Math.abs(q[1])*.6+h+.01)); sd.array.set([-q[0]/h,-q[2]/h,q[3]>9?.25:k*Math.min(1,q[3]*.9),0],ns*4); sp.array.set([p.x,p.y,p.z,0],ns++*4); } }
+    for(const l of lotes){ l.g.instanceCount=l.n; l.M.visible=l.n>0; if(l.n) for(const a in l.at){ l.at[a].clearUpdateRanges(); l.at[a].addUpdateRange(0,l.n*4); l.at[a].needsUpdate=true; } } fg.instanceCount=nl; FM.visible=nl>0&&!!fm.uniforms.tC.value; if(nl) for(const a in fa){ fa[a].clearUpdateRanges(); fa[a].addUpdateRange(0,nl*4); fa[a].needsUpdate=true; } sg.instanceCount=ns; som.visible=ns>0; sp.needsUpdate=sd.needsUpdate=true; }
   return {grupo,pinta,lotes,mats,alturas,lejanos:fm,som,FM};
 }
 /* ---------- revelado: resplandor, exposición, grano ---------- */

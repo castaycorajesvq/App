@@ -39,8 +39,8 @@ def hueco(L,m,c,U0,U1,V0,V1,u0,u1,v0,v1,cel,atlas='ventanas',pr=.2,emi=1.0,o=0,c
     r=L.r;r(m,U0,U1,V0,v0,o,c=c);r(m,U0,U1,v1,V1,o,c=c);r(m,U0,u0,v0,v1,o,c=c);r(m,u1,U1,v0,v1,o,c=c)
     P=L.P;g=L.g;a,b=o,o-pr
     g.Q('revoco',[P(u0,v0,a),P(u0,v0,b),P(u0,v1,b),P(u0,v1,a)],None,cr,k=.6);g.Q('revoco',[P(u1,v0,b),P(u1,v0,a),P(u1,v1,a),P(u1,v1,b)],None,cr,k=.6);g.Q('revoco',[P(u0,v1,b),P(u1,v1,b),P(u1,v1,a),P(u0,v1,a)],None,cr,k=.6);g.Q('revoco',[P(u0,v0,a),P(u1,v0,a),P(u1,v0,b),P(u0,v0,b)],None,cr,k=.6)
-    if atlas=='ventanas': q=random.uniform(9,22)*emi if cel%4 else 0;r('ventanas',u0,u1,v0,v1,b,cv(cel),(1,1,1),(q,q,q),.5)
-    else: q=6.5*{2:1.0,3:.85,5:.85,6:.62,7:.75,1:.0}.get(cel,0);r('bajos',u0,u1,v0,v1,b,celda(cel,4,2,.001),(1,1,1),(q,q,q),.6)
+    if atlas=='ventanas': q=random.choice([5,8,12,16,21])*random.uniform(.8,1.2)*emi if cel%4 else 0;tq=random.choice([(1,1,1),(1,.93,.82),(1.02,.88,.70),(.92,1,1.08)]);r('ventanas',u0,u1,v0,v1,b,cv(cel),(1,1,1),tuple(q*t for t in tq),.5)
+    else: q=4.6*{2:1.0,3:.62,5:.85,6:.75,7:.80,1:.0}.get(cel,0);r('bajos',u0,u1,v0,v1,b,celda(cel,4,2,.001),(1,1,1),(q,q,q),.6)
 TOL=[(.05,.20,.10),(.30,.035,.05),(.52,.40,.24),(.08,.12,.22),(.38,.36,.33)]
 def toldo(L,a,b,v,sal,caida,c,ray=False):
     P=L.P;g=L.g;n=max(1,int((b-a)/.28)) if ray else 1
@@ -82,7 +82,7 @@ def lados(L,m,col,w,H,fondo=13,lad=(0,1)):
     for u,s in((0,0),(w,1)):
         if s not in lad: continue
         q=[P(u,0,-fondo),P(u,0,0),P(u,H+.9,0),P(u,H+.9,-fondo)];L.g.Q(m,q if not s else [q[1],q[0],q[3],q[2]],None,col,k=.35)
-def edificio(g,O,n,w,pl,est,bajos=None,luces=.55,emi=1.0,det=True,lad=(0,1)):
+def edificio(g,O,n,w,pl,est,bajos=None,luces=.40,emi=1.0,det=True,lad=(0,1)):
     L=Loc(g,O,n);m,col=est;hb=4.0;hp=3.05;nb=max(2,int(round(w/3.3)));bw=w/nb;H=hb+pl*hp
     zoc=(.62,.58,.54)
     if bajos is not None:
@@ -104,12 +104,16 @@ def edificio(g,O,n,w,pl,est,bajos=None,luces=.55,emi=1.0,det=True,lad=(0,1)):
             if bal:
                 BAL.append([round(float(q),2) for q in L.P(a+bw/2,v+.1,.5)]+[int(L.n[0])])
                 L.caja('hormigon',a+.18,a+bw-.18,v-.10,v+.10,0,1.0,c=(.85,.83,.80),k=.7)
-                cr=(.10,.10,.11) if m=='ladrillo' else(.75,.74,.72)
+                cr=(.11,.11,.115) if m=='ladrillo' or m=='crema' else(.17,.165,.155)
                 L.caja('liso',a+.2,a+bw-.2,v+1.02,v+1.08,.93,.99,c=cr,k=.4)
                 nn=int((bw-.4)/.15)
                 for i in range(nn+1): u=a+.2+(bw-.4)*i/nn;L.r('liso',u-.012,u+.012,v+.1,v+1.03,.96,c=cr,k=.25)
                 for u,s in((a+.2,1),(a+bw-.2,-1)):
                     for i in range(6): o=.08+.88*i/6;q=[L.P(u,v+.1,o),L.P(u,v+.1,o+.024),L.P(u,v+1.03,o+.024),L.P(u,v+1.03,o)];g.Q('liso',q,None,cr,k=.2);g.Q('liso',q[::-1],None,cr,k=.2)
+                if random.random()<.45:
+                    for i in range(random.randint(1,3)):
+                        q=L.P(a+.45+random.random()*(bw-.9),0,.80);g.cil('liso',q[0],q[2],v+.10,v+.32,.075,.105,8,(.36,.13,.06),k=.3)
+                        for w_ in range(7): t_=random.random()*6.28;rr_=random.uniform(.10,.24);yy=v+.32+random.uniform(.10,.38);cc=random.choice([(.06,.13,.04),(.09,.17,.05),(.05,.10,.045)]);ta=(math.cos(t_),math.sin(t_));pp=[(q[0],v+.30,q[2]),(q[0]+ta[0]*rr_-ta[1]*.05,(v+.32+yy)/2,q[2]+ta[1]*rr_*.6+ta[0]*.05),(q[0]+ta[0]*rr_,yy,q[2]+ta[1]*rr_),(q[0]+ta[0]*rr_+ta[1]*.05,(v+.32+yy)/2,q[2]+ta[1]*rr_*.6-ta[0]*.05)];g.Q('liso',pp,None,cc,k=.15);g.Q('liso',pp[::-1],None,cc,k=.15)
                 x=random.random()
                 if x<.42: toldo(L,a+.3,a+bw-.3,v+2.58,random.choice([1.0,1.15,.55]),random.choice([.75,1.0,.35]),tc,ray)
                 elif x<.60: # bandera o bufanda colgada
@@ -118,12 +122,12 @@ def edificio(g,O,n,w,pl,est,bajos=None,luces=.55,emi=1.0,det=True,lad=(0,1)):
                 elif x<.74: aire(L,a+.75,v+.14,.12)
             else:
                 L.caja('hormigon',a+bw/2-.85,a+bw/2+.85,v+.92,v+1.0,0,.12,c=(.8,.78,.75),k=.5)
-                if det and random.random()<.38: aire(L,a+bw/2,v+.26)
+                if det and random.random()<.24: aire(L,a+bw/2+random.uniform(-.42,.42),v+random.choice([.20,.26,.30]))
     L.caja('hormigon',-.05,w+.05,H,H+.9,-.3,.12,c=(.72,.68,.64),k=.7);azotea(L,w,H,det)
     if det: # bajante
         L.caja('liso',.08,.18,.2,H,.01,.11,c=(.5,.5,.5),k=.3)
     return H
-def bloque(g,O,n,w,pl,est,bajos,luces=.5,emi=1.0,det=True,lad=(0,1)):
+def bloque(g,O,n,w,pl,est,bajos,luces=.38,emi=1.0,det=True,lad=(0,1)):
     '''bloque de 1987: ladrillo visto, terrazas corridas metidas en la fachada, cantos de forjado claros'''
     L=Loc(g,O,n);m,col=est;hb=4.0;hp=3.0;nb=max(3,int(round(w/3.6)));bw=w/nb;H=hb+pl*hp;P=L.P;zoc=(.62,.58,.54);lados(L,m,col,w,H,lad=lad);pr=1.35
     ub=np.linspace(0,w,len(bajos)+1)
@@ -218,19 +222,24 @@ def mundo():
     # bar "El Voladizo": local abierto
     L=Loc(A,(X,0,zb),(-1,0,0));w=wb;cz=(.93,.90,.82)
     for a,b in((0,.4),(5.5,5.8),(11.2,11.5),(w-.4,w)): L.caja('hormigon',a,b,0,4,-.3,.02,c=(.5,.42,.36),k=.7)
-    L.r('liso',0,w,3.15,4,.03,c=(.10,.045,.03));L.r('rotulos',2.2,w-2.2,3.22,3.92,.06,[(.0,1-2/8),(1,1-2/8),(1,1-1/8),(.0,1-1/8)],(0,0,0),(1.6,1.0,.45));L.caja('liso',0,w,3.1,3.16,0,1.5,c=(.35,.05,.06));L.caja('liso',0,w,0,.02,-.3,0,c=(.4,.36,.32))
+    L.r('liso',0,w,3.15,4,.03,c=(.10,.045,.03));L.caja('liso',.0,w,3.02,3.80,1.47,1.53,c=(.05,.02,.018),k=.4);L.caja('liso',.0,w,3.0,3.05,1.45,1.56,c=(.35,.05,.06),k=.3);L.r('rotulos',3.2,w-3.2,3.12,3.72,1.545,[(.0,1-2/8),(1,1-2/8),(1,1-1/8),(.0,1-1/8)],(0,0,0),(1.6,1.0,.45));L.caja('liso',0,w,3.1,3.16,0,1.5,c=(.35,.05,.06));L.caja('liso',0,w,0,.02,-.3,0,c=(.4,.36,.32))
     pr=-6;P=L.P
-    A.Q('acera',[P(0,.03,-.3),P(w,.03,-.3),P(w,.03,pr),P(0,.03,pr)],None,(1.2,1.0,.8));L.r('liso',0,w,0,1.3,pr,c=(.10,.22,.42));L.r('revoco',0,w,1.3,3.2,pr,c=cz);L.caja('liso',0,w,1.28,1.36,pr,pr+.04,c=(.8,.6,.2))
+    A.Q('acera',[P(0,.03,-.3),P(w,.03,-.3),P(w,.03,pr),P(0,.03,pr)],None,(1.2,1.0,.8));[L.r('liso',i*.2+.004,i*.2+.196,j*.2+.004,j*.2+.196,pr+.004,c=((.10,.20,.40) if (i+j)%2 else (.66,.64,.58)),k=.12) for i in range(int(w/.2)) for j in range(1,7)];L.r('liso',0,w,0,1.3,pr,c=(.42,.40,.36));L.r('revoco',0,w,1.3,3.2,pr,c=cz);L.caja('liso',0,w,1.28,1.36,pr,pr+.04,c=(.8,.6,.2))
     A.Q('revoco',[P(0,3.2,pr),P(w,3.2,pr),P(w,3.2,0),P(0,3.2,0)],None,(.9,.86,.8));e_=.06;[A.Q('revoco',q[::-1],None,cz) for q in([P(e_,0,pr),P(e_,0,0),P(e_,3.2,0),P(e_,3.2,pr)],[P(w-e_,0,0),P(w-e_,0,pr),P(w-e_,3.2,pr),P(w-e_,3.2,0)])]
     L.caja('liso',1.5,w-3,0,1.08,pr+1.6,pr+2.2,c=(.30,.15,.07));L.caja('liso',1.4,w-2.9,1.08,1.14,pr+1.5,pr+2.35,c=(.65,.63,.6))
     for y in(1.65,2.1,2.55):
         L.caja('liso',2,w-3.5,y-.03,y,pr,pr+.28,c=(.28,.14,.07),k=.4)
         for i in range(46):
-            u=2.1+i*(w-5.8)/46;h=random.uniform(.2,.32);c=random.choice([(.5,.2,.05),(.1,.25,.08),(.6,.5,.15),(.35,.04,.04),(.7,.68,.6)]);L.caja('liso',u,u+.075,y,y+h,pr+.08,pr+.16,c=c,e=tuple(v*.35 for v in c),k=.22,sin='bt')
-    for i in range(9): u=2.6+i*1.25;q=P(u,2.9,pr+1.7);A.cil('liso',q[0],q[2],2.28,2.62,.10,.13,6,(.22,.07,.04),k=.3);A.cil('liso',q[0],q[2],2.62,2.9,.13,.05,6,(.24,.09,.05),k=.3)
+            u=2.1+i*(w-5.8)/46;h=random.uniform(.2,.32);c=random.choice([(.16,.06,.02),(.03,.09,.035),(.30,.20,.05),(.12,.015,.015),(.34,.33,.30),(.05,.05,.055)]);u+=random.uniform(-.012,.012);q=P(u+.037,0,pr+.12);r_=random.uniform(.030,.042);A.cil('liso',q[0],q[2],y,y+h*.62,r_,r_,8,c,k=.2);A.cil('liso',q[0],q[2],y+h*.62,y+h*.74,r_,.013,8,c,k=.1);A.cil('liso',q[0],q[2],y+h*.74,y+h,.013,.014,6,random.choice([c,(.5,.38,.12),(.4,.03,.03)]),True,k=.1);A.cil('liso',q[0],q[2],y+h*.16,y+h*.44,r_+.002,r_+.002,8,random.choice([(.62,.58,.48),(.5,.42,.2),(.42,.06,.06)]),k=.1)
+    for i in range(9): u=2.6+i*1.25;q=P(u,2.9,pr+1.7);[A.cil('liso',q[0],q[2],2.24+a_,2.24+b_,r0_,r1_,12,(.15,.045,.022),k=.35) for a_,b_,r0_,r1_ in((0,.05,.03,.075),(.05,.16,.075,.105),(.16,.28,.105,.10),(.28,.42,.10,.055),(.42,.62,.055,.028))];A.cil('liso',q[0],q[2],2.86,3.2,.004,.004,4,(.1,.1,.1),k=.1)
     for u in(2.5,6,9.5,13,15.5):
         for o in(-1.2,-3.4): q=P(u,3.05,o);A.cil('liso',q[0],q[2],2.95,3.2,.14,.03,8,(.1,.1,.1),k=.3);A.Q('liso',[P(u-.12,2.94,o-.12),P(u+.12,2.94,o-.12),P(u+.12,2.94,o+.12),P(u-.12,2.94,o+.12)],None,(1,1,1),(34,24,13),k=.4);LAM.append((*P(u,2.8,o),30,(1,.74,.42)))
-    L.r('liso',6.4,8.6,1.75,2.95,pr+.05,c=(.02,.02,.02),e=(.25,.75,.3)) # tele
+    L.caja('liso',6.5,8.3,1.86,2.92,pr+.30,pr+.36,c=(.02,.02,.02));L.r('liso',6.55,8.25,1.91,2.87,pr+.365,c=(.02,.02,.02),e=(.10,.34,.09))
+    for i in range(6): L.r('liso',6.55+i*.283,6.55+i*.283+.142,1.91,2.45,pr+.367,c=(.02,.02,.02),e=(.13,.42,.12),k=.2)
+    L.r('liso',6.55,8.25,2.45,2.87,pr+.368,c=(.02,.02,.02),e=(.30,.10,.10),k=.3);L.r('liso',6.62,7.25,2.76,2.83,pr+.37,c=(.02,.02,.02),e=(1.4,1.3,1.2),k=.2);L.r('liso',7.38,7.40,1.91,2.45,pr+.37,c=(.02,.02,.02),e=(.8,.9,.8),k=.2)
+    L.caja('liso',9.4,10.7,1.7,2.75,pr,pr+.04,c=(.28,.15,.07));L.r('liso',9.46,10.64,1.76,2.69,pr+.045,c=(.025,.03,.028))
+    for i in range(8): L.r('liso',9.56,9.56+random.uniform(.45,.75),2.56-i*.10,2.585-i*.10,pr+.05,c=(.75,.74,.70),e=(.25,.25,.24),k=.2);L.r('liso',10.38,10.54,2.56-i*.10,2.585-i*.10,pr+.05,c=(.85,.75,.30),e=(.25,.22,.1),k=.2)
+    for u in(5.2,9.6): q=P(u,0,pr+2.0);A.cil('liso',q[0],q[2],1.14,1.56,.035,.030,10,(.62,.50,.20),k=.4);L.caja('liso',u-.18,u+.18,1.50,1.58,pr+1.96,pr+2.05,c=(.62,.50,.20),k=.4);[L.caja('liso',u+d_-.012,u+d_+.012,1.56,1.72,pr+2.03,pr+2.06,c=(.5,.03,.04),k=.2) for d_ in(-.12,0,.12)]
     BAR=[]
     for u,o in((2.4,1.5),(5.2,2.6),(8.2,1.4),(10.8,3.0),(13.6,1.7),(15.6,3.2),(4,4.6),(8.6,5.0)):
         q=P(u,0,o);y=.14 if q[0]>5 else 0;A.cil('liso',q[0],q[2],y,y+.50,.255,.315,18,(.20,.095,.04),k=.8);A.cil('liso',q[0],q[2],y+.50,y+1.02,.315,.265,18,(.20,.095,.04),k=.8);[A.cil('liso',q[0],q[2],y+w,y+w+.05,.30+.012*(w>.2 and w<.8),.30+.012*(w>.2 and w<.8),18,(.10,.10,.10),k=.3) for w in(.12,.36,.64,.88)];A.cil('liso',q[0],q[2],y+1.02,y+1.065,.38,.38,24,(.30,.15,.06),True,k=1.5);BAR.append([float(q[0]),y+1.07,float(q[2])])
@@ -266,6 +275,17 @@ def mundo():
     B.Q('losa',[(-W,.14,ZT),(W,.14,ZT),(W,.14,-132),(-W,.14,-132)],None,(1,1,1),k=.95)
     for z,n,wa,wb in((ZA,-1,-W,-5),(ZA,-1,5,W),(ZB,1,-W,W)): q=[(wa,0,z),(wb,0,z),(wb,.14,z),(wa,.14,z)];B.Q('hormigon',q if n>0 else [q[1],q[0],q[3],q[2]],None,(1.2,1.2,1.2),k=.5);B.Q('hormigon',[(wa,.142,z+(0 if n<0 else -.0)),(wb,.142,z),(wb,.142,z-.15*n),(wa,.142,z-.15*n)] if n<0 else [(wa,.142,z),(wb,.142,z),(wb,.142,z-.15),(wa,.142,z-.15)],None,(1.35,1.35,1.35),k=.5)
     for q_ in(-1,1): q=[(q_*5,0,ZV),(q_*5,0,ZA),(q_*5,.14,ZA),(q_*5,.14,ZV)];B.Q('hormigon',q if q_>0 else q[::-1],None,(1.2,1.2,1.2),k=.7);a,b=sorted((q_*5,q_*5.15));B.Q('hormigon',[(a,.142,ZV),(b,.142,ZV),(b,.142,ZA),(a,.142,ZA)],None,(1.35,1.35,1.35),k=.5)
+    rl=random.Random(5)
+    def vaso_(g,x,y,z):
+        t=rl.random()*6.28;c=rl.choice([(.72,.70,.66),(.72,.70,.66),(.55,.05,.06),(.45,.42,.20)]);n=8;dx,dz=math.cos(t),math.sin(t)
+        for i in range(n):
+            a0,a1=i/n*6.283,(i+1)/n*6.283;P_=lambda a,r,u:(x+dx*u-dz*r*math.cos(a),y+.036+r*math.sin(a),z+dz*u+dx*r*math.cos(a));q=[P_(a0,.026,0),P_(a1,.026,0),P_(a1,.036,.105),P_(a0,.036,.105)];g.Q('liso',q,None,c,k=.1);g.Q('liso',q[::-1],None,c,k=.1)
+    for i in range(60):
+        sg=rl.choice([-1,1]);e_=rl.random()<.6;x_=sg*(rl.uniform(4.35,4.9) if e_ else rl.uniform(5.3,7.7));vaso_(A,x_,0 if e_ else .14,rl.uniform(-92,10))
+    for i in range(90): x_=rl.uniform(-34,34);z_=rl.uniform(-130,-107.3);vaso_(B,x_,.14 if (z_<-115.2 or -6.2<x_<9.4) else .13,z_)
+    for i in range(44): sg=rl.choice([-1,1]);x_=sg*rl.uniform(3.2,4.7);z_=rl.uniform(-92,12);w_=rl.uniform(.35,.7);CAL(A,7,x_-w_,x_+w_,z_-w_,z_+w_)
+    for i in range(26): sg=rl.choice([-1,1]);x_=sg*rl.uniform(5.7,7.4);z_=rl.uniform(-92,10);w_=rl.uniform(.35,.7);CAL(A,7,x_-w_,x_+w_,z_-w_,z_+w_,.144)
+    for i in range(60): x_=rl.uniform(-30,30);z_=rl.uniform(-130,-116);w_=rl.uniform(.4,.9);B.Q('calca',[(x_-w_,.144,z_+w_),(x_+w_,.144,z_+w_),(x_+w_,.144,z_-w_),(x_-w_,.144,z_-w_)],celda(7,4,4,.004),(1,1,1),k=.03)
     B_=lambda i,x0,x1,z0,z1,y=.004,c=(1,1,1): B.Q('calca',[(x0,y,z1),(x1,y,z1),(x1,y,z0),(x0,y,z0)],celda(i,4,4,.004),c,k=.03)
     for i in range(26):
         x=-W+3+i*7.2
@@ -282,14 +302,14 @@ def mundo():
     for s in(-1,1):
         x=s*X
         for q,(w,p,e,b) in enumerate(((24,7,LAD3,[2,6,5,3]) if s>0 else (24,7,LADR,[7,6,2,0]),(25,7,LAD2,[1,6,4,7]),(24,7,LADR,[5,6,3,2]))):
-            if s>0: bloque(B,(x+w,0,ZV),(0,0,-1),w,p,e,b,.5,det=q==0,lad=(0,) if q==0 else (0,1));x+=w
-            else: bloque(B,(x-0,0,ZV),(0,0,-1),w,p,e,b,.5,det=q==0,lad=(1,) if q==0 else (0,1));x-=w
+            if s>0: bloque(B,(x+w,0,ZV),(0,0,-1),w,p,e,b,.38,det=q==0,lad=(0,) if q==0 else (0,1));x+=w
+            else: bloque(B,(x-0,0,ZV),(0,0,-1),w,p,e,b,.38,det=q==0,lad=(1,) if q==0 else (0,1));x-=w
         # cierre de los extremos: manzanas al otro lado de las calles laterales, con su arbolado
         zz=0
         for q,(w,p,e,t) in enumerate(((22,7,LAD2,1),(26,8,BLA,0),(24,7,LADR,1),(26,9,LAD3,1),(24,7,CRE,0))):
             f=bloque if t else edificio;D=W+14
-            if s<0: f(B,(-D,0,-80-zz),(1,0,0),w,p,e,[2,6,5],.5,det=False)
-            else: f(B,(D,0,-80-zz-w),(-1,0,0),w,p,e,[3,6,7],.5,det=False)
+            if s<0: f(B,(-D,0,-80-zz),(1,0,0),w,p,e,[2,6,5],.36,det=False)
+            else: f(B,(D,0,-80-zz-w),(-1,0,0),w,p,e,[3,6,7],.36,det=False)
             zz+=w
         a,b=sorted((s*W,s*(W+9)));B.Q('asfalto',[(a,0,-70),(b,0,-70),(b,0,-204),(a,0,-204)],k=.3);a,b=sorted((s*(W+9),s*(W+14)));B.Q('acera',[(a,.14,-70),(b,.14,-70),(b,.14,-204),(a,.14,-204)],k=.3)
         a,b=sorted((s*62,s*W));B.Q('losa',[(a,.139,-132),(b,.139,-132),(b,.139,-204),(a,.139,-204)],k=.3)
@@ -365,9 +385,9 @@ def mundo():
     izq=[(-11.7,14.8,0),(-8.9,14.8,1),(-11.7,12.95,2),(-8.9,12.95,3),(-11.7,11.1,4),(-8.9,11.1,5),(-11.7,9.2,6),(-8.9,9.2,7)];der=[(9.2,14.6,9),(9.2,12.75,11),(9.2,10.85,13),(9.2,9.0,15),(9.2,7.1,8),(12.0,14.65,10),(12.0,12.8,12),(12.0,10.9,14),(12.0,9.0,16)]
     for u,y,i in izq+der:
         x=u+9.5;y+=Y0;cu,cv=i%8/8+1/16,1-(1024+i//8*256+128)/2048;rr=.80
-        for k in range(20):
-            a0,a1,am=[(k+q)/20*6.28318 for q in(0,1,.5)];p=lambda a,r=rr,o=.98:(x+r*math.cos(a),y+r*math.sin(a),-132+o);t=lambda a,r=.0515:(cu+r*math.cos(a),cv+r*math.sin(a))
-            B.Q('mosaico',[(x,y,-131.02),p(a0),p(am),p(a1)],[(cu,cv),t(a0),t(am),t(a1)],k=.8);q=cel(3,1);B.Q('mosaico',[p(a0),p(a0,rr,.45),p(a1,rr,.45),p(a1)],sub(q,.2,.4,.5,.6),(1.15,1,1),k=.4)
+        for k in range(32):
+            a0,a1,am=[(k+q)/32*6.28318 for q in(0,1,.5)];p=lambda a,r=rr,o=.98:(x+r*math.cos(a),y+r*math.sin(a),-132+o);t=lambda a,r=.0515:(cu+r*math.cos(a),cv+r*math.sin(a))
+            B.Q('mosaico',[(x,y,-131.02),p(a0),p(am),p(a1)],[(cu,cv),t(a0),t(am),t(a1)],k=.8);B.Q('liso',[p(a0),p(a0,rr,.45),p(a1,rr,.45),p(a1)],None,(.50,.035,.045),k=.3)
     # torres de cubierta (celosía con tirantes) sobre la fachada
     def torre(x0,x1,y1,n=5):
         G1=(.40,.40,.41)
@@ -415,9 +435,12 @@ def mundo():
         for i in range(15):
             u=x-1.68+i*.225;p,q=RB[(i*3+int(x>0))%5];lz=z+.93+.02*(i%3);n=13;h=random.uniform(.080,.092)
             for j in range(n):
-                c=(p if j%2 else q) if j<4 or j>8 else p;yy=2.36-j*h;B.Q('revoco',[(u,yy-h,lz+.012*math.sin(j*.9+i)),(u+.165,yy-h,lz-.010*math.sin(j*.9+i)),(u+.165,yy,lz-.010*math.sin(j*.9-.9+i)),(u,yy,lz+.012*math.sin(j*.9-.9+i))],None,c,k=.6)
+                c=(p if j%2 else q) if j<4 or j>8 else p;yy=2.36-j*h;B.Q('revoco',[(u,yy-h,lz+.012*math.sin(j*.9+i)),(u+.165,yy-h,lz-.010*math.sin(j*.9+i)),(u+.165,yy,lz-.010*math.sin(j*.9-.9+i)),(u,yy,lz+.012*math.sin(j*.9-.9+i))],None,c,k=.02)
             for f in range(6): B.Q('revoco',[(u+f*.028,2.36-n*h-.085,lz),(u+f*.028+.012,2.36-n*h-.085,lz),(u+f*.028+.016,2.36-n*h,lz),(u+f*.028,2.36-n*h,lz)],None,q,k=.2)
-        for i in range(14): B.box('liso',x-1.6+i*.23,x-1.44+i*.23,.95,1.02+.05*(i%3),z-.3,z+.4,[(.8,.05,.07),(.9,.88,.85),(.1,.09,.09)][i%3],'b',k=.4)
+        for i in range(11):
+            p,q=RB[(i*2+1)%5];u=x-1.62+i*.30;nn=random.randint(2,5)
+            for t in range(nn): B.box('revoco',u,u+.25,.95+t*.035,.982+t*.035,z-.25+.01*(t%2),z+.42,p if t%2 else q,'b',k=.08)
+            for w_ in range(3): B.Q('revoco',[(u,.984+(nn-1)*.035,z+.30-w_*.2),(u+.25,.984+(nn-1)*.035,z+.30-w_*.2),(u+.25,.984+(nn-1)*.035,z+.20-w_*.2),(u,.984+(nn-1)*.035,z+.20-w_*.2)],None,q if (nn-1)%2 else p,k=.05)
         B.Q('liso',[(x-1.2,2.4,z-.15),(x+1.2,2.4,z-.15),(x+1.2,2.4,z+.15),(x-1.2,2.4,z+.15)],None,(1,1,1),(22,18,13),k=.5);LAM.append((x,2.3,z+.2,70,(1,.85,.62)));PU.append([x,z])
     # ---------- C · tornos, pasillo y escalera (d de 132 a 166)
     gris=(.95,.93,.9);x0,x1=-11,11;gx=[-5.6,3]
@@ -427,20 +450,23 @@ def mundo():
     for a,b in((x0,P1[0]),(P1[1],x1)): C.Q('hormigon',[(a,1.2,-140),(b,1.2,-140),(b,3.6,-140),(a,3.6,-140)],None,gris);C.Q('hormigon',[(a,0,-140),(b,0,-140),(b,1.2,-140),(a,1.2,-140)],None,(.72,.06,.08))
     C.Q('hormigon',[(P1[0],3.0,-140),(P1[1],3.0,-140),(P1[1],3.6,-140),(P1[0],3.6,-140)],None,gris);C.Q('rotulos',[(P1[0]-1,3.05,-139.95),(P1[1]+1,3.05,-139.95),(P1[1]+1,3.55,-139.95),(P1[0]-1,3.55,-139.95)],[(.06,1-8/8),(.94,1-8/8),(.94,1-7/8),(.06,1-7/8)],(0,0,0),(1.4,1.4,1.4))
     for x in gx:
-        for s in(-1,1): C.box('liso',x+s*.62-.13,x+s*.62+.13,.14,1.12,-134.9,-133.5,(.62,.63,.65),'b',k=.7);C.Q('liso',[(x+s*.62-.09,1.125,-133.7),(x+s*.62+.09,1.125,-133.7),(x+s*.62+.09,1.125,-133.9),(x+s*.62-.09,1.125,-133.9)],None,(1,1,1),(.2,2.2,.5) if s>0 else(2.2,.2,.2),k=.4)
+        for s in(-1,1): C.box('liso',x+s*.62-.13,x+s*.62+.13,.14,1.12,-134.9,-133.5,(.30,.31,.33),'b',k=.7);C.box('liso',x+s*.62-.10,x+s*.62+.10,1.12,1.30,-133.62,-133.50,(.05,.05,.055),'b',k=.4);C.Q('liso',[(x+s*.62-.07,1.15,-133.495),(x+s*.62+.07,1.15,-133.495),(x+s*.62+.07,1.27,-133.495),(x+s*.62-.07,1.27,-133.495)],None,(1,1,1),(.15,1.7,.40) if s>0 else (.10,.35,1.5),k=.4);[C.box('liso',x+s*.62-s*(.13+.0),x+s*.62-s*.55,y_-.016,y_+.016,-134.25+d_-.016,-134.25+d_+.016,(.55,.56,.58),k=.3) if s<0 else C.box('liso',x+.62-.55,x+.62-.13,y_-.016,y_+.016,-134.25+d_-.016,-134.25+d_+.016,(.55,.56,.58),k=.3) for y_,d_ in((.98,0),(.72,.12),(.72,-.12))];C.Q('liso',[(x+s*.62-.09,1.125,-133.7),(x+s*.62+.09,1.125,-133.7),(x+s*.62+.09,1.125,-133.9),(x+s*.62-.09,1.125,-133.9)],None,(1,1,1),(.2,2.2,.5) if s>0 else(2.2,.2,.2),k=.4)
         C.Q('liso',[(x-1.2,3.58,-135.6),(x+1.2,3.58,-135.6),(x+1.2,3.58,-135.4),(x-1.2,3.58,-135.4)],None,(1,1,1),(20,22,24),k=.6)
     a,b=P1;h=3.0;zz=-160
     C.Q('hormigon',[(a,.14,-140),(b,.14,-140),(b,.14,zz),(a,.14,zz)],None,(.7,.68,.66));C.Q('hormigon',[(a,h,zz),(b,h,zz),(b,h,-140),(a,h,-140)],None,(.8,.78,.76))
     for s,x in((0,a),(1,b)):
         for y0_,y1_,c in((.0,1.2,(.72,.06,.08)),(1.2,1.32,(.95,.93,.9)),(1.32,h,(.72,.70,.67))): q=[(x,y0_,-140),(x,y0_,zz),(x,y1_,zz),(x,y1_,-140)];C.Q('hormigon',q if s==0 else q[::-1],None,c)
-    for i,zl in enumerate((-143,-149,-155.5)): e=(13,15,16) if i!=1 else(2,2.4,2.6);C.box('liso',2.4,3.6,h-.09,h,zl-.08,zl+.08,(1,1,1),'t',e,k=.5)
+    for i,zl in enumerate((-143,-149,-155.5)): e=(13,15,16) if i!=1 else(2,2.4,2.6);C.box('liso',2.30,3.70,h-.05,h,zl-.13,zl+.13,(.55,.55,.56),'t',k=.4);C.box('liso',2.4,3.6,h-.10,h-.05,zl-.045,zl+.045,(1,1,1),'t',tuple(v*1.5 for v in e),k=.5)
     for y,r in((2.8,.05),(2.62,.035)): C.box('liso',b-.16-r,b-.16+r,y-r,y+r,zz,-140,(.45,.44,.42),k=.4)
+    for zc,cl_ in((-144.5,(.75,.10,.12)),(-147.2,(.80,.78,.72)),(-152.4,(.78,.60,.12))):
+        for w_,(c_,o_) in enumerate(((cl_,.012),((.12,.11,.11),.016))): y0_,y1p=(1.55,2.35) if w_==0 else (1.62,1.86);q=[(a+o_,y0_,zc),(a+o_,y0_,zc-.6+.08*w_),(a+o_,y1p,zc-.6+.08*w_),(a+o_,y1p,zc-.08*w_*0)];C.Q('liso',q,None,c_,k=.5)
+    C.cil('liso',b-.16,-141.4,.95,1.42,.075,.075,12,(.62,.02,.03),True,k=.6);C.cil('liso',b-.16,-141.4,1.42,1.52,.03,.02,8,(.05,.05,.05),True,k=.4);C.Q('liso',[(b-.012,1.65,-141.55),(b-.012,1.65,-141.25),(b-.012,1.90,-141.25),(b-.012,1.90,-141.55)],None,(.75,.03,.04),k=.4)
     N=26;ze=-166.5;y1_=4.6
     for i in range(N):
         za=zz+(ze-zz)*i/N;zb_=zz+(ze-zz)*(i+1)/N;ya=.14+(y1_-.14)*i/N;yb=.14+(y1_-.14)*(i+1)/N
-        C.Q('hormigon',[(a,ya,za),(b,ya,za),(b,yb,za),(a,yb,za)],None,(.75,.73,.70),k=.7);C.Q('hormigon',[(a,yb,za),(b,yb,za),(b,yb,zb_),(a,yb,zb_)],None,(.66,.64,.62),k=.7);C.Q('liso',[(a,yb+.003,za),(b,yb+.003,za),(b,yb+.003,za-.04),(a,yb+.003,za-.04)],None,(.26,.21,.05),k=.3)
+        C.Q('hormigon',[(a,ya,za),(b,ya,za),(b,yb,za),(a,yb,za)],None,(.75,.73,.70),k=.7);C.Q('hormigon',[(a,yb,za),(b,yb,za),(b,yb,zb_),(a,yb,zb_)],None,(.66,.64,.62),k=.7);C.Q('liso',[(a,yb+.006,za+.004),(b,yb+.006,za+.004),(b,yb+.006,za-.045),(a,yb+.006,za-.045)],None,(.42,.32,.05),(.05,.038,.004),k=.3);C.Q('liso',[(a,yb-.035,za+.004),(b,yb-.035,za+.004),(b,yb+.006,za+.004),(a,yb+.006,za+.004)],None,(.42,.32,.05),(.04,.03,.003),k=.3)
     for s,x in((0,a),(1,b)):
-        q=[(x,0,zz),(x,y1_,ze),(x,8.2,ze),(x,h,zz)];C.Q('hormigon',q if s==0 else q[::-1],None,(.7,.68,.65));xx=x+(.08 if s==0 else -.08);C.box('liso',xx-.02,xx+.02,1.0,1.05,zz-.02,zz,(.6,.6,.6),k=.2)
+        q=[(x,0,zz),(x,y1_,ze),(x,8.2,ze),(x,h,zz)];C.Q('hormigon',q if s==0 else q[::-1],None,(.7,.68,.65));xx=x+(.08 if s==0 else -.08);PA=[(xx-.022,1.04,zz),(xx+.022,1.04,zz),(xx+.022,1.085,zz),(xx-.022,1.085,zz)];dy_=y1_-.14;PB=[(p_[0],p_[1]+dy_,ze) for p_ in PA];[C.Q('liso',[PA[u_],PA[(u_+1)%4],PB[(u_+1)%4],PB[u_]] if v_ else [PA[(u_+1)%4],PA[u_],PB[u_],PB[(u_+1)%4]],None,(.40,.40,.41),k=.3) for u_ in range(4) for v_ in(1,)];[C.box('liso',xx-.012-(.05 if s==0 else 0),xx+.012+(.05 if s else 0),1.0+dy_*t_,1.03+dy_*t_,zz+(ze-zz)*t_-.015,zz+(ze-zz)*t_+.015,(.40,.40,.41),k=.2) for t_ in(.04,.28,.52,.76,.97)]
     C.Q('hormigon',[(a,7.6,ze),(b,7.6,ze),(b,h,zz),(a,h,zz)],None,(.6,.58,.56))
     return A,B,C,{'mesas':BAR,'arboles':ARB,'farolas':[[round(float(q),2) for q in f[:4]]+list(f[4]) for f in FAR],'puestos':PU,'bar':[zb,wb]}
 def empaqueta(g,S,mx=60):

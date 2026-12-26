@@ -55,7 +55,7 @@ def rama(o,esp,var):
             for i in range(1,6):
                 for s in(-1,1):
                     if R()<.12: continue
-                    am=R()<(.22,.5,.12,.35)[var];b=random.choice(AM if am else PL);l=(.17 if am else .165)*(.75+.5*R());br=.55+.5*R()
+                    am=R()<(.07,.20,.04,.11)[var];b=random.choice(AM if am else PL);l=(.17 if am else .165)*(.75+.5*R());br=.55+.5*R()
                     c=(br*1.05,br*.78,br*.40) if am else (br*.62,br*.60,br*.55);G(mam if am else mpl).hoja(P[i]+Vector((0,0,.02*R())),rot(az-1.5708+s*(.5+.9*R()),-.25+.5*R()-.2,(R()-.5)*1.0),l,b,c)
         elif esp=='na':
             for i in range(1,6):
