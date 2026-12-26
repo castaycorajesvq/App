@@ -1,7 +1,7 @@
 /* Hoy en Nervión: titulares de los medios y el tuit del día. Todo sale solo de noticias.json (rama «datos»), que rehace hoy/recoge.py. */
 (function(){
 'use strict';
-const V=document.getElementById('v-hoy'); if(!V||window.CYC_PUB) return;
+const V=document.getElementById('v-hoy'); if(!V) return; const COMPLETO=!window.CYC_PUB; // la sección es para todos; el artículo entero dentro de la web, solo con código
 const N='https://raw.githubusercontent.com/castaycorajesvq/App/datos/noticias.json';
 let D=null,T=0,mas=false,tuit=null,pidiendo=false;
 const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),url=u=>/^https?:\/\//.test(u)?e(u):'#';
@@ -70,14 +70,14 @@ function limpia(h){ const d=new DOMParser().parseFromString(h,'text/html'),b=[];
 async function trae(f){ let b=[]; try{ const u=new URL(f.l); if(!CASA[u.hostname]) throw 0; const c=new AbortController(),t=setTimeout(()=>c.abort(),12000); const r=await j(u.origin+'/wp-json/wp/v2/posts?_fields=content&slug='+encodeURIComponent(decodeURIComponent(u.pathname.split('/').filter(Boolean).pop())),{credentials:'omit',referrerPolicy:'strict-origin-when-cross-origin',signal:c.signal}); clearTimeout(t); b=limpia(r[0].content.rendered); }catch(x){}
  if(b.length) TX[f.i]=b; const c=FI.querySelector('[data-tx="'+f.i+'"]'); if(!c) return; c.innerHTML=texto(b,f); if(!b.length){ const a=FI.querySelector('.fi-l'); a.classList.remove('ori'); a.textContent='Seguir leyendo en '+f.m; } }
 function ficha(id){
- const k=D?D.temas.findIndex(s=>s.id===id):-1; if(k<0) return false; const s=D.temas[k],f=s.f.find(x=>x.c)||(s.f[0].d?s.f[0]:mejor(s)),o=s.f.filter(x=>x!==f),sig=D.temas.slice(k+1,k+4),fo=k<5?k:[0,3,4][k%3];
+ const k=D?D.temas.findIndex(s=>s.id===id):-1; if(k<0) return false; const s=D.temas[k],f=COMPLETO&&s.f.find(x=>x.c)||(s.f[0].d?s.f[0]:mejor(s)),en=COMPLETO&&f.c,o=s.f.filter(x=>x!==f),sig=D.temas.slice(k+1,k+4),fo=k<5?k:[0,3,4][k%3];
  FI.innerHTML='<div class="fi-b"><button type="button" class="fi-x" data-cierra><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hoy en Nervión</button></div>'
   +'<div class="fi-f" style="background-image:url(hoy/f/'+JUEGO()+fo+'.webp)"></div>'
-  +'<div class="fi-c"><p class="fi-m"><b>'+e(f.m)+'</b> '+hace(f.h)+'</p><h2 id="fi-t" tabindex="-1">'+e(f.t)+'</h2>'+(firma(f)?'<p class="fi-a">'+firma(f)+'</p>':'')+(f.c?'<div class="fi-tx" data-tx="'+e(f.i)+'">'+(TX[f.i]?texto(TX[f.i],f):'<div class="skel"></div>'.repeat(7))+'</div>':(f.d?'<p class="fi-d">'+e(f.d)+'</p>':''))
-  +'<a class="fi-l'+(f.c?' ori':'')+'" href="'+url(f.l)+'" target="_blank" rel="noopener">'+(f.c?'Ver el original en ':'Seguir leyendo en ')+e(f.m)+'</a>'+cajaLector()
+  +'<div class="fi-c"><p class="fi-m"><b>'+e(f.m)+'</b> '+hace(f.h)+'</p><h2 id="fi-t" tabindex="-1">'+e(f.t)+'</h2>'+(firma(f)?'<p class="fi-a">'+firma(f)+'</p>':'')+(en?'<div class="fi-tx" data-tx="'+e(f.i)+'">'+(TX[f.i]?texto(TX[f.i],f):'<div class="skel"></div>'.repeat(7))+'</div>':(f.d?'<p class="fi-d">'+e(f.d)+'</p>':''))
+  +'<a class="fi-l'+(en?' ori':'')+'" href="'+url(f.l)+'" target="_blank" rel="noopener">'+(en?'Ver el original en ':'Seguir leyendo en ')+e(f.m)+'</a>'+cajaLector()
   +(o.length?'<h3>Así lo cuentan los demás</h3>'+o.map(x=>'<a class="fi-o" href="'+url(x.l)+'" target="_blank" rel="noopener"><small>'+e(x.m)+(x.n?' · '+x.n+' min':'')+'</small><b>'+e(x.t)+'</b>'+(x.d?'<span>'+e(x.d)+'</span>':'')+'</a>').join(''):'')
   +(sig.length?'<h3>Siguiente noticia</h3>'+sig.map(x=>'<button type="button" class="fi-s" data-ir="'+e(x.id)+'"><b>'+e(x.t)+'</b><small>'+hace(x.h)+' en '+(x.n>1?x.n+' medios':e(x.f[0].m))+'</small></button>').join(''):'')+'</div>';
- if(f.c&&!TX[f.i]) trae(f); return true; }
+ if(en&&!TX[f.i]) trae(f); return true; }
 function abre(id){ if(!ficha(id)) return false; const nueva=!FI.open; abierta=id; if(nueva){ history.pushState({ficha:id},''); document.documentElement.classList.add('leyendo'); FI.showModal(); } FI.scrollTop=0; document.getElementById('fi-t').focus({preventScroll:true}); return true; }
 function cierra(){ if(!FI.open) return; FI.close(); document.documentElement.classList.remove('leyendo'); const a=V.querySelector('[data-n="'+abierta+'"] a'); abierta=null; if(a) a.focus({preventScroll:true}); }
 const vuelve=()=>{ if(history.state&&history.state.ficha) history.back(); else cierra(); };

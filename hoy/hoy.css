@@ -1,5 +1,4 @@
 /* Hoy en Nervión: cada noticia es un cartel; al bajar, el siguiente tapa al anterior */
-.pub .nav .ho{display:none}
 #v-hoy{padding-top:14px}
 .hc{position:relative}
 .hc article{--f:#fff;--t:#d7261e;position:sticky;top:10px;height:clamp(430px,calc(100svh - 100px),760px);margin-bottom:14px;border-radius:26px;overflow:hidden;background:var(--f);color:var(--t);display:flex;flex-direction:column;padding:20px 18px 18px;transform-origin:50% 0;will-change:transform;box-shadow:0 -10px 30px -18px #0009}
