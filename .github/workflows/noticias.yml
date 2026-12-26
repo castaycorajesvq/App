@@ -2,16 +2,19 @@ name: Hoy en Nervión
 on:
   schedule: [{cron: '13,43 * * * *'}]
   workflow_dispatch:
+  issues: {types: [opened, closed, reopened, edited]}      # tuits que comparte el dueño (tuit.html)
   push: {branches: [main], paths: ['hoy/recoge.py', '.github/workflows/noticias.yml']}
-permissions: {contents: write}
-concurrency: {group: noticias, cancel-in-progress: true}
+permissions: {contents: write, issues: write}
 jobs:
   recoge:
+    if: github.event_name != 'issues' || github.event.issue.author_association == 'OWNER'
+    concurrency: {group: noticias, cancel-in-progress: true}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
           mkdir -p /tmp/d; git fetch -q origin datos && git show FETCH_HEAD:noticias.json > /tmp/antes.json || true
           python3 hoy/recoge.py /tmp/d/noticias.json /tmp/antes.json
       - name: Guarda en la rama datos

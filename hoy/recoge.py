@@ -71,13 +71,14 @@ def mira(l):
     z=re.search(r'<article\b.*?</article>',w,re.S);n=sum(len(re.sub('<[^>]+>',' ',q).split()) for q in re.findall(r'<p\b[^>]*>(.*?)</p>',z[0] if z else w,re.S))
     a=re.sub(r'\s+',' ',html.unescape(autor(w))).strip()
     return dict(v=2,x=list(d.values())[:6],d=corta(meta(w,'og:description','description','twitter:description')),a=a if 3<len(a)<50 and not re.search(r'https?:|@|^admin',a,re.I) else '',n=max(1,round(n/220)) if 90<n<4000 else 0)
-def existe(u,i):
+def existe(u,i,todo=False):
     # servicio oficial de X para incrustar: confirma que el tuit sigue publicado y dice de quién es
     try:
         j=json.load(urllib.request.urlopen(urllib.request.Request('https://publish.twitter.com/oembed?omit_script=1&dnt=true&url=https://twitter.com/%s/status/%s'%(u,i),headers={'User-Agent':UA}),timeout=15))
         m=re.search(r'<p[^>]*>(.*?)</p>',j.get('html',''),re.S)
         x=html.unescape(re.sub('<[^>]+>','',re.sub(r'<br\s*/?>','\n',m[1]))) if m else ''
         x=re.sub(r'\s*\n\s*','\n',re.sub(r'[^\S\n]+',' ',re.sub(r'(?:https?://|pic\.twitter\.com/|pic\.x\.com/)\S+','',x))).strip()
+        if todo: return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name',''))      # elegido por el dueño: vale en cualquier idioma y aunque sea solo foto o vídeo
         if not re.search(r'<p[^>]*lang="es"',j.get('html','')): return None      # solo en español
         return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name','')) if len(x)>=12 else None   # solo foto o vídeo: se pasa al siguiente
     except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None if getattr(e,'code',0) in(401,403,404,410) else 0   # 0 = X no contesta: no quiere decir que se haya borrado
@@ -127,6 +128,35 @@ def ficha(n,V):
     if len(d)<30 or re.search(r'function\(|[{}<>]',d) or d.lower().rstrip('.…')==n['t'].lower().rstrip('.…'): d=''
     a=v.get('a','');a='' if a.lower()==n['m'].lower() else a
     return dict(d=d,a=a,n=v.get('n',0))
+def gh(ruta,datos=None,metodo=None):
+    q=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+ruta,data=json.dumps(datos).encode() if datos else None,method=metodo,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':UA})
+    return json.load(urllib.request.urlopen(q,timeout=15))
+def elegidos(ah,antes):
+    # tuits que comparte el dueño: cada uno es un aviso abierto en GitHub por su cuenta. Los de cualquier otra persona no se miran. Duran 48 horas o hasta que cierre el aviso.
+    if not os.environ.get('GH_TOKEN'): return []
+    try: I=gh('/issues?state=open&sort=created&direction=desc&per_page=50&creator='+os.environ['GITHUB_REPOSITORY_OWNER'])
+    except Exception as e: print('avisos',type(e).__name__,getattr(e,'code',''));return [q for q in antes if q['p']>ah-48*3600]
+    T=[];ya=set();V={q['i']:q for q in antes}
+    def cierra(n,texto=None):
+        try:
+            if texto: gh('/issues/%d/comments'%n,dict(body=texto))
+            gh('/issues/%d'%n,dict(state='closed'),'PATCH')
+        except Exception as e: print('no se cierra',n,type(e).__name__,getattr(e,'code',''))
+    for s in I:
+        if 'pull_request' in s or s.get('author_association')!='OWNER': continue
+        m=TW.search((s.get('body') or '')+' '+s['title'])
+        if not m: continue                              # un aviso normal, sin tuit
+        n=s['number'];p=int(datetime.fromisoformat(s['created_at'].replace('Z','+00:00')).timestamp());u,i=m[1],m[2]
+        if p<ah-48*3600: cierra(n);continue
+        if i in ya: cierra(n);continue
+        a=existe(u,i,True)
+        if a is None: cierra(n,'X no deja mostrar este tuit: puede estar borrado o ser de una cuenta privada.');continue
+        if a==0:
+            if i not in V: continue                     # X no contesta: se vuelve a probar en la siguiente pasada
+            a={k:V[i][k] for k in 'uxa'}
+        ya.add(i)
+        if len(T)<5: T.append(dict(a,i=i,h=((int(i)>>22)+1288834974657)//1000,p=p,s=n))
+    print(len(T),'elegidos');return T
 def main(sal):
     ah=int(time.time());E=[];N=[];vis=set()
     with ThreadPoolExecutor(8) as p: R=list(p.map(baja,F))
@@ -182,7 +212,7 @@ def main(sal):
         nota=len(q['m'])*10+q['k']*3-(ah-q['h'])/3600*.55-min(12,max(0,adorno-2)*2)+(15 if re.search(r'sevill|nervi[oó]n|pizju[aá]n',a['x']+' '+a['a'],re.I) else 0)+(8 if a['u'].lower()=='sevillafc' else 0)
         print('  nota',round(nota,1),a['a'],a['x'][:90].replace('\n',' / '))
         if mejor is None or nota>mejor: mejor=nota;q.update(a);tu=q
-    json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu,visto=V),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
+    json.dump(dict(a=ah,temas=S[:40],canales=E,tuit=tu,tuits=elegidos(ah,P.get('tuits') or []),visto=V),open(sal,'w'),ensure_ascii=False,separators=(',',':'))
     for e in E: print(*e)
     for s in S[:12]: print(s['n'],s['t'],[q['m'] for q in s['f']])
 if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else 'noticias.json')
