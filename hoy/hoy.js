@@ -14,7 +14,7 @@ const cartel=(s,i)=>'<article class="c'+i+'" data-n="'+e(s.id)+'" data-t="'+e(s.
  +'<div class="cab">'+(i?'<span>'+hace(s.h)+'</span>':'<div><h2>Hoy en Nervión</h2><p>'+fecha()+'</p></div>')+'<span>'+(i?'':(Date.now()/1000-D.a>6*3600?'Sin novedades<br>desde ':'Actualizado<br>')+hace(D.a))+(i&&s.n>1?'Lo cuentan '+s.n+' medios':'')+'</span></div>'
  +'<h3><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a></h3>'
  +'<div class="pie">'+s.f.slice(0,4).map(f=>'<a href="'+url(f.l)+'" target="_blank" rel="noopener">'+e(f.m)+'</a>').join('')+'</div></article>';
-const cartelTuit=q=>'<article class="tu" data-t="'+e(q.x)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>El tuit del día</h2><span>'+hace(q.h)+'</span></div>'
+const cartelTuit=q=>'<article class="tu" data-t="'+e(q.x)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>'+(Date.now()/1000-q.h>216000?'El último tuit':'El tuit del día')+'</h2><span>'+hace(q.h)+'</span></div>'
  +'<p class="tx'+(q.x.length<70?' cor':q.x.length>170?' lar':'')+'">'+e(q.x)+'</p>'
  +'<div class="au"><p><b>'+e(q.a||q.u)+'</b>@'+e(q.u)+'</p><a href="'+url(tuit)+'" target="_blank" rel="noopener">Ver en X</a></div></article>';
 /* Titular de cartel: se prueban todos los repartos en líneas y se queda el que más llena la caja, con cada línea a todo el ancho */
@@ -90,7 +90,7 @@ async function carga(){
  if(pidiendo||(T>0&&Date.now()-T<3e5)) return; pidiendo=true; if(!D){ T=0; pinta(); }
  try{ const d=await j(N+'?t='+Math.floor(Date.now()/3e5)); if(!d.temas||!d.temas.length) throw 0; D=d; T=Date.now(); try{ localStorage.setItem('cycHoy',JSON.stringify(d)); }catch(x){} }
  catch(x){ if(!D) try{ D=JSON.parse(localStorage.getItem('cycHoy')); }catch(y){} T=D?0:-1; }
- pidiendo=false; const q=D&&D.tuit,n=q&&Date.now()/1000-q.h<216000&&/^\w{1,15}$/.test(q.u)&&/^\d+$/.test(q.i)&&q.x?'https://twitter.com/'+q.u+'/status/'+q.i:null;
+ pidiendo=false; const q=D&&D.tuit,n=q&&Date.now()/1000-q.h<1296000&&/^\w{1,15}$/.test(q.u)&&/^\d+$/.test(q.i)&&q.x?'https://twitter.com/'+q.u+'/status/'+q.i:null;
  tuit=n; pinta();
 }
 V.addEventListener('click',x=>{ if(x.target.closest('[data-mas]')){ mas=true; const y=scrollY; pinta(); scrollTo(0,y); return; } if(x.target.closest('[data-otra]')){ carga(); return; }

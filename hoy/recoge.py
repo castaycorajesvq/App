@@ -80,7 +80,7 @@ def existe(u,i):
         x=re.sub(r'\s*\n\s*','\n',re.sub(r'[^\S\n]+',' ',re.sub(r'(?:https?://|pic\.twitter\.com/|pic\.x\.com/)\S+','',x))).strip()
         if not re.search(r'<p[^>]*lang="es"',j.get('html','')): return None      # solo en español
         return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name','')) if len(x)>=12 else None   # solo foto o vídeo: se pasa al siguiente
-    except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None
+    except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None if getattr(e,'code',0) in(401,403,404,410) else 0   # 0 = X no contesta: no quiere decir que se haya borrado
 def baja(f,otra=True):
     m,u,solo=f
     try:
@@ -130,7 +130,7 @@ def ficha(n,V):
 def main(sal):
     ah=int(time.time());E=[];N=[];vis=set()
     with ThreadPoolExecutor(8) as p: R=list(p.map(baja,F))
-    V={};A={}
+    V={};A={};P={}
     try:
         P=json.load(open(sys.argv[2]));V={k:v for k,v in P.get('visto',{}).items() if isinstance(v,dict) and v.get('v')==2}
         for t in P.get('temas',[]):
@@ -162,14 +162,21 @@ def main(sal):
             if any(n['l']==q['l'] for q in s['f']):
                 for u,i in V.get(n['l'],{}).get('x',[]):
                     h=((int(i)>>22)+1288834974657)//1000            # la fecha va dentro del número del tuit
-                    if ah-48*3600<h<ah+900:
+                    if ah-14*86400<h<ah+900:
                         q=X.setdefault(i,dict(u=u,i=i,h=h,m=[],t=n['t'],l=n['l'],k=s['n']))
                         if n['m'] not in q['m']: q['m'].append(n['m'])
                         q['k']=max(q['k'],s['n'])
+    # manda lo de las últimas 48 horas; si en días flojos no hay nada, sigue el último bueno (hasta dos semanas), para que la tarjeta no desaparezca
+    q=P.get('tuit') or {}
+    if q.get('i') and q.get('x') and q['h']>ah-14*86400: X.setdefault(q['i'],q).update(x=q['x'],a=q.get('a',''),u=q['u'])
     C=sorted(X.values(),key=lambda q:-(len(q['m'])*10+q['k']*5-(ah-q['h'])/3600*.55));print(len(C),'tuits');[print(' ',q['u'],q['i'],q['m'],q['k'],round((ah-q['h'])/3600),q['t']) for q in C]
-    tu=None;mejor=None
-    for q in C[:12]:                                    # entre los que enlazan los medios, mejor uno limpio que uno lleno de adornos
+    tu=None;mejor=None;C=[q for q in C if q['h']>ah-48*3600][:12]+[None]+[q for q in C if q['h']<=ah-48*3600][:12]
+    for q in C:                                    # entre los que enlazan los medios, mejor uno limpio que uno lleno de adornos
+        if q is None:
+            if tu: break                                # hay uno reciente
+            continue
         a=existe(q['u'],q['i'])
+        if a==0 and q.get('x'): a=dict(u=q['u'],x=q['x'],a=q.get('a',''))
         if not a: continue
         adorno=len(re.findall(r'[#@]\w',a['x']))+sum(1 for c in a['x'] if ord(c)>0x2190 and unicodedata.category(c) in('So','Lu','Ll'))/2
         nota=len(q['m'])*10+q['k']*3-(ah-q['h'])/3600*.55-min(12,max(0,adorno-2)*2)+(15 if re.search(r'sevill|nervi[oó]n|pizju[aá]n',a['x']+' '+a['a'],re.I) else 0)+(8 if a['u'].lower()=='sevillafc' else 0)
