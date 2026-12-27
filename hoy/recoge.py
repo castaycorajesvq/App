@@ -78,9 +78,10 @@ def existe(u,i,todo=False):
         m=re.search(r'<p[^>]*>(.*?)</p>',j.get('html',''),re.S)
         x=html.unescape(re.sub('<[^>]+>','',re.sub(r'<br\s*/?>','\n',m[1]))) if m else ''
         x=re.sub(r'\s*\n\s*','\n',re.sub(r'[^\S\n]+',' ',re.sub(r'(?:https?://|pic\.twitter\.com/|pic\.x\.com/)\S+','',x))).strip()
-        if todo: return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name',''))      # elegido por el dueño: vale en cualquier idioma y aunque sea solo foto o vídeo
+        v=int(bool(re.search(r'pic\.(?:twitter|x)\.com/|/(?:video|photo)/1',j.get('html',''))))      # lleva foto o vídeo: la web enseña el tuit incrustado de X
+        if todo: return dict(v=v,u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name',''))      # elegido por el dueño: vale en cualquier idioma y aunque sea solo foto o vídeo
         if not re.search(r'<p[^>]*lang="es"',j.get('html','')): return None      # solo en español
-        return dict(u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name','')) if len(x)>=12 else None   # solo foto o vídeo: se pasa al siguiente
+        return dict(v=v,u=j.get('author_url','').rstrip('/').split('/')[-1],x=x,a=j.get('author_name','')) if len(x)>=12 else None   # solo foto o vídeo: se pasa al siguiente
     except Exception as e: print('tuit',u,i,type(e).__name__,getattr(e,'code',''));return None if getattr(e,'code',0) in(401,403,404,410) else 0   # 0 = X no contesta: no quiere decir que se haya borrado
 def baja(f,otra=True):
     m,u,solo=f
@@ -153,7 +154,7 @@ def elegidos(ah,antes):
         if a is None: cierra(n,'X no deja mostrar este tuit: puede estar borrado o ser de una cuenta privada.');continue
         if a==0:
             if i not in V: continue                     # X no contesta: se vuelve a probar en la siguiente pasada
-            a={k:V[i][k] for k in 'uxa'}
+            a={k:V[i].get(k,0) for k in 'uxav'}
         ya.add(i)
         if len(T)<5: T.append(dict(a,i=i,h=((int(i)>>22)+1288834974657)//1000,p=p,s=n))
     print(len(T),'elegidos');return T
@@ -206,7 +207,7 @@ def main(sal):
             if tu: break                                # hay uno reciente
             continue
         a=existe(q['u'],q['i'])
-        if a==0 and q.get('x'): a=dict(u=q['u'],x=q['x'],a=q.get('a',''))
+        if a==0 and q.get('x'): a=dict(u=q['u'],x=q['x'],a=q.get('a',''),v=q.get('v',0))
         if not a: continue
         adorno=len(re.findall(r'[#@]\w',a['x']))+sum(1 for c in a['x'] if ord(c)>0x2190 and unicodedata.category(c) in('So','Lu','Ll'))/2
         nota=len(q['m'])*10+q['k']*3-(ah-q['h'])/3600*.55-min(12,max(0,adorno-2)*2)+(15 if re.search(r'sevill|nervi[oó]n|pizju[aá]n',a['x']+' '+a['a'],re.I) else 0)+(8 if a['u'].lower()=='sevillafc' else 0)

@@ -3,7 +3,7 @@
 'use strict';
 const V=document.getElementById('v-hoy'); if(!V) return; const COMPLETO=!window.CYC_PUB; // la sección es para todos; el artículo entero dentro de la web, solo con código
 const N='https://raw.githubusercontent.com/castaycorajesvq/App/datos/noticias.json';
-let D=null,T=0,mas=false,tuits=[],pidiendo=false;
+let D=null,T=0,mas=false,tuits=[],pintado='',pidiendo=false;
 const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),url=u=>/^https?:\/\//.test(u)?e(u):'#';
 const hace=s=>{ const m=Math.max(0,Math.round((Date.now()/1000-s)/60)); return m<2?'ahora mismo':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':m<2880?'ayer':'hace '+Math.floor(m/1440)+' días'; };
 const li=s=>'<li data-n="'+e(s.id)+'"><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a><p>'+hace(s.h)+(s.n>1?', en '+s.n+' medios':', en '+e(s.f[0].m))+'</p></li>';
@@ -14,9 +14,13 @@ const cartel=(s,i)=>'<article class="c'+i+'" data-n="'+e(s.id)+'" data-t="'+e(s.
  +'<div class="cab">'+(i?'<span>'+hace(s.h)+'</span>':'<div><h2>Hoy en Nervión</h2><p>'+fecha()+'</p></div>')+'<span>'+(i?'':(Date.now()/1000-D.a>6*3600?'Sin novedades<br>desde ':'Actualizado<br>')+hace(D.a))+(i&&s.n>1?'Lo cuentan '+s.n+' medios':'')+'</span></div>'
  +'<h3><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a></h3>'
  +'<div class="pie">'+s.f.slice(0,4).map(f=>'<a href="'+url(f.l)+'" target="_blank" rel="noopener">'+e(f.m)+'</a>').join('')+'</div></article>';
-const cartelTuit=(q,i)=>'<article class="tu" data-t="'+e(q.x||q.i)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>'+(i?'Más en X':!q.p&&Date.now()/1000-q.h>216000?'El último tuit':'El tuit del día')+'</h2><span>'+hace(q.h)+'</span></div>'
+const cartelTuit=(q,i)=>'<article class="tu'+(q.v?' med" data-tw="'+q.i:'')+'" data-t="'+e(q.x||q.i)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>'+(i?'Más en X':!q.p&&Date.now()/1000-q.h>216000?'El último tuit':'El tuit del día')+'</h2><span>'+hace(q.h)+'</span></div>'
  +'<p class="tx'+(q.x.length<70?' cor':q.x.length>170?' lar':'')+'">'+e(q.x||'Foto o vídeo: míralo en X')+'</p>'
  +'<div class="au"><p><b>'+e(q.a||q.u)+'</b>@'+e(q.u)+'</p><a href="'+url('https://twitter.com/'+q.u+'/status/'+q.i)+'" target="_blank" rel="noopener">Ver en X</a></div></article>';
+/* Tuits con foto o vídeo: se enseña el propio tuit con el incrustado oficial de X. Si X no carga, se queda el texto. */
+let wx=null; const X=()=>wx||(wx=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://platform.twitter.com/widgets.js'; s.async=true; s.onload=()=>window.twttr&&twttr.ready?twttr.ready(ok):no(); s.onerror=()=>{ wx=null; no(); }; document.head.append(s); }));
+const incrusta=a=>{ const c=document.createElement('div'); c.className='px'; a.querySelector('.cab').after(c); X().then(t=>t.widgets.createTweet(a.dataset.tw,c,{theme:'dark',lang:'es',dnt:true,conversation:'none',align:'center'})).then(k=>{ if(k) a.classList.add('ya'); else c.remove(); }).catch(()=>c.remove()); };
+const cerca='IntersectionObserver' in window?new IntersectionObserver(l=>l.forEach(x=>{ if(x.isIntersecting){ cerca.unobserve(x.target); incrusta(x.target); } }),{rootMargin:'900px'}):null;
 /* Titular de cartel: se prueban todos los repartos en líneas y se queda el que más llena la caja, con cada línea a todo el ancho */
 const VACIA=/^(EL|LA|LOS|LAS|LO|UN|UNA|DE|DEL|AL|A|EN|Y|E|O|U|QUE|SE|SU|SUS|CON|POR|PARA|ES|HA|YA|NO|MÁS|SIN|SOBRE|ANTE|TRAS|COMO|LE|FC)$/;
 const cx=document.createElement('canvas').getContext('2d');
@@ -48,6 +52,7 @@ function pinta(){
   +(q.length?'<h2 class="hy-t">También hoy</h2>'+lista(q):'')+(!mas&&D.temas.length>13?'<button type="button" class="hy-b" data-mas>Ver todos los titulares</button>':'')
   +'<p class="hy-n">Arriba sale lo que cuentan más medios, y lo nuevo va desbancando a lo de ayer. Cada titular abre su ficha, y desde ella se lee el artículo en el medio que lo publica. Las imágenes son de castaycorajesvq.</p>';
  if(ojo&&!quieto.matches) V.querySelectorAll('.hc article').forEach(a=>{ if(!vistos.has(a.dataset.t)){ a.classList.add('pre'); } });
+ V.querySelectorAll('[data-tw]').forEach(a=>cerca?cerca.observe(a):incrusta(a));
  an=innerWidth; ajusta(); const F=document.fonts; const listo=()=>{ ajusta(); if(ojo) V.querySelectorAll('.hc .pre').forEach(a=>ojo.observe(a)); };
  F&&F.load?Promise.race([F.load('700 40px "Barlow Condensed"','AÁÑ'),new Promise(r=>setTimeout(r,1500))]).then(listo,listo):listo();
  if(F&&F.ready) F.ready.then(ajusta);
@@ -91,7 +96,7 @@ async function carga(){
  try{ const d=await j(N+'?t='+Math.floor(Date.now()/3e5)); if(!d.temas||!d.temas.length) throw 0; D=d; T=Date.now(); try{ localStorage.setItem('cycHoy',JSON.stringify(d)); }catch(x){} }
  catch(x){ if(!D) try{ D=JSON.parse(localStorage.getItem('cycHoy')); }catch(y){} T=D?0:-1; }
  pidiendo=false; const s=Date.now()/1000,bien=q=>q&&/^\w{1,15}$/.test(q.u)&&/^\d+$/.test(q.i)&&typeof q.x==='string',m=(D&&D.tuits||[]).filter(q=>bien(q)&&s-q.p<172800), a=D&&D.tuit;
- tuits=m.length?m:bien(a)&&a.x&&s-a.h<1296000?[a]:[]; pinta();      // primero, los que comparte el dueño; si no hay, el automático
+ tuits=m.length?m:bien(a)&&a.x&&s-a.h<1296000?[a]:[]; const cl=JSON.stringify([D&&D.a,T<0,tuits.map(q=>q.i)]); if(cl!==pintado&&!(pintado&&D&&document.activeElement&&document.activeElement.tagName==='IFRAME'&&V.contains(document.activeElement))){ pintado=cl; pinta(); }      // primero, los que comparte el dueño; si no hay, el automático
 }
 V.addEventListener('click',x=>{ if(x.target.closest('[data-mas]')){ mas=true; const y=scrollY; pinta(); scrollTo(0,y); return; } if(x.target.closest('[data-otra]')){ carga(); return; }
  const a=x.target.closest('h3 a,.hy-l a'),c=a&&a.closest('[data-n]'); if(c&&!x.metaKey&&!x.ctrlKey&&!x.shiftKey&&abre(c.dataset.n)) x.preventDefault(); });
