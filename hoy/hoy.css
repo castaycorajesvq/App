@@ -1,5 +1,14 @@
 /* Hoy en Nervión: cada noticia es un cartel; al bajar, el siguiente tapa al anterior */
 #v-hoy{padding-top:14px}
+/* tirar para actualizar */
+.hy-r{height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;transition:height .28s cubic-bezier(.2,.9,.3,1)}.hy-r.tira{transition:none}
+.hy-r:has(~#v-hoy[hidden]){display:none}
+.hy-r div{flex:none;text-align:center;opacity:var(--k,0)}
+.hy-r svg{display:block;width:104px;height:25px;margin:0 auto}
+.hy-r path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100 200;stroke-dashoffset:calc(100 - 100*var(--k,0))}
+.hy-r.busca path{stroke-dasharray:45 55;animation:hy-late .9s linear infinite}@keyframes hy-late{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.hy-r p{margin:4px 0 0;font:600 15px/1.3 Barlow,sans-serif;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.hy-r{transition:none}.hy-r.busca path{animation:none;stroke-dasharray:none}}
 .hc{position:relative}
 .hc article{--f:#fff;--t:#d7261e;position:sticky;top:10px;height:clamp(430px,calc(100svh - 100px),760px);margin-bottom:14px;border-radius:26px;overflow:hidden;background:var(--f);color:var(--t);display:flex;flex-direction:column;padding:20px 18px 18px;transform-origin:50% 0;will-change:transform;box-shadow:0 -10px 30px -18px #0009}
 body.gl .hc article{top:calc(var(--gh) + 6px)}
