@@ -14,7 +14,7 @@ function build(){
    '<div class="jg-banner">'+
     '<p class="jg-ribbon">CASTAYCORAJESVQ PRESENTA</p>'+
     '<h2 class="jg-logo">MINI<br>JUEGOS</h2>'+
-    '<p class="jg-subl">Edición Sevilla FC · '+(window.CYC_PUB?4:5)+' cartuchos</p>'+
+    '<p class="jg-subl">Edición Sevilla FC · '+(window.CYC_JEFE?5:4)+' cartuchos</p>'+
     '<span class="jg-sticker">NUEVO</span>'+
     '<p class="jg-press">▶︎ PRESS START</p>'+
    '</div>'+
@@ -31,7 +31,7 @@ function build(){
      '<span class="jg-card-d">Noche de derbi en Gol Norte, en 3D: la calle, la puerta 23 y la grada baja, levantadas sobre fotos reales.</span>'+
      '<span class="cyc-btn">SALIR DE CASA ▶︎</span>'+
     '</button>'+
-    (window.CYC_PUB?'':                          // Siete noches: solo con código de acceso
+    (!window.CYC_JEFE?'':                        // Siete noches: solo con el código superior
     '<button type="button" class="jg-card" data-game="siete">'+
      '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/siete-cover.jpg?v=1797933904" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">SIETE NOCHES</span>'+
@@ -62,7 +62,7 @@ function build(){
  const pa=root.querySelector('.jg-partido'); if(pa) pa.addEventListener('click',()=>{ location.href='juego/pizjuan/'; });
  root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ const g=window[GAMES[b.dataset.game]]; if(g){ if(window.CYCVisita) CYCVisita(b.dataset.game); g.open(); } }));
 }
-function show(){ build(); if(window.CYC_PUB) return; const f=()=>window.CYCSiete&&CYCSiete.prepara(); setTimeout(f,700); }   // el juego grande se va descargando mientras se mira la portada
+function show(){ build(); if(!window.CYC_JEFE) return; const f=()=>window.CYCSiete&&CYCSiete.prepara(); setTimeout(f,700); }   // el juego grande se va descargando mientras se mira la portada
 function hide(){ Object.values(GAMES).forEach(g=>{ if(window[g]) window[g].stop(); }); }
 window.CYCJuego={show,hide,showHub:build};
 if(location.hash==='#juegos') show();
