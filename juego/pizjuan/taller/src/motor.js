@@ -1,6 +1,6 @@
 import * as T from 'three';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-export const U={t:{value:0},camP:{value:V(0,0,0)},mir:{value:0},res:{value:new T.Vector2(1,1)},ref:{value:null},refOn:{value:0},fogC:{value:new T.Color(.012,.014,.022)},fogK:{value:.006},dP:{value:Array.from({length:6},()=>V(0,-99,0))},dC:{value:Array.from({length:6},()=>V(0,0,0))},lmR:{value:8},tarj:{value:0},amb:{value:new T.Color(.17,.21,.30)},suel:{value:new T.Color(.10,.085,.08)},exc:{value:0}};
+export const U={t:{value:0},camP:{value:V(0,0,0)},mir:{value:0},res:{value:new T.Vector2(1,1)},ref:{value:null},refOn:{value:0},fogC:{value:new T.Color(.012,.014,.022)},fogK:{value:.006},dP:{value:Array.from({length:6},()=>V(0,-99,0))},dC:{value:Array.from({length:6},()=>V(0,0,0))},lmR:{value:8},tarj:{value:0},amb:{value:new T.Color(.17,.21,.30)},suel:{value:new T.Color(.10,.085,.08)},exc:{value:0},inf:{value:0}};
 export async function gz(u){ const r=await fetch(u); if(!r.ok) throw Error(u+' '+r.status); if(!('DecompressionStream' in self)) throw Error('navegador antiguo'); return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
 export const LUCES=`uniform vec3 dP[6];uniform vec3 dC[6];vec3 dyn(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){vec3 l=dP[i]-p;float d2=dot(l,l);float w=max(0.,1.-d2/330.);s+=dC[i]*(max(dot(n,l)/sqrt(d2+.01),0.)*.8+.2)*w*w/(d2+3.6);}return s;}`;
 export const NIEBLA=`uniform vec3 fogC;uniform float fogK;vec3 nie(vec3 c,float d){return mix(c,fogC,1.-exp(-d*fogK));}`;
@@ -120,8 +120,15 @@ export function gente(G,luzEn,tx){
    in float mt;in vec2 tu;in vec4 jo,we;in vec4 iP,iA,iC1,iC2,iL,iK;uniform sampler2D tb;out vec3 n,wp,rp;out vec2 u;flat out float m,ca;flat out vec4 c1,c2,vk;out vec4 vl;
    vec4 F(int c,float f){return texelFetch(tb,ivec2(c,int(f)),0);}
    vec3 giro(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
-   void main(){float f=fract(iA.z)*${FR}.;float f0=floor(f),f1=mod(f0+1.,${FR}.),k=f-f0;float b=(iA.x*${NA}.+iA.y)*${FR}.;vec3 p=position,nn=normal,q=vec3(0.),g=vec3(0.);float W=0.;
-    for(int i=0;i<NW;i++){float w=we[i];if(w<.01)continue;W+=w;int c=int(jo[i])*2;vec4 a0=F(c,b+f0),a1=F(c,b+f1);if(dot(a0,a1)<0.)a1=-a1;vec4 r=normalize(mix(a0,a1,k));vec3 t=mix(F(c+1,b+f0).xyz,F(c+1,b+f1).xyz,k)*4.;q+=w*(giro(r,p)+t);g+=w*giro(r,nn);}
+   void main(){float f=fract(iA.z)*${FR}.;float f0=floor(f),f1=mod(f0+1.,${FR}.),k=f-f0;float b=(iA.x*${NA}.+iA.y)*${FR}.;vec3 p=position,nn=normal,q=vec3(0.),g=vec3(0.),q2=vec3(0.);float W=0.;
+    for(int i=0;i<NW;i++){float w=we[i];if(w<.01)continue;W+=w;int c=int(jo[i])*2;vec4 a0=F(c,b+f0),a1=F(c,b+f1);if(dot(a0,a1)<0.)a1=-a1;vec4 r=normalize(mix(a0,a1,k));vec3 t=mix(F(c+1,b+f0).xyz,F(c+1,b+f1).xyz,k)*4.;q+=w*(giro(r,p)+t);g+=w*giro(r,nn);
+     #if CERCA
+     if(iK.w>.004){float bb=(iA.x*${NA}.+floor(iK.z))*${FR}.+floor(fract(iK.z)*${FR}.);vec4 r2=normalize(F(c,bb));q2+=w*(giro(r2,p)+F(c+1,bb).xyz*4.);}
+     #endif
+     }
+    #if CERCA
+    if(iK.w>.004)q=mix(q,q2,iK.w);
+    #endif
     q/=W;q*=iA.w;if(mt>1.5){}if(mt>1.5&&iK.x<.5)q=vec3(0.,-50.,0.);float c=cos(iP.w),s=sin(iP.w);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);wp=R*q+iP.xyz;n=R*normalize(g+vec3(0.,1e-5,0.));rp=position;m=mt;u=tu;ca=iA.x;c1=iC1;c2=iC2;vl=iL;vk=iK;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
    fragmentShader:`precision highp float;precision highp sampler2DArray;in vec3 n,wp,rp;in vec2 u;flat in float m,ca;flat in vec4 c1,c2,vk;in vec4 vl;out vec4 o;uniform vec3 camP,amb,suel;uniform float mir,imp;uniform sampler2D tD;uniform sampler2DArray tG;${LUCES}${NIEBLA}
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
@@ -155,9 +162,12 @@ export function gente(G,luzEn,tx){
   const alturas=tipos.map(t=>t.h);
   function pinta(L,cam,dir,lejos=75,cerca=13,medio=99,tg=9){ const dl=Math.hypot(dir.x,dir.z)||1,ux=dir.x/dl,uz=dir.z/dl; for(const l of lotes) l.n=0; let ns=0,nl=0;
     for(const p of L){ if(p.ocu) continue; const dx=p.x-cam.x,dz=p.z-cam.z,d=Math.hypot(dx,dz); if((d>lejos&&!p.jug)||d<.55) continue; if(d>2){ const f=dx*ux+dz*uz; if(f<-.4||Math.abs(dx*uz-dz*ux)>f*tg+1.3) continue; } if(d>medio&&!p.jug&&p.co!==undefined){ if(nl>=NL) continue; const i=nl++*4; fa.iP.array.set([p.x,p.y+(p.a>3?Math.abs(Math.sin(p.f*12.57))*.10:0),p.z,p.r],i); fa.iQ.array.set([p.co,p.a<2?(p.f*2%1<.5?4:6):p.a>3?2:0,0,0],i); fa.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); continue; } let l=lotes[p.k*2+(d<cerca?0:1)]; if(l.n>=l.mx) l=lotes[p.k*2+1]; if(l.n>=l.mx) continue; const i=l.n++*4,a=l.at;
-      a.iP.array.set([p.x,p.y,p.z,p.r],i); { if(p.va===undefined){ p.va=(p.f*97|0)%4; p.g=p.f; p.fp=p.f; } const V_=VAR[p.a],ro=p.fila??(p.a===0&&p.cor2?9:(p.ben||p.bd)&&p.a===5?5:V_[p.va%V_.length]),df=((p.f-p.fp)%1+1)%1; p.fp=p.f; p.g=(p.g+df*RIT[ro])%1; a.iA.array.set([p.k,ro,p.fila===undefined?p.g:p.f,p.e],i); } a.iC1.array.set(p.c1,i); a.iC2.array.set([p.c2[0],p.c2[1],p.c2[2],alturas[p.k]],i); a.iK.array.set(p.ro_,i); a.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); if(ns<420&&d<46){ const q=p.l,h=Math.hypot(q[0],q[2])||1,k=Math.min(1,h/(Math.abs(q[1])*.6+h+.01)); sd.array.set([-q[0]/h,-q[2]/h,q[3]>9?.25:k*Math.min(1,q[3]*.9),0],ns*4); sp.array.set([p.x,p.y,p.z,0],ns++*4); } }
+      a.iP.array.set([p.x,p.y,p.z,p.r],i); { if(p.va===undefined){ p.va=(p.f*97|0)%4; p.g=p.f; p.fp=p.f; } const V_=VAR[p.a],ro=p.fila??(p.a===0&&p.cor2?9:(p.ben||p.bd)&&p.a===5?5:V_[p.va%V_.length]),df=((p.f-p.fp)%1+1)%1; p.fp=p.f; { const tt=U.t.value; if(p.roA!==ro){ if(p.roA!==undefined&&tt-(p.tv||-9)<.2){ p.kv=p.roA+Math.min(.999,p.gA||0); p.tc=tt; } p.roA=ro; } p.tv=tt; p.mx=p.tc===undefined?0:Math.max(0,1-(tt-p.tc)/.42); p.mx=p.mx*p.mx*(3-2*p.mx); } p.g=(p.g+df*RIT[ro])%1; p.gA=p.fila===undefined?p.g:p.f; a.iA.array.set([p.k,ro,p.fila===undefined?p.g:p.f,p.e],i); } a.iC1.array.set(p.c1,i); a.iC2.array.set([p.c2[0],p.c2[1],p.c2[2],alturas[p.k]],i); p.ro_[2]=p.kv||0; p.ro_[3]=p.mx; a.iK.array.set(p.ro_,i); a.iL.array.set(p.l||(p.l=luzEn(p.x,p.y,p.z)),i); if(ns<420&&d<46){ const q=p.l,h=Math.hypot(q[0],q[2])||1,k=Math.min(1,h/(Math.abs(q[1])*.6+h+.01)); sd.array.set([-q[0]/h,-q[2]/h,q[3]>9?.25:k*Math.min(1,q[3]*.9),0],ns*4); sp.array.set([p.x,p.y,p.z,0],ns++*4); } }
     for(const l of lotes){ l.g.instanceCount=l.n; l.M.visible=l.n>0; if(l.n) for(const a in l.at){ l.at[a].clearUpdateRanges(); l.at[a].addUpdateRange(0,l.n*4); l.at[a].needsUpdate=true; } } fg.instanceCount=nl; FM.visible=nl>0&&!!fm.uniforms.tC.value; if(nl) for(const a in fa){ fa[a].clearUpdateRanges(); fa[a].addUpdateRange(0,nl*4); fa[a].needsUpdate=true; } sg.instanceCount=ns; som.visible=ns>0; sp.needsUpdate=sd.needsUpdate=true; }
-  return {grupo,pinta,lotes,mats,alturas,lejanos:fm,som,FM};
+  // dónde tiene la mano derecha (para poner un vaso en ella)
+  const HR=20,vq=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),giro=(k,ro,f,o)=>{ const b=((k*NA+ro)*FR+f)*NB*8+HR*8; vq.set(bt[b],bt[b+1],bt[b+2],bt[b+3]).normalize(); const mu=k>=9&&k<=11; o.set(mu?-.572:-.633,mu?.988:.977,mu?.058:.10).applyQuaternion(vq); o.x+=bt[b+4]*4; o.y+=bt[b+5]*4; o.z+=bt[b+6]*4; return o; };
+  function mano(p,o){ if(p.roA===undefined) return null; const f=(p.gA%1+1)%1*FR,i=Math.floor(f)%FR; giro(p.k,p.roA,i,v0).lerp(giro(p.k,p.roA,(i+1)%FR,v1),f-Math.floor(f)); if(p.mx>.004) v0.lerp(giro(p.k,Math.floor(p.kv),Math.floor(p.kv%1*FR),v1),p.mx); const c=Math.cos(p.r),s=Math.sin(p.r),e=p.e; o.set(p.x+(c*v0.x+s*v0.z)*e,p.y+v0.y*e,p.z+(-s*v0.x+c*v0.z)*e); return o; }
+  return {mano,grupo,pinta,lotes,mats,alturas,lejanos:fm,som,FM};
 }
 /* ---------- revelado: resplandor, exposición, grano ---------- */
 export function revelado(r){

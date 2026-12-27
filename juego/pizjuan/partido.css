@@ -26,12 +26,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffc76b;outline-offset:3p
 @media(orientation:landscape) and (max-height:520px){#sub{bottom:70px;font-size:21px}#portada p{margin:8px 0 12px}h1 br{display:none}h1{font-size:52px}#bot{grid-template-columns:repeat(3,1fr);max-width:720px}#bot.tifos{grid-template-columns:repeat(6,1fr)}}
 #portada.viva{background:linear-gradient(#07050600 25%,#070506c8 66%,#070506)}
 
-/* reproductor oficial de YouTube: siempre visible y nunca por debajo de 200×200 */
-#cant{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 62px);width:min(356px,calc(100vw - 52px));transform:translateX(-50%);opacity:0;transition:opacity .6s}#cant.lista{opacity:1}
+/* reproductor oficial de YouTube: fuera de la portada; en el juego, siempre visible y nunca por debajo de 200×200 */
+#cant{position:fixed;z-index:5;left:14px;top:calc(env(safe-area-inset-top) + 66px);width:200px;opacity:0;pointer-events:none;transition:opacity .6s}#cant.juego{opacity:1;pointer-events:auto}
 #cant .v{height:200px;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 10px 40px #0009}#cant iframe{display:block;width:100%;height:100%;border:0}
-#cant p{margin-top:9px;font-size:15.5px;line-height:1.3;color:#f0e3d4;text-shadow:0 1px 6px #000}#cant button{display:none}
-#cant.suena p{color:#ffc76b}
-#cant.juego{left:14px;top:calc(env(safe-area-inset-top) + 66px);width:200px;transform:none}#cant.juego p{display:none}
-#cant.juego button{display:block;min-height:44px;padding:0 4px;background:none;border:0;font-size:15.5px;font-weight:500;color:#fff;text-shadow:0 1px 6px #000}
-@media(orientation:landscape) and (max-height:520px){#cant{left:auto;right:calc(env(safe-area-inset-right) + 22px);top:18px;width:300px;transform:none}#cant.juego{right:auto;left:calc(env(safe-area-inset-left) + 14px);top:62px}}
+#cant p{display:none;margin-top:8px;font-size:17px;font-weight:600;line-height:1.25;color:#ffc76b;text-shadow:0 1px 6px #000}#cant.pide p{display:block}#cant.pide .v{box-shadow:0 0 0 3px #ffc76b,0 10px 40px #0009}
+#cant button{display:block;min-height:44px;padding:0 4px;background:none;border:0;font-size:15.5px;font-weight:500;color:#fff;text-shadow:0 1px 6px #000}
+@media(orientation:landscape) and (max-height:520px){#cant{left:calc(env(safe-area-inset-left) + 14px);top:62px}}
 @media(max-height:700px) and (orientation:portrait){#portada h1{font-size:52px}#portada p{margin:10px 0 14px;font-size:18px}}

@@ -1,3 +1,9 @@
+SONIDO (grabaciones reales, todas CC0 / dominio público)
+- Voces de gente: "Crowd shouting/speaking ambience", OpenGameArt. Bengala: "Flare ignition", OpenGameArt. Cohetes y petardos: "25 CC0 bang / firework SFX", OpenGameArt.
+- Vasos: "General household sound effects", OpenGameArt. Latido: "Heartbeat single sound", OpenGameArt.
+- Bombo, palmas y silbato: Versilian Community Sample Library (VCSL).
+- Cánticos: vídeo de raulalo en YouTube, con el reproductor oficial (no se copia el audio).
+
 El camino al Pizjuán · créditos
 
 Cánticos: vídeo «Los Mejores Cánticos Sevillistas en Biris Norte», de raulalo, insertado con el reproductor oficial de YouTube
