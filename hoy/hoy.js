@@ -16,11 +16,13 @@ const cartel=(s,i)=>'<article class="c'+i+'" data-n="'+e(s.id)+'" data-t="'+e(s.
  +'<div class="pie">'+s.f.slice(0,4).map(f=>'<a href="'+url(f.l)+'" target="_blank" rel="noopener">'+e(f.m)+'</a>').join('')+'</div></article>';
 const cartelTuit=(q,i)=>'<article class="tu'+(q.v?' med" data-tw="'+q.i:'')+'" data-t="'+e(q.x||q.i)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>'+(i?'Más en X':!q.p&&Date.now()/1000-q.h>216000?'El último tuit':'El tuit del día')+'</h2><span>'+hace(q.h)+'</span></div>'
  +'<p class="tx'+(q.x.length<70?' cor':q.x.length>170?' lar':'')+'">'+e(q.x||'Foto o vídeo: míralo en X')+'</p>'
- +'<div class="au"><p><b>'+e(q.a||q.u)+'</b>@'+e(q.u)+'</p><a href="'+url('https://twitter.com/'+q.u+'/status/'+q.i)+'" target="_blank" rel="noopener">Ver en X</a></div></article>';
+ +(q.v?'<button type="button" class="vm" data-ver>Ver foto o vídeo</button>':'')+'<div class="au"><p><b>'+e(q.a||q.u)+'</b>@'+e(q.u)+'</p><a href="'+url('https://twitter.com/'+q.u+'/status/'+q.i)+'" target="_blank" rel="noopener">Ver en X</a></div></article>';
 /* Tuits con foto o vídeo: se enseña el propio tuit con el incrustado oficial de X. Si X no carga, se queda el texto. */
 let wx=null; const X=()=>wx||(wx=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://platform.twitter.com/widgets.js'; s.async=true; s.onload=()=>window.twttr&&twttr.ready?twttr.ready(ok):no(); s.onerror=()=>{ wx=null; no(); }; document.head.append(s); }));
-const incrusta=a=>{ const c=document.createElement('div'); c.className='px'; a.querySelector('.cab').after(c); X().then(t=>t.widgets.createTweet(a.dataset.tw,c,{theme:'dark',lang:'es',dnt:true,conversation:'none',align:'center'})).then(k=>{ if(k) a.classList.add('ya'); else c.remove(); }).catch(()=>c.remove()); };
-const cerca='IntersectionObserver' in window?new IntersectionObserver(l=>l.forEach(x=>{ if(x.isIntersecting){ cerca.unobserve(x.target); incrusta(x.target); } }),{rootMargin:'900px'}):null;
+// nuestra tarjeta manda: el incrustado solo se abre al pulsar el botón, y se puede cerrar
+const incrusta=b=>{ const a=b.closest('article'),v=a.querySelector('.px'); if(v){ v.remove(); a.classList.remove('ya'); b.textContent='Ver foto o vídeo'; return; }
+ const c=document.createElement('div'); c.className='px'; a.querySelector('.cab').after(c); b.disabled=true; b.textContent='Cargando…'; const no=()=>{ c.remove(); b.disabled=false; b.textContent='No ha cargado. Reintentar'; };
+ X().then(t=>t.widgets.createTweet(a.dataset.tw,c,{theme:'dark',lang:'es',dnt:true,conversation:'none',align:'center'})).then(k=>{ if(!k) return no(); a.classList.add('ya'); b.disabled=false; b.textContent='Cerrar'; a.scrollIntoView({block:'start',behavior:quieto.matches?'auto':'smooth'}); }).catch(no); };
 /* Titular de cartel: se prueban todos los repartos en líneas y se queda el que más llena la caja, con cada línea a todo el ancho */
 const VACIA=/^(EL|LA|LOS|LAS|LO|UN|UNA|DE|DEL|AL|A|EN|Y|E|O|U|QUE|SE|SU|SUS|CON|POR|PARA|ES|HA|YA|NO|MÁS|SIN|SOBRE|ANTE|TRAS|COMO|LE|FC)$/;
 const cx=document.createElement('canvas').getContext('2d');
@@ -52,7 +54,6 @@ function pinta(){
   +(q.length?'<h2 class="hy-t">También hoy</h2>'+lista(q):'')+(!mas&&D.temas.length>13?'<button type="button" class="hy-b" data-mas>Ver todos los titulares</button>':'')
   +'<p class="hy-n">Arriba sale lo que cuentan más medios, y lo nuevo va desbancando a lo de ayer. Cada titular abre su ficha, y desde ella se lee el artículo en el medio que lo publica. Las imágenes son de castaycorajesvq.</p>';
  if(ojo&&!quieto.matches) V.querySelectorAll('.hc article').forEach(a=>{ if(!vistos.has(a.dataset.t)){ a.classList.add('pre'); } });
- V.querySelectorAll('[data-tw]').forEach(a=>cerca?cerca.observe(a):incrusta(a));
  an=innerWidth; ajusta(); const F=document.fonts; const listo=()=>{ ajusta(); if(ojo) V.querySelectorAll('.hc .pre').forEach(a=>ojo.observe(a)); };
  F&&F.load?Promise.race([F.load('700 40px "Barlow Condensed"','AÁÑ'),new Promise(r=>setTimeout(r,1500))]).then(listo,listo):listo();
  if(F&&F.ready) F.ready.then(ajusta);
@@ -98,7 +99,7 @@ async function carga(){
  pidiendo=false; const s=Date.now()/1000,bien=q=>q&&/^\w{1,15}$/.test(q.u)&&/^\d+$/.test(q.i)&&typeof q.x==='string',m=(D&&D.tuits||[]).filter(q=>bien(q)&&s-q.p<172800), a=D&&D.tuit;
  tuits=m.length?m:bien(a)&&a.x&&s-a.h<1296000?[a]:[]; const cl=JSON.stringify([D&&D.a,T<0,tuits.map(q=>q.i)]); if(cl!==pintado&&!(pintado&&D&&document.activeElement&&document.activeElement.tagName==='IFRAME'&&V.contains(document.activeElement))){ pintado=cl; pinta(); }      // primero, los que comparte el dueño; si no hay, el automático
 }
-V.addEventListener('click',x=>{ if(x.target.closest('[data-mas]')){ mas=true; const y=scrollY; pinta(); scrollTo(0,y); return; } if(x.target.closest('[data-otra]')){ carga(); return; }
+V.addEventListener('click',x=>{ const vb=x.target.closest('[data-ver]'); if(vb){ incrusta(vb); return; } if(x.target.closest('[data-mas]')){ mas=true; const y=scrollY; pinta(); scrollTo(0,y); return; } if(x.target.closest('[data-otra]')){ carga(); return; }
  const a=x.target.closest('h3 a,.hy-l a'),c=a&&a.closest('[data-n]'); if(c&&!x.metaKey&&!x.ctrlKey&&!x.shiftKey&&abre(c.dataset.n)) x.preventDefault(); });
 const mira=()=>{ if(location.hash==='#hoy') carga(); }; addEventListener('hashchange',mira); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) mira(); }); mira();
 })();
