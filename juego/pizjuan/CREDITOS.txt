@@ -15,6 +15,8 @@ asfalto Asphalt026B, hormigón Concrete034, corteza Bark009, hojas LeafSet010/02
 tapas ManholeCover003/006/011, pintadas GraffitiSet001; Poly Haven: jacaranda_tree, floor_pavement, dirt_floor,
 grey_plaster_03 y el cielo industrial_sunset_02_puresky.
 
+Tipografía de la cabecera: Federant (Google Fonts, licencia SIL OFL 1.1).
+
 Personajes y animaciones: Microsoft Rocketbox Avatar Library
 https://github.com/microsoft/Microsoft-Rocketbox
 
