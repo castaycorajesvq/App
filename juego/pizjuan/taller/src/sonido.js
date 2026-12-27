@@ -28,6 +28,9 @@ export function sonido(){
     rugido(v=.5,d=4){ toca('rugido',Math.min(1,v*1.1),{rate:d>5?.94:1.05,eco:1}); },
     palmas(v=.5){ if(!on) return; const t=ac.currentTime; for(let q=0;q<3;q++) toca('palmas'+(1+q),v,{t:t+q*.24}); },
     palmada(v=.6){ toca('palmas'+(1+(Math.random()*3|0)),v,{pan:Math.random()*.6-.3}); },
+    sirena(v,dop=1,modo=0){ if(!on) return; if(!this.si){ if(v<.004) return; const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),h=ac.createBiquadFilter(),g=ac.createGain(); o.type='sawtooth'; o2.type='square'; f.type='bandpass'; f.frequency.value=1350; f.Q.value=.8; h.type='lowpass'; h.frequency.value=3200; g.gain.value=0; o.connect(f); o2.connect(f); f.connect(h); h.connect(g); g.connect(out); g.connect(sala); o.start(); o2.start(); this.si={o,o2,g,h}; }
+      const t=ac.currentTime,s=this.si,ph=modo?(t*3.1)%1:(t*.31)%1,k=modo?(ph<.5?ph*2:2-ph*2):(ph<.38?Math.sin(ph/.38*1.5708):Math.cos((ph-.38)/.62*1.5708)),fr=(560+k*880)*dop; s.o.frequency.setTargetAtTime(fr,t,.012); s.o2.frequency.setTargetAtTime(fr*1.004,t,.012); s.g.gain.setTargetAtTime(v,t,.06); s.h.frequency.setTargetAtTime(900+Math.min(1,v*9)*3400,t,.1); },
+    calla_s(){ if(this.si){ this.si.g.gain.setTargetAtTime(0,ac.currentTime,.3); } },
     corazon(){ toca('latido',.8); },
     canto(q,v,c=16000){ cant=q; vc=v; cor=c; },
     /* 0–1: lo cerca que cae ahora un golpe de bombo (para que la gente bote a compás) */
