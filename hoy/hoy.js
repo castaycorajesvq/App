@@ -106,7 +106,7 @@ V.addEventListener('click',x=>{ const vb=x.target.closest('[data-ver]'); if(vb){
 /* Tirar hacia abajo desde arriba del todo busca novedades. El latido se dibuja con el dedo y late mientras se busca. */
 (function(){
  const W=document,R=document.createElement('div'),TOPE=64; R.className='hy-r';
- R.innerHTML='<div><svg viewBox="0 0 120 28" aria-hidden="true"><path pathLength="100" d="M1 17h34l4-6 4 10 4-4h8l3-13h18l3 13h6l3-6 3 6h29"/></svg><p role="status"></p></div>'; V.before(R);
+ R.innerHTML='<div><svg viewBox="0 0 120 28" aria-hidden="true"><path pathLength="100" d="M1 17h34l4-6 4 10 4-4h8l3-13q4.9 3.7 9 0 4.1 3.7 9 0l3 13h6l3-6 3 6h29"/></svg><p role="status"></p></div>'; V.before(R);
  const P=R.querySelector('p'); let x0=0,y0=0,h=0,on=false,tira=false,busca=false,fin=0;
  const di=t=>{ if(P.textContent!==t) P.textContent=t; },alto=v=>{ h=v; R.style.height=v+'px'; R.style.setProperty('--k',Math.min(1,v/TOPE).toFixed(3)); };
  const recoge=()=>{ clearTimeout(fin); R.classList.remove('tira','busca'); alto(0); };
