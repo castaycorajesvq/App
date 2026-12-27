@@ -1,13 +1,13 @@
-SONIDO (grabaciones reales, todas CC0 / dominio público)
+SONIDO (grabaciones reales, CC0 / dominio público salvo los cánticos)
 - Voces de gente: "Crowd shouting/speaking ambience", OpenGameArt. Bengala: "Flare ignition", OpenGameArt. Cohetes y petardos: "25 CC0 bang / firework SFX", OpenGameArt.
 - Vasos: "General household sound effects", OpenGameArt. Latido: "Heartbeat single sound", OpenGameArt.
 - Bombo, palmas y silbato: Versilian Community Sample Library (VCSL).
-- Cánticos: vídeo de raulalo en YouTube, con el reproductor oficial (no se copia el audio).
+- Cánticos (no son CC0): grabación de raulalo, ver abajo.
 
 El camino al Pizjuán · créditos
 
-Cánticos: vídeo «Los Mejores Cánticos Sevillistas en Biris Norte», de raulalo, insertado con el reproductor oficial de YouTube
-(youtube.com/watch?v=gMhMEz3Zkjk). El juego no contiene ni copia su audio.
+Cánticos: primeros cinco minutos de «Los Mejores Cánticos Sevillistas en Biris Norte», de raulalo
+(youtube.com/watch?v=gMhMEz3Zkjk).
 
 Materiales, hojas, cielo y modelos fotografiados: ambientCG (ambientcg.com) y Poly Haven (polyhaven.com), licencia CC0,
 descargados de la copia pública github.com/zuujis-cc0. Ladrillo Bricks101 y Bricks105, revoco PaintedPlaster017 y Plaster002,

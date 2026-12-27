@@ -1,16 +1,14 @@
-/* Cánticos originales de Biris Norte: suenan durante todo el camino con el reproductor oficial de YouTube, en una esquina y siempre a la vista
-   (YouTube obliga a que se vea y no deja sacar solo el audio). No se copia nada. En iPhone el volumen lo manda el teléfono. */
-const ID='gMhMEz3Zkjk';
-export function cantos(S){
-  const caja=document.querySelector('#cant'); let pl=null,ok=false,suena=false,vol=-1,parada=false,fuera=false,espera=0;
-  const quita=()=>{ S.yt=suena=false; clearTimeout(espera); try{ pl&&pl.destroy&&pl.destroy(); }catch(e){} pl=null; ok=false; caja.className=''; caja.hidden=true; };
-  const pon=()=>{ if(!ok||!fuera) return; caja.classList.add('juego'); try{ pl.playVideo(); }catch(e){} espera=setTimeout(()=>{ if(ok&&!suena) caja.classList.add('pide'); },2600); };
-  const abre=()=>{ if(!window.YT||!YT.Player) return; caja.hidden=false; pl=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:ID,playerVars:{playsinline:1,rel:0,loop:1,playlist:ID,origin:location.origin},events:{onReady(){ ok=true; pon(); },onStateChange(e){ suena=e.data===1||e.data===3; S.yt=suena; if(suena) caja.classList.remove('pide'); if(e.data===1&&vol>=0) try{ pl.setVolume(vol); }catch(x){} },onError:quita}}); };
-  if(window.YT&&YT.Player) abre(); else { window.onYouTubeIframeAPIReady=abre; const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; s.async=true; s.onerror=quita; document.head.append(s); }
-  document.querySelector('#cantx').onclick=quita;
-  return { sale(){ fuera=true; pon(); },        // dentro del toque de «Salir de casa»: así el navegador deja que arranque solo
-    nivel(v){ v=Math.round(v*100); if(ok&&pl&&Math.abs(v-vol)>2){ vol=v; try{ pl.setVolume(v); }catch(e){} } },
-    mudo(m){ if(ok&&pl) try{ m?pl.mute():pl.unMute(); }catch(e){} },
-    pausa(p){ if(!ok||!pl) return; try{ if(p){ if(suena){ parada=true; pl.pauseVideo(); } } else if(parada){ parada=false; pl.playVideo(); } }catch(e){} },
-    get suena(){ return suena; } };
+/* Cánticos de Biris Norte: primeros cinco minutos de la grabación de raulalo (audio/canticos.mp3), en bucle durante todo el camino.
+   Se va leyendo según suena, sin descomprimirla entera en memoria. Volumen y muro por delante los manda main.js. */
+export function cantos(S,url){
+  const C=window.CYCAudio; let el=null,f=null,g=null,ac=null,suena=false,fuera=false,mudo=C.mute,par=false;
+  const va=()=>{ if(!el||mudo||par||!fuera) return; const p=el.play(); if(p&&p.catch) p.catch(()=>{}); };
+  const pon=()=>{ if(el||!S.on) return; ac=C.ac; el=new Audio(url); el.loop=true; el.preload='auto'; el.setAttribute('playsinline','');
+    const s=ac.createMediaElementSource(el); f=ac.createBiquadFilter(); g=ac.createGain(); f.type='lowpass'; f.frequency.value=3500; g.gain.value=0; s.connect(f); f.connect(g); S.mete(g);
+    el.onplaying=()=>{ S.yt=suena=true; }; el.onpause=el.onerror=()=>{ S.yt=suena=false; }; };
+  return { sale(){ fuera=true; try{ pon(); va(); }catch(e){ console.error(e); } },   // dentro del toque de «Salir de casa»: así el navegador deja que arranque
+    nivel(v,corte=16000,t=.4){ if(!g) return; g.gain.setTargetAtTime(v,ac.currentTime,t); f.frequency.setTargetAtTime(corte,ac.currentTime,t); },
+    mudo(m){ mudo=m; if(!el) { if(!m&&fuera) this.sale(); return; } m?el.pause():va(); },
+    pausa(p){ par=p; if(el) p?el.pause():va(); },
+    get suena(){ return suena; },get el(){ return el; } };
 }
