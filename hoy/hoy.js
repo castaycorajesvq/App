@@ -105,7 +105,7 @@ V.addEventListener('click',x=>{ const vb=x.target.closest('[data-ver]'); if(vb){
  const a=x.target.closest('h3 a,.hy-l a'),c=a&&a.closest('[data-n]'); if(c&&!x.metaKey&&!x.ctrlKey&&!x.shiftKey&&abre(c.dataset.n)) x.preventDefault(); });
 /* Tirar hacia abajo desde arriba del todo busca novedades. El latido se dibuja con el dedo y late mientras se busca. */
 (function(){
- const W=document.querySelector('.wrap'),R=document.createElement('div'),TOPE=64; R.className='hy-r';
+ const W=document,R=document.createElement('div'),TOPE=64; R.className='hy-r';
  R.innerHTML='<div><svg viewBox="0 0 120 28" aria-hidden="true"><path pathLength="100" d="M1 17h34l4-6 4 10 4-4h8l3-13h18l3 13h6l3-6 3 6h29"/></svg><p role="status"></p></div>'; V.before(R);
  const P=R.querySelector('p'); let x0=0,y0=0,h=0,on=false,tira=false,busca=false,fin=0;
  const di=t=>{ if(P.textContent!==t) P.textContent=t; },alto=v=>{ h=v; R.style.height=v+'px'; R.style.setProperty('--k',Math.min(1,v/TOPE).toFixed(3)); };
@@ -115,9 +115,9 @@ V.addEventListener('click',x=>{ const vb=x.target.closest('[data-ver]'); if(vb){
   const n=ok&&habia?D.temas.filter(s=>!antes.has(s.id)).length:0; R.classList.remove('busca'); busca=false;
   if(ok&&D.a===a&&!V.querySelector('.px')) pinta();      // refresca los «hace…»
   di(!ok?'No se ha podido actualizar':n?(n>1?n+' noticias nuevas':'1 noticia nueva'):D.a===a?'Ya tienes lo último':'Noticias actualizadas'); fin=setTimeout(recoge,1500); };
- W.addEventListener('touchstart',e=>{ on=false; if(V.hidden||FI.open||busca||e.touches.length!==1||scrollY>0) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; on=true; tira=false; },{passive:true});
+ W.addEventListener('touchstart',e=>{ on=false; if(V.hidden||FI.open||busca||e.touches.length!==1||scrollY>1||e.target.closest&&e.target.closest('.nav,.gate,dialog')) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; on=true; tira=false; },{passive:true});
  W.addEventListener('touchmove',e=>{ if(!on) return; if(e.touches.length!==1){ on=false; if(tira) recoge(); return; } const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
-  if(!tira){ if(dy<0||dx>Math.max(8,dy)){ on=false; return; } if(dy>0&&e.cancelable) e.preventDefault(); if(dy<8) return; tira=true; clearTimeout(fin); R.classList.add('tira'); }
+  if(!tira){ if(dy<0||dx>Math.max(8,dy)){ on=false; return; } if(e.cancelable) e.preventDefault(); if(dy<8) return; tira=true; clearTimeout(fin); R.classList.add('tira'); }
   if(e.cancelable) e.preventDefault(); alto(Math.round(130*(1-Math.exp(-Math.max(0,dy-8)/190)))); di(h>=TOPE?'Suelta para actualizar':'Tira para actualizar'); },{passive:false});
  W.addEventListener('touchend',()=>{ if(!on) return; on=false; if(!tira) return; if(h>=TOPE) suelta(); else recoge(); });
  W.addEventListener('touchcancel',()=>{ if(on&&tira) recoge(); on=false; });

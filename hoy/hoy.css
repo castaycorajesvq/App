@@ -1,6 +1,7 @@
 /* Hoy en Nervión: cada noticia es un cartel; al bajar, el siguiente tapa al anterior */
 #v-hoy{padding-top:14px}
-/* tirar para actualizar */
+/* tirar para actualizar: aquí manda el nuestro, no el del navegador */
+html:has(body[data-m=hoy]),body[data-m=hoy]{overscroll-behavior-y:none}
 .hy-r{height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;transition:height .28s cubic-bezier(.2,.9,.3,1)}.hy-r.tira{transition:none}
 .hy-r:has(~#v-hoy[hidden]){display:none}
 .hy-r div{flex:none;text-align:center;opacity:var(--k,0)}
