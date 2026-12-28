@@ -57,9 +57,9 @@ async function loadCore(){
  const now=Date.now(),today=ymd(new Date(now)),days=[];
  for(let o=-4;o<=4;o++)days.push(new Date(now+o*864e5));
  const [st,...sb]=await Promise.allSettled([get(`${B}/v2/sports/soccer/esp.1/standings`),...days.map(d=>loadDay(d,today))]);
- if(st.status==='fulfilled')S.standings=parseStandings(st.value);
+ if(st.status==='fulfilled'){S.standings=parseStandings(st.value);old.st=false}
  const ok=sb.filter(r=>r.status==='fulfilled');
- if(ok.length){const m=new Map();ok.forEach(r=>r.value.forEach(e=>m.set(e.id,e)));S.events=[...m.values()].sort((x,y)=>x.date-y.date)}
+ if(ok.length){const m=new Map();ok.forEach(r=>r.value.forEach(e=>m.set(e.id,e)));S.events=[...m.values()].sort((x,y)=>x.date-y.date);old.ev=false}
  if(st.status==='rejected'&&!ok.length)throw st.reason;
 }
 async function loadSvq(){
@@ -75,13 +75,34 @@ async function loadSvq(){
  // los partidos de liga del marcador en vivo mandan sobre el calendario
  S.events.forEach(e=>{if(e.home.id===SVQ||e.away.id===SVQ)map.set(e.id,e)});
  if(map.size)S.svq=[...map.values()].sort((x,y)=>x.date-y.date);
- S.svqAt=Date.now();
+ S.svqAt=Date.now();if(res.some(r=>r.status==='fulfilled'&&(r.value.events||[]).length))old.sv=false;
+}
+/* copia de reserva: los últimos datos buenos, guardados en el móvil. Solo se usa si la fuente falla, y siempre con su hora.
+   No se guarda con partidos en juego, y al recuperarla se quitan los que ya debieron empezar: nunca sale un directo viejo */
+const CK='cycDatos1',old={st:false,ev:false,sv:false};let copia;
+const leeCopia=()=>{if(copia!==undefined)return copia;copia=null;try{const c=JSON.parse(localStorage.getItem(CK)||'null');
+ if(c&&c.at){const vale=l=>(l||[]).map(e=>Object.assign(e,{date:new Date(e.date)})).filter(e=>e.state==='post'||(e.state==='pre'&&+e.date>Date.now()));
+  copia={at:new Date(c.at),st:c.st,ev:vale(c.ev),sv:vale(c.sv),jn:c.jn,jr:vale(c.jr)}}}catch(e){}return copia};
+function guardaCopia(){
+ if(!S.standings||!S.events.length||!S.svq.length||old.st||old.ev||old.sv||anyLive())return;
+ const r=J.rounds.get(J.n0),jr=r&&r.ev.every(e=>e.state!=='in')?r.ev:null,a=leeCopia();
+ try{localStorage.setItem(CK,JSON.stringify({at:Date.now(),st:S.standings,ev:S.events,sv:S.svq,jn:jr?J.n0:a&&a.jn,jr:jr||(a&&a.jr)}))}catch(e){}
+}
+function usaCopia(){
+ const c=leeCopia();if(!c)return;
+ if(!S.standings&&c.st){S.standings=c.st;old.st=true}
+ if(!S.events.length&&c.ev.length){S.events=c.ev;old.ev=true}
+ if(!S.svq.length&&c.sv.length){S.svq=c.sv;old.sv=true}
+}
+function avisaCopia(){
+ const el=$('viejo'),v=old.st||old.ev||old.sv||old.jr,at=v&&copia?copia.at:null;el.hidden=!at;
+ if(at)el.firstElementChild.textContent=`Datos ${dayKey(at)===dayKey(new Date())?'de las '+hm(at):'del '+fD(at,{day:'numeric',month:'long'})+' a las '+hm(at)}`;
 }
 async function refresh(force){
  if(S.loading)return;S.loading=true;
- try{await loadCore();if(force||S.view==='sevilla'||!S.svq.length||Date.now()-S.svqAt>6e5||anyLive())await loadSvq();S.err=null;S.at=new Date()}
+ try{await loadCore();if(force||S.view==='sevilla'||!S.svq.length||Date.now()-S.svqAt>6e5||old.sv||anyLive())await loadSvq();S.err=null;S.at=new Date()}
  catch(e){S.err=e}
- S.loading=false;render();schedule();fillCopaBadges();fillPens();
+ usaCopia();S.loading=false;render();schedule();guardaCopia();fillCopaBadges();fillPens();
 }
 const anyLive=()=>S.events.some(e=>e.state==='in')||S.svq.some(e=>e.state==='in');
 function schedule(){clearTimeout(S.timer);if(!S.view)return;S.timer=setTimeout(()=>{if(document.visibilityState==='visible')refresh();else schedule()},anyLive()?30000:300000)}
@@ -103,10 +124,10 @@ function liveTable(){
 }
 function renderTabla(){
  const el=$('d-clasificacion');
- if(!S.standings){el.innerHTML=S.err?errBox():skel(10);return}
+ if(!S.standings){el.innerHTML=S.err||S.at?errBox():skel(10);return}
  const rows=liveTable(),live=rows.some(r=>r.live);
  const notes=[...new Map(rows.filter(r=>r.note).map(r=>[r.note.t,r.note.c])).entries()];
- el.innerHTML=`<div class="dhead"><b>${esc(S.standings.name.replace(/^\d{4}-\d{2}\s*/,'')||'LaLiga')}</b>${live?'<span class="live">EN DIRECTO</span>':`<span>Actualizado ${S.at?hm(S.at):''}</span>`}</div>
+ el.innerHTML=`<div class="dhead"><b>${esc(S.standings.name.replace(/^\d{4}-\d{2}\s*/,'')||'LaLiga')}</b>${live?'<span class="live">EN DIRECTO</span>':(old.st?'':`<span>Actualizado ${S.at?hm(S.at):''}</span>`)}</div>
  <div class="tb"><div class="th"><span>#</span><span></span><span>Equipo</span><span>PJ</span><span>DG</span><span>Pts</span></div>
  ${rows.map(r=>{const fl=flagOf({name:r.name,full:r.name}),c=fl.find(x=>!/^#?fff(fff)?$/i.test(x))||fl[0],sv=r.id===SVQ;
   const mv=r.live&&r.pos!==r.off?`<em class="${r.pos<r.off?'up':'dn'}">${r.pos<r.off?'▲':'▼'}${Math.abs(r.off-r.pos)}</em>`:'';
@@ -185,8 +206,9 @@ function currentRound(){
 }
 async function goRound(n){
  J.busy=true;renderJornada();
- try{await loadRound(n);J.fail=false}catch(e){J.fail=true}
- J.busy=false;renderJornada();
+ try{await loadRound(n);J.fail=false;if(n===J.n0){old.jr=false;guardaCopia()}}
+ catch(e){const r=J.rounds.get(n),c=leeCopia();if(r)r.at=Date.now();else if(c&&c.jn===n&&c.jr.length){J.rounds.set(n,{ev:c.jr,at:Date.now()});old.jr=true}else J.fail=true}
+ J.busy=false;renderJornada();avisaCopia();
 }
 const status=e=>e.state==='in'?(e.detail&&/HT|Desc|Half/i.test(e.detail)?'Descanso':(e.clock||e.detail||'En juego')):e.state==='post'?'Final':hm(e.date);
 const goalsLine=(e,id)=>e.goals.filter(g=>g.team===id).map(g=>`${esc(g.who.split(' ').slice(-1)[0])} ${esc(g.min)}${g.pen?' (p)':''}${g.og?' (pp)':''}`).join(', ');
@@ -670,7 +692,7 @@ function drawCard(e,crests,logo){
  if(st.length){if(rows)y+=20;x.beginPath();x.moveTo(90,y-34);x.lineTo(W-90,y-34);x.stroke();y+=20;
   st.forEach(([hv,l,av])=>{x.fillStyle='#fff';x.font=`700 38px ${BC}`;x.textAlign='left';x.fillText(hv,90,y);x.textAlign='right';x.fillText(av,W-90,y);x.textAlign='center';x.fillStyle='#e9b7a9';x.font=`600 26px ${BA}`;x.fillText(l.toUpperCase(),W/2,y-4);
    const hn=parseFloat(hv)||0,an=parseFloat(av)||0,t=hn+an||1,bw=W-180,by=y+16;x.fillStyle='#ffffff1a';x.fillRect(90,by,bw,10);x.fillStyle='#e3241b';x.fillRect(90,by,bw*hn/t-3,10);x.fillStyle='#f4ead6';x.fillRect(90+bw*hn/t+3,by,bw*an/t-3,10);y+=96})}
- x.setTransform(1,0,0,1,0,0);x.textAlign='center';x.fillStyle='#ffffff8c';x.font=`600 28px ${BA}`;x.letterSpacing='3px';x.fillText('@castaycorajesvq',W/2,H-50);x.letterSpacing='0px';
+ x.setTransform(1,0,0,1,0,0);x.textAlign='center';x.fillStyle='#ffffff8c';x.font=`600 28px ${BA}`;x.letterSpacing='3px';x.fillText('castaycorajesvq.github.io/App  ·  @castaycorajesvq',W/2,H-50);x.letterSpacing='0px';
  x.fillStyle='#e3241b';x.fillRect(0,H-10,W,10);
  return c;
 }
@@ -684,17 +706,17 @@ async function shareCard(e,btn){
   const toBlob=c=>new Promise((ok,ko)=>{try{c.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/png')}catch(err){ko(err)}});
   let blob;try{blob=await toBlob(drawCard(e,cr,lg))}catch(_){blob=await toBlob(drawCard(e,[null,null],lg))}
   const h=e.home,a=e.away,R=rival(e),rh=xHandle(R),cm=e.lg==='esp.copa_del_rey'?'@rfef #CopaDelRey':'@LaLiga';
-  const text=`${h.name} ${h.score??0}-${a.score??0} ${a.name}${h.pso!=null&&a.pso!=null?` (pen. ${h.pso}-${a.pso})`:''}\n\n@SevillaFC${rh?' '+rh:''} ${cm} #VamosMiSevilla`;
+  const text=`${h.name} ${h.score??0}-${a.score??0} ${a.name}${h.pso!=null&&a.pso!=null?` (pen. ${h.pso}-${a.pso})`:''}\n\n@SevillaFC${rh?' '+rh:''} ${cm} #VamosMiSevilla\n\nhttps://castaycorajesvq.github.io/App/`;
   const file=new File([blob],`${h.name}-${a.name}.png`.replace(/\s+/g,'_'),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text}).catch(()=>{})}
   else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);window.open('https://x.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener')}
  }finally{if(btn){btn.disabled=false;btn.classList.remove('busy')}}
 }
-function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla()}
+function render(){if(S.view==='clasificacion')renderTabla();else if(S.view==='jornada')renderJornada();else if(S.view==='sevilla')renderSevilla();avisaCopia()}
 document.addEventListener('click',ev=>{
  if(!ev.target.closest('#v-datos'))return;
  const jb=ev.target.closest('[data-j]');if(jb){const d=jb.dataset.j;if(d==='r'){J.fail=false}else{const nn=d==='0'?J.n0:Math.max(1,Math.min(38,J.n+(+d)));J.slide=nn>J.n?1:nn<J.n?-1:0;J.n=nn}J.focus=true;renderJornada();return}
- if(ev.target.closest('[data-act=retry]')){S.err=null;render();refresh(true);return}
+ if(ev.target.closest('[data-act=retry]')){S.err=null;if(old.jr){const r=J.rounds.get(J.n0);if(r)r.at=0}render();refresh(true);return}
  if(ev.target.closest('[data-act=cal]')){openCal();return}
  const tr=ev.target.closest('[data-team]');if(tr){openDuel(tr.dataset.team);return}
  const mx=ev.target.closest('.mx[data-svq]');if(mx){const e=S.svq.find(x=>x.id===mx.dataset.svq)||S.svq.find(x=>dayKey(x.date)===mx.dataset.day);if(e){openSheet(e.id,e.state==='post')}return}

@@ -39,13 +39,13 @@ function build(){
      '<span class="cyc-btn">JUGAR ▶︎</span>'+
     '</button>')+
     '<button type="button" class="jg-card" data-game="penaltis">'+
-     '<span class="jg-art"><img src="juego/banner.png?v=2" alt="Penalty Shootout" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+     '<span class="jg-art"><img src="juego/banner.webp" alt="Penalty Shootout" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
      '<span class="jg-card-t">PENALTY SHOOTOUT</span>'+
      '<span class="jg-card-d">Tanda completa contra un portero de LaLiga: tiras y paras. Encadena goles y sube al ranking.</span>'+
      '<span class="cyc-btn">JUGAR ▶︎</span>'+
     '</button>'+
     '<button type="button" class="jg-card" data-game="pursuit">'+
-    '<span class="jg-art"><img src="juego/pursuit-cover.png?v=1" alt="SFC Pursuit" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
+    '<span class="jg-art"><img src="juego/pursuit-cover.webp" alt="SFC Pursuit" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
     '<span class="jg-card-t">SFC PURSUIT</span>'+
     '<span class="jg-card-d">Trivial rojiblanco: responde, colecciona quesitos y no pierdas la vida.</span>'+
     '<span class="cyc-btn">JUGAR ▶︎</span>'+

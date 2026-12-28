@@ -332,7 +332,7 @@ function view(v){ root.dataset.view=v; root.classList.remove('vida','reto'); roo
 function screenHome(){
  stopTimers(); S=fresh(); S.lives=1; view('home');
  $('purStage').innerHTML='<div class="pur-home">'+
-  '<img class="pur-cover" src="juego/pursuit-cover.png?v=1" alt="SFC Pursuit">'+
+  '<img class="pur-cover" src="juego/pursuit-cover.webp" alt="SFC Pursuit">'+
   '<ul class="pur-rules">'+
    '<li><svg viewBox="0 0 24 24"><path d="M2 17L20 6q2 4 2 11z" fill="#ffd220"/><circle cx="16" cy="13" r="1.800" fill="#c98a00"/><circle cx="10" cy="15.500" r="1.300" fill="#c98a00"/></svg><span>Tres aciertos del mismo color ponen su quesito en juego. Junta los seis.</span></li>'+
    '<li><svg viewBox="0 0 24 24"><path d="'+HEART+'" fill="#e01b2f"/></svg><span>Empiezas con una vida. Si la pierdes, la siguiente pregunta es a vida o muerte.</span></li>'+
@@ -368,7 +368,7 @@ function endScreen(r){
   '<label class="pur-l" for="purNick">Tu apodo</label>'+
   '<input id="purNick" class="pur-in" maxlength="14" autocomplete="off" placeholder="3 a 14 caracteres" value="'+esc(localStorage.getItem('jgNick')||'')+'">'+
   '<button type="button" class="cyc-btn" id="purSave">GUARDAR PUNTUACIÓN</button>'+
-  '<p class="pur-msg" id="purMsg" role="status"></p>'+
+  '<p class="pur-msg" id="purMsg" role="status">Se publican tu apodo y tu puntuación. <a href="privacidad.html" style="color:inherit">Privacidad</a></p>'+
   '<button type="button" class="cyc-btn alt" data-a="play">OTRA VEZ</button>'+
   '<button type="button" class="cyc-btn alt" data-a="rank">RANKING</button>'+
   '<button type="button" class="cyc-btn alt" data-a="home">MENÚ</button>'+
