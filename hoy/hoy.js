@@ -1,4 +1,4 @@
-/* Hoy en Nervión: titulares de los medios y el tuit del día. Todo sale solo de noticias.json (rama «datos»), que rehace hoy/recoge.py. */
+/* Hoy en Nervión: titulares de los medios y el tuit destacado. Todo sale solo de noticias.json (rama «datos»), que rehace hoy/recoge.py. */
 (function(){
 'use strict';
 const V=document.getElementById('v-hoy'); if(!V) return; const COMPLETO=!window.CYC_PUB; // la sección es para todos; el artículo entero dentro de la web, solo con código
@@ -14,7 +14,7 @@ const cartel=(s,i)=>'<article class="c'+i+'" data-n="'+e(s.id)+'" data-t="'+e(s.
  +'<div class="cab">'+(i?'<span>'+hace(s.h)+'</span>':'<div><h2>Hoy en Nervión</h2><p>'+fecha()+'</p></div>')+'<span>'+(i?'':(Date.now()/1000-D.a>6*3600?'Sin novedades<br>desde ':'Actualizado<br>')+hace(D.a))+(i&&s.n>1?'Lo cuentan '+s.n+' medios':'')+'</span></div>'
  +'<h3><a href="'+url(s.f[0].l)+'" target="_blank" rel="noopener">'+e(s.t)+'</a></h3>'
  +'<div class="pie">'+s.f.slice(0,4).map(f=>'<a href="'+url(f.l)+'" target="_blank" rel="noopener">'+e(f.m)+'</a>').join('')+'</div></article>';
-const cartelTuit=(q,i)=>'<article class="tu'+(q.v?' med" data-tw="'+q.i:'')+'" data-t="'+e(q.x||q.i)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>'+(i?'Más en X':!q.p&&Date.now()/1000-q.h>216000?'El último tuit':'El tuit del día')+'</h2><span>'+hace(q.h)+'</span></div>'
+const cartelTuit=(q,i)=>'<article class="tu'+(q.v?' med" data-tw="'+q.i:'')+'" data-t="'+e(q.x||q.i)+'"><div class="equis" aria-hidden="true">X</div><div class="cab"><h2>'+(i?'Más en X':'Tuit destacado')+'</h2><span>'+hace(q.h)+'</span></div>'
  +'<p class="tx'+(q.x.length<70?' cor':q.x.length>170?' lar':'')+'">'+e(q.x||'Foto o vídeo: míralo en X')+'</p>'
  +(q.v?'<button type="button" class="vm" data-ver>Ver foto o vídeo</button>':'')+'<div class="au"><p><b>'+e(q.a||q.u)+'</b>@'+e(q.u)+'</p><a href="'+url('https://twitter.com/'+q.u+'/status/'+q.i)+'" target="_blank" rel="noopener">Ver en X</a></div></article>';
 /* Tuits con foto o vídeo: se enseña el propio tuit con el incrustado oficial de X. Si X no carga, se queda el texto. */
