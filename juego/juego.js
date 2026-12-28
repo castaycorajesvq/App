@@ -1,69 +1,21 @@
-/* castaycorajesvq · Sección Juegos: portada con los cartuchos. Cada juego vive en su archivo. */
+/* castaycorajesvq · Sección Juegos. Para añadir un juego basta una línea en JUEGOS (y su carátula juego/consola/<id>.webp, 706×720):
+   c = color del cartucho (rojo, crema, negro, oro, granate); g = objeto global con open/stop, o url = página propia. */
 (function(){
 'use strict';
-const $=id=>document.getElementById(id);
-const GAMES={penaltis:'CYCPenaltis',pursuit:'CYCPursuit',parchis:'CYCParchis',siete:'CYCSiete'};
-let built=false;
-function build(){
- if(built) return;
- const root=$('v-juegos'); if(!root) return;
- built=true;
- root.innerHTML=
- '<div class="jg">'+
-  '<div id="jgHub">'+
-   '<div class="jg-banner">'+
-    '<p class="jg-ribbon">CASTAYCORAJESVQ PRESENTA</p>'+
-    '<h2 class="jg-logo">MINI<br>JUEGOS</h2>'+
-    '<p class="jg-subl">Edición Sevilla FC · '+(window.CYC_JEFE?5:4)+' cartuchos</p>'+
-    '<span class="jg-sticker">NUEVO</span>'+
-    '<p class="jg-press">▶︎ PRESS START</p>'+
-   '</div>'+
-   '<div class="jg-grid">'+
-    '<button type="button" class="jg-card jg-carne">'+
-     '<span class="jg-art" style="aspect-ratio:1"><img src="carne/portada.jpg?v=7" alt="Tu vida de sevillista" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
-     '<span class="jg-card-t">TU VIDA DE SEVILLISTA</span>'+
-     '<span class="jg-card-d">Tejemos tu bufanda año a año: títulos en oro, sequías en negro y tus ídolos en el carné.</span>'+
-     '<span class="cyc-btn">SACAR CARNÉ ▶︎</span>'+
-    '</button>'+
-    '<button type="button" class="jg-card jg-partido">'+
-     '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/pizjuan/tarjeta.jpg?v=3" alt="El camino al Pizjuán" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
-     '<span class="jg-card-t">EL CAMINO AL PIZJUÁN</span>'+
-     '<span class="jg-card-d">Noche de derbi en Gol Norte, en 3D: la calle, la puerta 23 y la grada baja, levantadas sobre fotos reales.</span>'+
-     '<span class="cyc-btn">SALIR DE CASA ▶︎</span>'+
-    '</button>'+
-    (!window.CYC_JEFE?'':                        // Siete noches: solo con el código superior
-    '<button type="button" class="jg-card" data-game="siete">'+
-     '<span class="jg-art" style="aspect-ratio:4/5"><img src="juego/siete-cover.jpg?v=1797933904" alt="Siete noches" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
-     '<span class="jg-card-t">SIETE NOCHES</span>'+
-     '<span class="jg-card-d">La historia de Pep, su familia, sus amigos… y el Sevilla Fútbol Club.</span>'+
-     '<span class="cyc-btn">JUGAR ▶︎</span>'+
-    '</button>')+
-    '<button type="button" class="jg-card" data-game="penaltis">'+
-     '<span class="jg-art"><img src="juego/banner.webp" alt="Penalty Shootout" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
-     '<span class="jg-card-t">PENALTY SHOOTOUT</span>'+
-     '<span class="jg-card-d">Tanda completa contra un portero de LaLiga: tiras y paras. Encadena goles y sube al ranking.</span>'+
-     '<span class="cyc-btn">JUGAR ▶︎</span>'+
-    '</button>'+
-    '<button type="button" class="jg-card" data-game="pursuit">'+
-    '<span class="jg-art"><img src="juego/pursuit-cover.webp" alt="SFC Pursuit" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
-    '<span class="jg-card-t">SFC PURSUIT</span>'+
-    '<span class="jg-card-d">Trivial rojiblanco: responde, colecciona quesitos y no pierdas la vida.</span>'+
-    '<span class="cyc-btn">JUGAR ▶︎</span>'+
-   '</button>'+
-   '<button type="button" class="jg-card" data-game="parchis">'+
-    '<span class="jg-art"><img src="juego/parchis-cover.jpg?v=2" alt="Parchís, la guerra del sur" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>'+
-    '<span class="jg-card-t">PARCHÍS</span>'+
-    '<span class="jg-card-d">Sevilla, Betis, Cádiz y Málaga a mamporros. De 1 a 4 jugadores en el mismo móvil.</span>'+
-    '<span class="cyc-btn">JUGAR ▶︎</span>'+
-   '</button>'+
-   '</div>'+
-  '</div>';
- const cn=root.querySelector('.jg-carne'); if(cn) cn.addEventListener('click',()=>{ location.href='carne/'; });
- const pa=root.querySelector('.jg-partido'); if(pa) pa.addEventListener('click',()=>{ location.href='juego/pizjuan/'; });
- root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{ const g=window[GAMES[b.dataset.game]]; if(g){ if(window.CYCVisita) CYCVisita(b.dataset.game); g.open(); } }));
-}
-function show(){ build(); if(!window.CYC_JEFE) return; const f=()=>window.CYCSiete&&CYCSiete.prepara(); setTimeout(f,700); }   // el juego grande se va descargando mientras se mira la portada
-function hide(){ Object.values(GAMES).forEach(g=>{ if(window[g]) window[g].stop(); }); }
-window.CYCJuego={show,hide,showHub:build};
+const JUEGOS=[
+ {id:'carne',t:'Tu vida de sevillista',d:'Tejemos tu bufanda año a año, con tus títulos, tus sequías y tus ídolos.',c:'granate',url:'carne/'},
+ {id:'pizjuan',t:'El camino al Pizjuán',d:'Noche de derbi en 3D: la calle, la puerta 23 y la grada baja de Gol Norte.',c:'negro',url:'juego/pizjuan/'},
+ {id:'siete',t:'Siete noches',d:'La historia de Pep, su familia, sus amigos y el Sevilla.',c:'crema',g:'CYCSiete',jefe:1},   // solo con el código superior
+ {id:'penaltis',t:'Penalty Shootout',d:'Tiras y paras contra un portero de LaLiga. Encadena goles y sube al ranking.',c:'rojo',g:'CYCPenaltis'},
+ {id:'pursuit',t:'SFC Pursuit',d:'Trivial rojiblanco: responde, colecciona quesitos y no pierdas la vida.',c:'crema',g:'CYCPursuit'},
+ {id:'parchis',t:'Parchís',d:'Sevilla, Betis, Cádiz y Málaga a mamporros. De 1 a 4 jugadores en un móvil.',c:'oro',g:'CYCParchis'}
+].filter(j=>!j.jefe||window.CYC_JEFE);
+JUEGOS.forEach(j=>{ j.fuera=!!j.url; j.abre=()=>{ if(j.url){ location.href=j.url; return; } const g=window[j.g]; if(!g) return; if(window.CYCVisita) CYCVisita(j.id); g.open(); };
+ if(j.url) j.antes=()=>{ if(document.querySelector('link[href="'+j.url+'"]')) return; const l=document.createElement('link'); l.rel='prefetch'; l.href=j.url; document.head.appendChild(l); }; });
+let hecho=false;
+function monta(){ if(hecho) return; const r=document.getElementById('v-juegos'); if(!r||!window.CYCConsola) return; hecho=true; CYCConsola.monta(r,JUEGOS); }
+function show(){ monta(); if(hecho&&!CYCConsola.busy) CYCConsola.vuelve(); if(!window.CYC_JEFE) return; setTimeout(()=>window.CYCSiete&&CYCSiete.prepara(),700); }   // el juego grande se va descargando mientras se mira la estantería
+function hide(){ if(hecho) CYCConsola.limpia(); JUEGOS.forEach(j=>{ if(j.g&&window[j.g]) window[j.g].stop(); }); }
+window.CYCJuego={show,hide,showHub(){ monta(); if(hecho) CYCConsola.vuelve(); }};
 if(location.hash==='#juegos') show();
 })();
