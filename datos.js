@@ -59,7 +59,7 @@ async function loadCore(){
  const [st,...sb]=await Promise.allSettled([get(`${B}/v2/sports/soccer/esp.1/standings`),...days.map(d=>loadDay(d,today))]);
  if(st.status==='fulfilled'){S.standings=parseStandings(st.value);old.st=false}
  const ok=sb.filter(r=>r.status==='fulfilled');
- if(ok.length){const m=new Map();ok.forEach(r=>r.value.forEach(e=>m.set(e.id,e)));S.events=[...m.values()].sort((x,y)=>x.date-y.date);old.ev=false}
+ if(ok.length){const m=new Map();ok.forEach(r=>r.value.forEach(e=>m.set(e.id,e)));S.events=[...m.values()].sort((x,y)=>x.date-y.date);S.evOk=true;old.ev=false}
  if(st.status==='rejected'&&!ok.length)throw st.reason;
 }
 async function loadSvq(){
@@ -84,14 +84,14 @@ const leeCopia=()=>{if(copia!==undefined)return copia;copia=null;try{const c=JSO
  if(c&&c.at){const vale=l=>(l||[]).map(e=>Object.assign(e,{date:new Date(e.date)})).filter(e=>e.state==='post'||(e.state==='pre'&&+e.date>Date.now()));
   copia={at:new Date(c.at),st:c.st,ev:vale(c.ev),sv:vale(c.sv),jn:c.jn,jr:vale(c.jr)}}}catch(e){}return copia};
 function guardaCopia(){
- if(!S.standings||!S.events.length||!S.svq.length||old.st||old.ev||old.sv||anyLive())return;
+ if(!S.standings||!S.evOk||!S.svq.length||old.st||old.ev||old.sv||anyLive())return;
  const r=J.rounds.get(J.n0),jr=r&&r.ev.every(e=>e.state!=='in')?r.ev:null,a=leeCopia();
  try{localStorage.setItem(CK,JSON.stringify({at:Date.now(),st:S.standings,ev:S.events,sv:S.svq,jn:jr?J.n0:a&&a.jn,jr:jr||(a&&a.jr)}))}catch(e){}
 }
 function usaCopia(){
  const c=leeCopia();if(!c)return;
  if(!S.standings&&c.st){S.standings=c.st;old.st=true}
- if(!S.events.length&&c.ev.length){S.events=c.ev;old.ev=true}
+ if(!S.evOk&&!S.events.length&&c.ev.length){S.events=c.ev;old.ev=true}
  if(!S.svq.length&&c.sv.length){S.svq=c.sv;old.sv=true}
 }
 function avisaCopia(){
@@ -171,10 +171,16 @@ function tsEv(e){
  const badge=u=>u?u+'/small':'';
  return{id:'t'+e.idEvent,date:d,state:st,done:st==='post',detail:e.strStatus||'',clock:st==='in'?(e.strProgress||e.strStatus||''):'',home:{id:'',name:e.strHomeTeam,full:e.strHomeTeam,abbr:'',logo:badge(e.strHomeTeamBadge),score:sc(e.intHomeScore)},away:{id:'',name:e.strAwayTeam,full:e.strAwayTeam,abbr:'',logo:badge(e.strAwayTeamBadge),score:sc(e.intAwayScore)},venue:e.strVenue||'',comp:'LaLiga',lg:'esp.1',goals:[],video:e.strVideo||'',postponed:/yes/i.test(e.strPostponed||'')};
 }
+async function rondaEspn(n){
+ const l=ligaSvq(),e=l.find(x=>x.state==='in')||l.find(x=>x.state==='pre')||l[l.length-1];if(!e||roundNo([e])!==n)throw 0;
+ const today=ymd(new Date()),q=await Promise.allSettled([-3,-2,-1,0,1,2,3].map(o=>loadDay(new Date(+e.date+o*864e5),today))),v=new Set(),ev=[];
+ q.flatMap(x=>x.status==='fulfilled'?x.value:[]).sort((a,b)=>Math.abs(a.date-e.date)-Math.abs(b.date-e.date)).forEach(x=>{if(v.has(x.home.id)||v.has(x.away.id))return;v.add(x.home.id);v.add(x.away.id);ev.push(x)});
+ if(ev.length<8)throw 0;J.rounds.set(n,{ev,at:Date.now()});return ev;
+}
 async function loadRound(n){
  const c=J.rounds.get(n);
  if(c&&Date.now()-c.at<(c.ev.every(e=>e.state==='post')?36e5:12e4))return c.ev;
- const j=await get(`${TSDB}/eventsround.php?id=${LEAGUE}&r=${n}&s=${season(new Date())}`);
+ let j;try{j=await get(`${TSDB}/eventsround.php?id=${LEAGUE}&r=${n}&s=${season(new Date())}`)}catch(e){if(c)throw e;return rondaEspn(n)}
  const ev=(j.events||[]).map(tsEv);
  // días reales de ESPN para esos partidos (marcador en vivo, escudos, goles)
  const now=Date.now(),today=ymd(new Date(now)),days=[...new Set(ev.filter(e=>Math.abs(+e.date-now)<200*864e5).map(e=>ymd(e.date)))];
@@ -188,10 +194,20 @@ function merged(n){
  return c.ev.map(t=>{let best=null,bs=0;pool.forEach(e=>{if(used.has(e.id))return;const s1=sim(t.home.name,e.home.full||e.home.name)+sim(t.home.name,e.home.name),s2=sim(t.away.name,e.away.full||e.away.name)+sim(t.away.name,e.away.name);if(s1>0&&s2>0&&s1+s2>bs){bs=s1+s2;best=e}});
   if(best){used.add(best.id);return Object.assign({},best,{video:t.video})}return t}).sort((a,b)=>a.date-b.date);
 }
+/* Parones (Navidad, selecciones, verano): sin partidos cerca, la jornada sale de la tabla (la siguiente a los partidos que lleva
+   la mayoría; así no engañan los aplazados ni los adelantados) y, si tampoco hay tabla, del calendario del Sevilla */
+const ligaSvq=()=>S.svq.filter(e=>e.lg==='esp.1').sort((a,b)=>a.date-b.date);
+function rondaSinPartidos(){
+ if(S.standings&&S.standings.rows.length){
+  const c={};S.standings.rows.forEach(t=>c[t.gp]=(c[t.gp]||0)+1);const g=+Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];
+  if(g<38)return g+1;const m=+new Date().toLocaleString('en-US',{timeZone:TZ,month:'numeric'});return m>=7?1:38;   // en verano, la primera de la temporada nueva
+ }
+ const l=ligaSvq();if(!l.length)return 0;const i=l.findIndex(e=>e.state!=='post');return Math.min(38,i<0?l.length:i+1);
+}
 function currentRound(){
  const today=new Date().toDateString();if(J.n0&&J.n0d!==today){if(J.n===J.n0)J.n=0;J.n0=0}
  if(J.n0)return J.n0;
- const ev=S.events||[];if(!ev.length||!S.standings)return 0;
+ const ev=S.events||[];if(!S.standings&&!S.svq.length)return 0;
  // 1) partido en juego → su jornada; 2) jornada con partidos terminados hoy → esa;
  // 3) si no, la jornada del primer partido pendiente (contada desde ese partido, sin mezclar con la anterior)
  const live=ev.filter(e=>e.state==='in');
@@ -201,7 +217,8 @@ function currentRound(){
  if(live.length)n=roundNo(live);
  else if(todayPost.length)n=roundNo(todayPost);
  else if(pre.length)n=roundNo(clustersOf(pre)[0]);
- if(!(n>=1&&n<=38)){const cl=clustersOf(ev);if(cl.length)n=roundNo(pickCurrent(cl))}
+ if(!(n>=1&&n<=38)){const cl=ev.some(e=>e.state!=='post')?clustersOf(ev):[];if(cl.length)n=roundNo(pickCurrent(cl))}
+ if(!(n>=1&&n<=38))n=rondaSinPartidos();
  if(n>=1&&n<=38){J.n0=n;J.n0d=today;if(!J.n)J.n=n}return J.n0;
 }
 async function goRound(n){
@@ -234,7 +251,7 @@ function matchRow(e){
 }
 function jHead(n,j,live){
  const a=j&&j[0]&&j[0].date,b=j&&j.length&&j[j.length-1].date;
- const rng=!j?'Cargando…':`${fD(a,{day:'numeric',month:'short'}).replace('.','')} – ${fD(b,{day:'numeric',month:'short'}).replace('.','')}`;
+ const rng=!j?'Cargando…':!j.length?'Sin fechas':`${fD(a,{day:'numeric',month:'short'}).replace('.','')} – ${fD(b,{day:'numeric',month:'short'}).replace('.','')}`;
  return `<div class="jnav" id="jnav"><button type="button" class="jb" data-j="-1" aria-label="Jornada anterior" ${n<=1?'disabled':''}>‹</button>
  <div class="jt"><b>${n?`Jornada ${n}`:'Jornada'}</b>
  <div class="jrow"><button type="button" class="jpill" data-act="cal" aria-label="Ver calendario del Sevilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>${live?'<span class="live">EN DIRECTO</span>':rng}</span></button>${j&&n!==J.n0?'<button type="button" class="jh" data-j="0">Hoy</button>':''}</div></div>
@@ -249,7 +266,7 @@ function renderJornada(){
  if(!J.busy){const c=J.rounds.get(n);if(c&&Date.now()-c.at>(j.every(e=>e.state==='post')?36e5:12e4))goRound(n)}
  const live=j.some(e=>e.state==='in');
  const groups=new Map();j.forEach(e=>{const k=dayKey(e.date);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
- el.innerHTML=jHead(n,j,live)+[...groups.values()].map(g=>`<div class="jday"><b>${fD(g[0].date,{weekday:'long'})}</b><span>${fD(g[0].date,{day:'numeric'})}</span><small>${fD(g[0].date,{month:'long'})}</small></div>${g.map(matchRow).join('')}`).join('');
+ el.innerHTML=jHead(n,j,live)+(j.length?'':'<p class="msg">Los partidos de esta jornada todavía no están publicados.</p>')+[...groups.values()].map(g=>`<div class="jday"><b>${fD(g[0].date,{weekday:'long'})}</b><span>${fD(g[0].date,{day:'numeric'})}</span><small>${fD(g[0].date,{month:'long'})}</small></div>${g.map(matchRow).join('')}`).join('');
  if(J.slide){const d=J.slide;J.slide=0;el.querySelectorAll('.jday,.mx').forEach(x=>slideIn(x,d))}
  requestAnimationFrame(jSticky);
  if(J.focus&&!J.busy){J.focus=false;const m=el.querySelector('.mx.svq');requestAnimationFrame(()=>{if(m){const top=(document.getElementById('stabs').getBoundingClientRect().height||0)+(document.getElementById('jnav').offsetHeight||0);const y=m.getBoundingClientRect().top+scrollY-top-(innerHeight-top-150-m.offsetHeight)/2;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}else window.scrollTo({top:0,behavior:'smooth'})})}
