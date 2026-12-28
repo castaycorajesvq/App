@@ -5,7 +5,7 @@
 const JUEGOS=[
  {id:'carne',t:'Tu vida de sevillista',d:'Tejemos tu bufanda año a año, con tus títulos, tus sequías y tus ídolos.',c:'granate',url:'carne/'},
  {id:'pizjuan',t:'El camino al Pizjuán',d:'Noche de derbi en 3D: la calle, la puerta 23 y la grada baja de Gol Norte.',c:'negro',url:'juego/pizjuan/'},
- {id:'siete',t:'Siete noches',d:'La historia de Pep, su familia, sus amigos y el Sevilla.',c:'crema',g:'CYCSiete',jefe:1},   // solo con el código superior
+ {id:'siete',t:'Siete noches',d:'La historia de Pep, su familia, sus amigos y el Sevilla.',c:'crema',g:'CYCSiete',jefe:1,listo:()=>{ const s=document.querySelector('.sn'),c=document.querySelector('.sn-carga'); return !!s&&!s.hidden&&(!c||c.hidden); }},   // solo con el código superior
  {id:'penaltis',t:'Penalty Shootout',d:'Tiras y paras contra un portero de LaLiga. Encadena goles y sube al ranking.',c:'rojo',g:'CYCPenaltis'},
  {id:'pursuit',t:'SFC Pursuit',d:'Trivial rojiblanco: responde, colecciona quesitos y no pierdas la vida.',c:'crema',g:'CYCPursuit'},
  {id:'parchis',t:'Parchís',d:'Sevilla, Betis, Cádiz y Málaga a mamporros. De 1 a 4 jugadores en un móvil.',c:'oro',g:'CYCParchis'}

@@ -63,8 +63,9 @@ if MODO=='consola':
     k=(W/2)/97.37;bz=lambda p,t:tuple((1-t)**3*p[0][i]+3*(1-t)**2*t*p[1][i]+3*(1-t)*t*t*p[2][i]+t**3*p[3][i] for i in(0,1))
     c=[(0,1.44),(17.74,19.79),(60.09,31.93),(97.37,-1.06)];A=[bz(c,i/30) for i in range(31)];ZT=1.06
     cr=[(x*k,ZT-(y-1.44)*.0050) for x,y in A]
-    base=placa(rr(W-.12,D-.12,.30),0,.16,NEG,.035);alma=placa(rr(W-.15,D-.15,.29),.14,.22,HUE,0)
-    casco=placa(cr[::-1]+[(-x,y) for x,y in cr[1:]]+[(-W/2,.21),(W/2,.21)],-2,2,CRE,.042,6,eje='y')
+    MA2=mat('marfil2',lin('#f6efe2'),.35,.3,emi=(.30,.27,.23))
+    base=placa(rr(W-.12,D-.12,.30),0,.16,NEG,.035);alma=placa(rr(W-.15,D-.15,.29),.14,.26,HUE,0);TIR=mat('tira',lin('#3d0a08'),.3,.4);tira=placa(rr(W-.035,D-.035,.325,14),.168,.212,TIR,.008,3)
+    casco=placa(cr[::-1]+[(-x,y) for x,y in cr[1:]]+[(-W/2,.222),(W/2,.222)],-2,2,CRE,.042,6,eje='y')
     corta2(casco,placa(rr(W,D,.34,14),-.2,1.6,CRE,0,nom='pl'),'INTERSECT')
     # la grada: tres escalones que bajan a la ranura
     CY=.17;corta(casco,placa(rr(2.84,.98,.20,cy=CY),.6,1.8,NEG,0,nom='g0'))
@@ -92,7 +93,7 @@ if MODO=='consola':
                 for i in range(0,len(v),4):
                     p0=cur[-1];cur+=[tuple((1-t/8)**2*p0[j]+2*(1-t/8)*t/8*v[i+j]+(t/8)**2*v[i+2+j] for j in(0,1)) for t in range(1,9)]
         return out
-    ES=.00288;Z0=.942
+    ES=.00290;Z0=.936
     P=lambda x,y:(x*ES,Z0-y*ES)
     def pieza(d,m,y,e,bev=.004):
         c=bpy.data.curves.new('p','CURVE');c.dimensions='2D';c.fill_mode='BOTH';c.extrude=e;c.bevel_depth=bev;c.bevel_resolution=2
@@ -104,10 +105,10 @@ if MODO=='consola':
         o=bpy.data.objects.new('p',c);o.rotation_euler=(math.pi/2,0,0);o.location=(0,y,0);c.materials.append(m);sc.collection.objects.link(o)
     der=lados(E['der'])[0];cont=[p for p in der]+[(-x,y) for x,y in der[::-1][1:-1]]
     gord=lambda f,g:[P(x*f,118+(y-118)*g) for x,y in cont]
-    corta(casco,placa(gord(1.055,1.045),yF-.2,yF+.075,HUE,0,eje='y',nom='es'));placa(gord(1.03,1.025),yF+.028,yF+.2,PIA,.008,3,eje='y')
+    corta(casco,placa(gord(1.10,1.075),yF-.2,yF+.02,HUE,0,eje='y',nom='es'));placa(gord(1.075,1.058),yF-.010,yF+.2,PIA,.006,3,eje='y')
     d='M'+' '.join(f'{x:.2f} {y:.2f}' for x,y in cont)+'Z';d2='M'+' '.join(f'{x*.968:.2f} {118+(y-118)*.970:.2f}' for x,y in cont)+'Z'
-    pieza(d+d2,MAR,yF+.020,.006,.002);pieza(E['Y'],ESM,yF+.020,.007,.002)
-    for n in('CAS','TA','CO','RA','JE'): pieza(E[n],MAR,yF+.014,.010,.002)
+    pieza(d+d2,MA2,yF-.012,.004,.001);pieza(E['Y'],ESM,yF-.012,.003,.001)
+    for n in('CAS','TA','CO','RA','JE'): pieza(E[n],MAR,yF-.013,.006,.001)
     EL=25;dist=14;cam.data.lens=110;t=Vector((0,0,.52));cam.location=t+Vector((0,-math.cos(math.radians(EL))*dist,math.sin(math.radians(EL))*dist));cam.rotation_euler=(t-cam.location).to_track_quat('-Z','Y').to_euler()
     sc.render.resolution_x=int(1200*ESC);sc.render.resolution_y=int(680*ESC)
     luz((-2.5,-3.5,5),(0,0,.5),3,215,(1,.95,.88));luz((3.8,-1,3),(0,0,.4),2,90,(1,.45,.38));luz((0,4,3.2),(0,0,.6),4,190,(1,.93,.85),.8);luz((0,-6,1.3),(0,0,.5),5,75,(1,.96,.92),1.2)
@@ -118,9 +119,18 @@ if MODO=='consola':
     iz=[q(x,y,zl) for x,y in fr]
     G=gord(1.04,1.032);n=len(der);json.dump(dict(base=iz,ed=[q(x,yF,z) for x,z in G[:n]],ei=[q(-x,yF,z) for x,z in G[:n]]),open('linea.json','w'))
     sc.render.filepath='/tmp/cyc/consola.png'
+    if len(sys.argv)>4:   # solo la luz: tira de la base o contorno del escudo, con su reflejo real sobre la carcasa
+        for o in sc.objects:
+            if o.type=='LIGHT': o.hide_render=True
+        sc.world.node_tree.nodes['Background'].inputs[1].default_value=0
+        for m in bpy.data.materials:
+            n=m.node_tree and m.node_tree.nodes.get('Principled BSDF')
+            if n: n.inputs['Emission Strength'].default_value=0
+        n=(TIR if sys.argv[4]=='base' else MA2).node_tree.nodes['Principled BSDF'];n.inputs['Emission Color'].default_value=(1,.035,.018,1);n.inputs['Emission Strength'].default_value=3.4 if sys.argv[4]=='base' else 3.0
+        sc.render.filepath='/tmp/cyc/luz-'+sys.argv[4]+'.png'
 else:
     # cartucho: 2.2 de ancho, 2.7 de alto; la cresta es la del escudo
-    col=dict(rojo='#b5121d',crema='#ddd5c4',negro='#2b2421',oro='#c1902f',granate='#8c1220')[MODO.split('-')[1]]
+    col=dict(rojo='#b5121d',crema='#ddd5c4',negro='#3a322e',oro='#c1902f',granate='#8c1220')[MODO.split('-')[1]]
     M=mat('c',lin(col),.36,.25,bump=.25);O=mat('o',tuple(v*.22 for v in lin(col)),.45)
     if MODO.endswith('negro'): O=mat('o',lin('#9a8d80'),.5)
     if MODO.endswith('granate'): O=mat('o',lin('#2c0307'),.45)
@@ -133,10 +143,10 @@ else:
     for s in(-1,1):
         for i in range(3): corta(cu,placa(rr(.05,.155,.024,cx=s*(.62+i*.10),cy=1.15),-.4,-.13,O,0,eje='y',nom='g'))
     E=json.load(open('/tmp/cyc/escudo.json'));ES=.00194;Z0=1.455;P=lambda x,y:(x*ES,Z0-y*ES)
-    der=lados(E['der'])[0];cont=der+[(-x,y) for x,y in der[::-1][1:-1]];g=lambda f:'M'+' '.join(f'{x*f:.2f} {118+(y-118)*f:.2f}' for x,y in cont)+'Z'
-    LE=mat('le',lin(dict(crema='#2a1512',oro='#fff3dc').get(MODO.split('-')[1],'#f3e9da')),.45);YE=mat('ye',lin('#a80f1a'),.4) if MODO.endswith('crema') else O
-    for d,mm,yo in((g(1.05)+g(.965),YE,-.171),(E['Y'],YE,-.171),*((E[n],LE,-.177) for n in('CAS','TA','CO','RA','JE'))):
-        c=bpy.data.curves.new('p','CURVE');c.dimensions='2D';c.fill_mode='BOTH';c.extrude=.004;c.materials.append(mm)
+    der=lados(E['der'])[0];cont=der+[(-x,y) for x,y in der[::-1][1:-1]]
+    corta(cu,placa([P(x*1.05,118+(y-118)*1.04) for x,y in cont],-.4,-.128,M,0,eje='y',nom='se'))
+    for d,ex,yo in((E['Y'],.007,-.134),*((E[n],.019,-.152) for n in('CAS','TA','CO','RA','JE'))):
+        c=bpy.data.curves.new('p','CURVE');c.dimensions='2D';c.fill_mode='BOTH';c.extrude=ex;c.bevel_depth=.004;c.bevel_resolution=2;c.materials.append(M)
         for l in lados(d):
             q=[P(*p) for p in l]
             if (q[0][0]-q[-1][0])**2+(q[0][1]-q[-1][1])**2<1e-9: q=q[:-1]

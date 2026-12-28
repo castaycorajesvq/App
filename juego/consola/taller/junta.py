@@ -1,5 +1,8 @@
 from PIL import Image;import json,numpy as np
 i=Image.open('consola.png');W,H=i.size;b=i.getbbox();a=np.asarray(i)[...,3];ys,xs=np.nonzero(a>8);b=(xs.min(),ys.min(),xs.max()+1,ys.max()+1);c=i.crop(b);c.save('out/consola.webp',quality=90,method=6);print(c.size)
+for n in('base','esc'):
+    q=np.asarray(Image.open(f'luz-{n}.png').convert('RGBA').crop(b)).astype(float);rgb=q[...,:3]*(q[...,3:]/255);rgb=rgb*(np.array([1,.42,.36]) if n=='base' else np.array([1,.72,.64]));al=rgb.max(2);al=np.where(al<3,0,al);col=np.where(al[...,None]>0,rgb/np.maximum(al,1)[...,None]*255,0)
+    Image.fromarray(np.dstack([col,al]).clip(0,255).astype('uint8'),'RGBA').save(f'out/luz-{n}.webp',quality=86,method=6)
 j=json.load(open('consola.json'));f=lambda p:[round((p[0]*W-b[0])/(b[2]-b[0])*100,2),round((p[1]*H-b[1])/(b[3]-b[1])*100,2)]
 print({k:f(v) for k,v in j.items()},'aspecto',c.width/c.height)
 L=json.load(open('linea.json'));r=c.height/c.width
