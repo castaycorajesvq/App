@@ -1,5 +1,5 @@
 /* La consola CyC: estantería de cartuchos, inserción e intro. Nada de modas: materiales, una luz roja y el escudo. */
-.cc{--alto:clamp(168px,calc(100dvh - 498px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),336px);--an:calc(var(--alto)*.8088);position:relative;margin:14px calc(50% - 50vw) 0;overflow:hidden;padding-bottom:36px;-webkit-user-select:none;user-select:none;
+.cc{--con:min(90vw,384px,45dvh);--alto:clamp(150px,calc(100dvh - 341px - var(--con)*.4744 - env(safe-area-inset-top) - env(safe-area-inset-bottom)),350px);--an:calc(var(--alto)*.7623);position:relative;margin:14px calc(50% - 50vw) 0;overflow:hidden;padding-bottom:36px;-webkit-user-select:none;user-select:none;
  background:radial-gradient(90% 60% at 50% 96%,#5a10104d,transparent 70%)}
 .cc-top{display:flex;align-items:flex-start;gap:8px;max-width:720px;margin:0 auto;padding:0 max(4vw,16px);min-height:92px;transition:opacity .25s}
 .cc-tx{flex:1}
@@ -14,25 +14,26 @@
 .cc-g,.cc-v{display:block;width:100%;height:100%;will-change:transform}
 .cc-g{position:relative;filter:brightness(1)}
 .cc-m{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
-.cc-a{position:absolute;left:6.4%;top:16.9%;width:87.2%;height:71.9%;object-fit:cover;border-radius:2.6%/3%;display:block;-webkit-user-drag:none}
-.cc-g::after,.cc-v::after{content:"";position:absolute;left:6.4%;top:16.9%;width:87.2%;height:71.9%;border-radius:2.6%/3%;pointer-events:none;
+.cc-a{position:absolute;left:6.05%;top:21.2%;width:87.9%;height:68.4%;object-fit:cover;border-radius:2.6%/3%;display:block;-webkit-user-drag:none}
+.cc-g::after,.cc-v::after{content:"";position:absolute;left:6.05%;top:21.2%;width:87.9%;height:68.4%;border-radius:2.6%/3%;pointer-events:none;
  background:linear-gradient(118deg,#ffffff2e 0,#ffffff0d 26%,#fff0 40%);box-shadow:inset 0 2px 4px #0009,inset 0 0 0 .5px #0006}
-.cc-con{position:relative;width:min(90vw,384px);aspect-ratio:1410/632;margin:2px auto 0}
+.cc-con{position:relative;width:var(--con);aspect-ratio:1368/649;margin:2px auto 0}
 .cc-con::before{content:"";position:absolute;left:3%;right:3%;bottom:-6%;height:22%;border-radius:50%;background:radial-gradient(closest-side,#000d,#0000)}
 .cc-atras,.cc-del{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
-.cc-del{clip-path:inset(25.39% 0 0 0)}
+.cc-del{clip-path:inset(23.45% 0 0 0)}
 .cc-hueco{position:absolute;inset:0;pointer-events:none}
 .cc-v{position:absolute;left:0;top:0;transform-origin:50% 0}
 .cc-lin{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round}
 .cc-lin{stroke-linejoin:round}
-.cc-lin .n{stroke:#ff3a2a;stroke-width:5.5;opacity:.42;animation:ccLat 4.2s ease-in-out infinite}
-.cc-lin .h{stroke:#ff2a1a;stroke-width:26;opacity:.05;animation:ccHalo 4.2s ease-in-out infinite}
-@keyframes ccLat{0%,14%,100%{opacity:.34}3%{opacity:1}7%{opacity:.5}10%{opacity:.85}}
-@keyframes ccHalo{0%,14%,100%{opacity:.04}3%{opacity:.3}7%{opacity:.08}10%{opacity:.2}}
+.cc-lin .fi{stroke:#8f1510;stroke-width:4;opacity:.45}
+/* en reposo, una luz recorre la base de izquierda a derecha: cabeza clara y estela; las capas acaban en el mismo punto */
+.cc-lin .co{stroke:#ff2f1e;stroke-dasharray:var(--l) 3px;stroke-dashoffset:var(--l);animation:ccVa 3.4s cubic-bezier(.45,.1,.55,.9) infinite}
+@keyframes ccVa{from{stroke-dashoffset:var(--l)}78%,to{stroke-dashoffset:calc(var(--l) - 1.36px)}}
+.cc-lin .n{stroke:#ff6a52;stroke-width:5.5;opacity:0;transition:opacity .1s}.cc-lin .h{stroke:#ff2a1a;stroke-width:26;opacity:0;transition:opacity .1s}
 .cc-luz{position:absolute;left:-12%;right:-12%;bottom:-34%;height:74%;background:radial-gradient(closest-side,#ff2a1a66,#ff2a1a00);opacity:0;transition:opacity .2s}
-.cc.va .cc-lin g{animation:none}.cc.va .cc-lin .n{opacity:.3}.cc.va .cc-lin .h{opacity:.03}
-.cc.luz .cc-lin .n{opacity:1;stroke:#ff6a52;transition:opacity .1s}.cc.luz .cc-lin .h{opacity:.32;transition:opacity .1s}.cc.luz .cc-luz{opacity:1}
-.cc-tecla{position:absolute;left:67.4%;top:59.9%;width:27.4%;height:19.5%;border:0;border-radius:99px;padding:0 0 2px;background:none;color:#fff6ea;cursor:pointer;font:italic 800 clamp(17px,5vw,21px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.07em;text-shadow:0 1px 1px #5a0007;-webkit-tap-highlight-color:transparent}
+.cc.va .co{animation:none;opacity:0!important}
+.cc.luz .cc-lin .n{opacity:1}.cc.luz .cc-lin .h{opacity:.32}.cc.luz .cc-luz{opacity:1}
+.cc-tecla{white-space:nowrap;position:absolute;left:65.6%;top:60.1%;width:28.4%;height:20.5%;border:0;border-radius:99px;padding:0 0 2px;background:none;color:#fff6ea;cursor:pointer;font:italic 800 calc(var(--con)*.056)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.07em;text-shadow:0 1px 1px #5a0007;-webkit-tap-highlight-color:transparent}
 .cc-tecla::before{content:"";position:absolute;inset:-9px -6px}
 .cc-tecla:active{transform:translateY(1px) scale(.98)}.cc-tecla:focus-visible{outline:3px solid #17110f;outline-offset:3px}
 .cc.va .cc-top{opacity:0}.cc.va .cc-c{opacity:0}.cc.sal .cc-top{opacity:1;transition-delay:.35s}.cc.sal .cc-c{opacity:1;transition-delay:.35s}
