@@ -1,0 +1,5 @@
+Llena Nervión
+Estadio, gradas, butacas y banderas: modelados para castaycorajesvq (guiones en taller/). Los lemas y letras de las gradas siguen los del Sánchez-Pizjuán.
+Sevillistas: Microsoft Rocketbox Avatar Library (licencia MIT, texto en juego/pizjuan/CREDITOS.txt), vestidos para el juego.
+Sonido: público real CC0 (OpenGameArt), bombo y palmas de la Versilian Community Sample Library (CC0); los abucheos, silbidos y el «Sevilla» son voces generadas por ordenador.
+Tipografías: Archivo Black, Anton y Barlow Condensed (SIL OFL).

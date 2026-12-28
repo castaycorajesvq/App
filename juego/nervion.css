@@ -1,19 +1,19 @@
 /* Llena Nervión · noche de focos sobre el Pizjuán. */
 .nv{--r:#e3122f;--cond:'Barlow Condensed',sans-serif;position:fixed;top:0;left:0;right:0;height:100%;z-index:60;display:flex;flex-direction:column;overflow:hidden;color:#fff;font-family:Barlow,sans-serif;-webkit-tap-highlight-color:transparent;
- background:radial-gradient(60% 34% at 4% 12%,#ffeccf33,transparent),radial-gradient(60% 34% at 96% 12%,#ffeccf33,transparent),linear-gradient(#150a14,#3d0b18 52%,#1b070e)}
+ background:linear-gradient(#0e060c,#12070c 40%,#240a13)}
 .nv[hidden],.nv [hidden]{display:none!important}
 .nv p,.nv h1,.nv h2,.nv ul,.nv ol{margin:0;padding:0;list-style:none}
 .nv button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .nv :focus-visible{outline:3px solid #ffd58a;outline-offset:2px}
-.nv-top{flex:none;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;width:100%;max-width:720px;margin:0 auto;box-sizing:border-box}
-.nv-x{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#ffffff1c}
+.nv-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;width:100%;max-width:720px;margin:0 auto;box-sizing:border-box}
+.nv-x{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#12070c99;box-shadow:inset 0 0 0 1px #ffffff30}
 .nv-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .nv-x[aria-pressed=true] .w{display:none}.nv-x[aria-pressed=true]{opacity:.6}
 .nv-tot{flex:1;min-width:0;text-align:center}
-.nv-tot b{font:italic 800 34px/1 var(--cond);font-variant-numeric:tabular-nums}.nv-tot span{font:600 16px var(--cond);color:#ffd9b0}
+.nv-tot{text-shadow:0 1px 6px #0009}.nv-tot b{font:italic 800 34px/1 var(--cond);font-variant-numeric:tabular-nums}.nv-tot span{font:600 16px var(--cond);color:#ffd9b0}
 .nv-tot div,.nv-bar{height:5px;margin-top:4px;background:#ffffff26;border-radius:3px;overflow:hidden}
 .nv-tot i,.nv-bar i,.nv-gr i,.nv-t i{display:block;height:100%;background:var(--r);transform-origin:left;transform:scaleX(0)}
-.nv-est{position:relative;flex:1 1 0;min-height:96px;width:100%;max-width:900px;margin:0 auto}
+.nv-est{position:relative;flex:1 1 0;min-height:170px;width:100%;max-width:900px;margin:0 auto}
 .nv-est canvas{position:absolute;inset:0;width:100%;height:100%}
 .nv-ini,.nv-pre,.nv-fin{display:none;flex:none;width:100%;max-width:560px;margin:0 auto;padding:0 18px calc(env(safe-area-inset-bottom) + 20px);box-sizing:border-box}
 .nv[data-v=ini] .nv-ini,.nv[data-v=juega] .nv-pre,.nv[data-v=fin] .nv-fin{display:block}
@@ -23,7 +23,7 @@
 
 /* Portada */
 .nv[data-v=ini]{overflow:hidden auto;overscroll-behavior:contain}
-.nv-ini{text-align:center}
+.nv-ini{text-align:center;position:relative;z-index:1;margin-top:-34px}
 .nv-ini h1{font:italic 800 clamp(48px,17vw,84px)/.84 var(--cond);letter-spacing:-.01em}.nv-ini h1 span{display:block;color:#ff4458}
 .nv-lema{font:500 17px/1.42 Barlow,sans-serif;margin:14px auto 18px!important;max-width:24em;text-wrap:pretty}
 .nv-hoy{font:500 17px/1.4 Barlow,sans-serif;margin:0 0 14px!important}
@@ -50,7 +50,7 @@
 .nv.tecl .nv-pre{padding-bottom:8px}.nv.tecl .nv-top{padding-bottom:2px}.nv.tecl .nv-q{font-size:23px}.nv.tecl .nv-t{margin:6px 0}.nv.tecl .nv-msg{min-height:26px;padding-top:6px}.nv.tecl.hecho .nv-msg{display:flex;align-items:center;gap:12px}.nv.tecl.hecho .nv-a,.nv.tecl.hecho .nv-k{display:none}.nv.tecl .nv-gr{margin-bottom:6px!important}
 
 /* Resultado */
-.nv[data-v=fin]{overflow:hidden auto;overscroll-behavior:contain}.nv[data-v=fin] .nv-est{flex:none;height:min(66vw,38vh)}.nv[data-v=fin] .nv-top{position:sticky;top:0;z-index:2;background:#150a14e8}
+.nv[data-v=fin]{overflow:hidden auto;overscroll-behavior:contain}.nv[data-v=fin] .nv-est{flex:none;height:min(105vw,52vh)}.nv[data-v=fin] .nv-top{position:sticky;margin-bottom:-60px;background:linear-gradient(#0e060cee,#0e060c00)}
 .nv-fin{text-align:center}.nv-fin h2{font:italic 800 40px/.95 var(--cond);margin:4px 0 6px!important;text-wrap:balance}
 .nv-n{font:500 17px/1.4 Barlow,sans-serif}.nv-ac{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:16px 0 22px}
 .nv-res{text-align:left}.nv-res li{padding:13px 0;border-top:1px solid #ffffff2b}.nv-res li>p:first-child{display:flex;justify-content:space-between;font:700 19px/1.1 var(--cond);font-variant-numeric:tabular-nums}
