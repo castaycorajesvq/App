@@ -667,12 +667,9 @@ const XH=[[/real madrid/,'@realmadrid'],[/barcelona|barça/,'@FCBarcelona'],[/at
 const xHandle=t=>{const n=((t.full||'')+' '+(t.name||'')).toLowerCase();const m=XH.find(([re])=>re.test(n));return m?m[1]:''};
 // tarjeta para compartir el partido (imagen 1080x1350 + hoja de compartir del sistema)
 function loadCrest(u){return new Promise(r=>{if(!u)return r(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u+(u.includes('?')?'&':'?')+'cyc=1'})}
-function drawCard(e,crests,logo){
- const T=210,gN=Math.min(6,Math.max(0,...[e.home.id,e.away.id].map(id=>(e.goals||[]).filter(z=>z.team===id).length))),sN=Math.min(5,sheet?sheet.querySelectorAll('.stt>div').length:0);
- const W=1080,H=Math.max(1350,T+600+gN*52+(sN?60+sN*96:0)+110),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- const BC='"Barlow Condensed",sans-serif',BA='Barlow,sans-serif';
- let g=x.createRadialGradient(W/2,0,40,W/2,0,H*1.1);g.addColorStop(0,'#6a120d');g.addColorStop(.5,'#1b0c0a');g.addColorStop(1,'#0d0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
- // cabecera castaycorajesvq
+// cabecera castaycorajesvq para cualquier tarjeta que se comparta (también la usan los juegos)
+function cabecera(x,W,T,logo){
+ const BA='Barlow,sans-serif';
  const hdg=x.createLinearGradient(0,0,0,T);hdg.addColorStop(0,'#120d0b');hdg.addColorStop(1,'#120d0bcc');x.fillStyle=hdg;x.fillRect(0,0,W,T);
  x.fillStyle='#e3241b';x.fillRect(0,T-4,W,4);
  const BF='Federant,serif';x.font=`400 66px ${BF}`;const tt='CASTAYCORAJESVQ',tw=x.measureText(tt).width,ls=130,gap=26,bx=(W-(ls+gap+tw))/2;
@@ -682,6 +679,14 @@ function drawCard(e,crests,logo){
  x.fillStyle='#e9b7a9';x.font=`500 30px ${BA}`;x.fillText('Me late tu escudo',tx,152);
  const lw=x.measureText('Me late tu escudo ').width,lx=tx+lw+6,ly=144;x.strokeStyle='#d7261e';x.lineWidth=3;x.lineJoin='round';x.lineCap='round';
  x.beginPath();[[0,0],[40,0],[47,-9],[54,9],[60,0],[78,0],[84,-18],[90,0],[130,0]].forEach(([dx,dy],i)=>i?x.lineTo(lx+dx,ly+dy):x.moveTo(lx+dx,ly+dy));x.stroke();
+}
+window.CYCCabecera=cabecera;
+function drawCard(e,crests,logo){
+ const T=210,gN=Math.min(6,Math.max(0,...[e.home.id,e.away.id].map(id=>(e.goals||[]).filter(z=>z.team===id).length))),sN=Math.min(5,sheet?sheet.querySelectorAll('.stt>div').length:0);
+ const W=1080,H=Math.max(1350,T+600+gN*52+(sN?60+sN*96:0)+110),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const BC='"Barlow Condensed",sans-serif',BA='Barlow,sans-serif';
+ let g=x.createRadialGradient(W/2,0,40,W/2,0,H*1.1);g.addColorStop(0,'#6a120d');g.addColorStop(.5,'#1b0c0a');g.addColorStop(1,'#0d0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
+ cabecera(x,W,T,logo);
  x.translate(0,T);
  const h=e.home,a=e.away;x.textAlign='center';x.textBaseline='alphabetic';
  x.fillStyle='#e9b7a9';x.font=`600 30px ${BA}`;x.letterSpacing='6px';
