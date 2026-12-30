@@ -259,7 +259,7 @@ function final(){
   '<a class="nv-x2" href="https://x.com/intent/follow?screen_name='+CUENTA+'" target="_blank" rel="noopener">Sígueme en X <b>@'+CUENTA+'</b></a>'+
   (S.ensayo?'<div class="nv-rk"><h3>Ranking</h3><p class="nv-ce">Los ensayos no entran en el ranking.</p></div>':'<div class="nv-rk"></div>')+
   '<details class="nv-mas"><summary>Otras respuestas raras que valían</summary><ul>'+S.q.map((q,i)=>'<li><span>'+esc(corta(q[0]))+'</span>'+raras(q,S.r[i].i).map(esc).join(', ')+'</li>').join('')+'</ul></details>'+
-  (S.mal.length?'<div class="nv-mal"><p>No te he dado por buenas: '+S.mal.map(m=>esc(m[1])).join(', ')+'.</p><button type="button" class="nv-t2" data-a="copia">¿Alguna valía? Cópialas para revisarlas</button></div>':'');
+  (S.mal.length?'<div class="nv-mal"><p>No te he dado por buenas: '+S.mal.map(m=>esc(m[1])).join(', ')+'.</p>'+(window.CYC_JEFE?'<button type="button" class="nv-t2" data-a="copia">¿Alguna valía? Cópialas para revisarlas</button>':'')+'</div>':'');
  $('.nv-fin').scrollTop=0; root.scrollTop=0; ranking(); adornos(); requestAnimationFrame(mide);
 }
 function inicio(){
@@ -330,7 +330,7 @@ function arranca(b,fn){                                   // si las gradas aún 
  const t=b.textContent; b.disabled=true; b.textContent=b.dataset.e?'…':'Abriendo el estadio…'; traeTodo().then(()=>{ b.disabled=false; b.textContent=t; if(abierto&&!S){ if(!GFI.sur) indiceFilas(); fn(); } },()=>{ b.disabled=false; b.textContent=b.dataset.e?t:'Sin conexión. Toca para reintentar'; }); }
 function trae(){ if(window.NERVION) return Promise.resolve(); return carga||(carga=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='juego/nervion/datos.js?'+V; s.onload=ok; s.onerror=()=>{ carga=null; s.remove(); no(); }; document.head.appendChild(s); })); }
 function open(){
- if(!window.CYC_JEFE) return; if(A) A.enter(); raiz(); abierto=true; root.hidden=false; document.documentElement.classList.add('par-lock'); $('[data-a=mute]').setAttribute('aria-pressed',String(!!(A&&A.mute))); banderas(); vista('ini'); root._aj(); if(A) A.play(traeSon); traeTodo();
+ if(A) A.enter(); raiz(); abierto=true; root.hidden=false; document.documentElement.classList.add('par-lock'); $('[data-a=mute]').setAttribute('aria-pressed',String(!!(A&&A.mute))); banderas(); vista('ini'); root._aj(); if(A) A.play(traeSon); traeTodo();
  trae().then(()=>{ if(!abierto) return; D=window.NERVION; if(!K) indice(); inicio(); cancelAnimationFrame(raf); raf=requestAnimationFrame(bucle); }).catch(()=>{ if(abierto) $('.nv-ini').innerHTML='<h1>Llena <span>Nervión</span></h1><p class="nv-lema">No he podido traer las preguntas. Revisa la conexión y vuelve a entrar.</p>'; });
 }
 function close(){ stop(); if(window.CYCJuego&&CYCJuego.showHub) CYCJuego.showHub(); }
