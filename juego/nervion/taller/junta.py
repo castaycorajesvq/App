@@ -12,6 +12,6 @@ W.save(D+'gente.webp',quality=80,method=6,alpha_quality=85)
 J={k:json.load(open(L+f'g_{k}.json')) for k in('sur','fondo','pref','norte')}
 for k in J: J[k]={'s':J[k]['s'],'p':J[k]['p']}
 J['aire']=[[round(a,3),round(b,3),c,d] for a,b,c,d in json.load(open(L+'aire.json'))];json.dump(J,open(D+'gradas.json','w'),separators=(',',':'))
-for n,o,q in(('g_sur','sur',80),('g_fondo','fondo',80),('g_pref','pref',80),('g_norte','norte',80),('aire_vacio','aire0',80),('aire_lleno','aire1',80)):
+for n,o,q in(('g_sur','sur',80),('g_fondo','fondo',80),('g_pref','pref',80),('g_norte','norte',80),('aire_vacio','aire0',80)):
     im=Image.open(L+n+'.png').convert('RGB');im.save(D+o+'.webp',quality=q,method=6);print(o,im.size,os.path.getsize(D+o+'.webp'))
 os.system(f'cp {L}au/*.mp3 {D}');print(os.path.getsize(D+'gente.webp'),os.path.getsize(D+'gradas.json'))
