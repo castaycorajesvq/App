@@ -20,9 +20,9 @@ function racha(){ const r=lee().r||{}; let d=hoy(),n=0; if(!r[d]) d--; while(r[d
 /* ---------- entender lo que se escribe: sin tildes, vale el apellido, el apodo y alguna letra bailada ---------- */
 const norm=t=>String(t).toLowerCase().replace(/ø/g,'o').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function indice(){
- pri={}; D.G.forEach(g=>{ const t=norm(g[0]).split(' '); if(t.length>1) pri[t[0]]=(pri[t[0]]||0)+1; });
+ pri={}; D.G.forEach(g=>{ const t=norm(g[0]).split(' '); if(t.length>1&&g[2]!==2) pri[t[0]]=(pri[t[0]]||0)+1; });
  K=D.G.map(g=>{ const n=norm(g[0]),t=n.split(' '),s=new Set([n]); g[1].split('|').forEach(a=>{ a=norm(a); if(a) s.add(a); });
-  if(!g[2]){ for(let i=1;i<t.length;i++){ const x=t.slice(i).join(' '); if(x.length>2) s.add(x); } if(t.length>1&&t[0].length>3&&pri[t[0]]===1) s.add(t[0]); }
+  if(g[2]!==1){ for(let i=1;i<t.length;i++){ const x=t.slice(i).join(' '); if(x.length>2) s.add(x); } if(!g[2]&&t.length>1&&t[0].length>3&&pri[t[0]]===1) s.add(t[0]); }
   return [...s]; });
 }
 function dist(a,b,m){ const x=a.length,y=b.length; if(Math.abs(x-y)>m) return 9; let p=[],q=[...Array(y+1).keys()],r; for(let i=1;i<=x;i++){ r=[i]; for(let j=1;j<=y;j++){ const c=a[i-1]===b[j-1]?0:1; r[j]=Math.min(q[j]+1,r[j-1]+1,q[j-1]+c); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) r[j]=Math.min(r[j],p[j-2]+1); } p=q; q=r; } return q[y]; }
@@ -173,7 +173,9 @@ const calla=()=>{ if(rum){ try{ rum.s.stop(); }catch(e){} rum=null; } if(A&&A.ac
 
 /* ---------- partida ---------- */
 const total=()=>S?Math.min(AFORO,S.r.reduce((a,x)=>a+(x?x.v:0),0)):0;
-function nueva(dia,ensayo){ const g=lee().p; S={dia,ensayo:!!ensayo,q:D.dias[dia%D.dias.length],n:0,r:[],mal:[],fase:'',cuenta:null,visto:0};
+// al acabarse los días preparados, cada vuelta mezcla las preguntas de días distintos: nunca sale el mismo quinteto y no hay que tocar nada
+const delDia=d=>{ const N=D.dias.length,c=d/N|0; return c?[0,1,2,3,4].map(j=>D.dias[(d+j*7*c)%N][j]):D.dias[d]; };
+function nueva(dia,ensayo){ const g=lee().p; S={dia,ensayo:!!ensayo,q:delDia(dia),n:0,r:[],mal:[],fase:'',cuenta:null,visto:0};
  if(!ensayo&&g&&g.dia===dia&&g.r.length<5){ S.r=g.r; S.mal=g.mal||[]; S.n=g.r.length; S.quedan=g.quedan; S.malq=g.malq||0; }
  E.lleno=[0,1,2,3,4].map(i=>S.r[i]?S.r[i].v:0); S.visto=total(); }
 function apunta(){ if(!S||S.ensayo) return; const o=lee(); if(S.r.length>=5){ o.r=o.r||{}; if(!o.r[S.dia]) o.r[S.dia]={t:total(),r:S.r,mal:S.mal}; const ks=Object.keys(o.r); if(ks.length>400) delete o.r[ks[0]]; delete o.p; } else o.p={dia:S.dia,r:S.r,mal:S.mal,quedan:S.fase==='juega'?Math.max(3000,S.fin-performance.now()):undefined}; guarda(o); }
@@ -335,5 +337,5 @@ function open(){
 }
 function close(){ stop(); if(window.CYCJuego&&CYCJuego.showHub) CYCJuego.showHub(); }
 function stop(){ if(!abierto) return; if(S&&S.fase&&S.fase!=='fin') apunta(); abierto=false; cancelAnimationFrame(raf); calla(); S=null; $('.nv-in').blur(); root.hidden=true; document.documentElement.classList.remove('par-lock'); if(A) A.leave(); }
-window.CYCNervion={open,close,stop,_t:{juzga:(t,d,p)=>juzga(t,D.dias[d][p]),get D(){return D;},get S(){return S;},E,tarjeta,texto,ponAire,IM,GE}};
+window.CYCNervion={open,close,stop,_t:{delDia,juzga:(t,d,p)=>juzga(t,D.dias[d][p]),get D(){return D;},get S(){return S;},E,tarjeta,texto,ponAire,IM,GE}};
 })();
