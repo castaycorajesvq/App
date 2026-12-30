@@ -250,7 +250,7 @@ const conResp=()=>{ try{ return localStorage.getItem('cycNvResp')==='1'; }catch(
 function reloj24(){ const p=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number),q=86400-(p[0]*3600+p[1]*60+p[2]),d=n=>String(n).padStart(2,'0'); return d(q/3600|0)+':'+d((q/60|0)%60)+':'+d(q%60); }
 setInterval(()=>{ if(!abierto) return; const e=$('.nv-cd'); if(e&&S&&S.fase==='fin') e.textContent=reloj24(); },1000);
 function final(){
- S.fase='fin'; const t=total(); $('.nv-in').blur(); vista('fin'); marca(t); ponAire(true); son('fin',t/AFORO);
+ S.fase='fin'; const t=total(); $('.nv-in').blur(); vista('fin'); marca(t); llena(); ponAire(true); son('fin',t/AFORO);
  $('.nv-fin').innerHTML='<p class="nv-k">'+(S.ensayo?'Ensayo · ':'')+'Día '+(S.dia+1)+'</p><h2>'+frase(t)+'</h2><p class="nv-n"><b>'+mil(t)+'</b> de '+mil(AFORO)+' sevillistas'+(!S.ensayo&&racha()>1?' · '+racha()+' días seguidos':'')+'</p>'+
   '<div class="nv-tu"><p class="nv-pos" hidden></p><ol class="nv-res">'+S.q.map((q,i)=>{ const v=S.r[i]; return '<li><p><b>'+(v.i>=0?esc(D.G[v.i][0]):'Sin respuesta')+'</b><span>'+esc(corta(q[0]))+'</span></p><i'+(v.v?'':' class="no"')+'>'+mil(v.v)+'</i></li>'; }).join('')+'</ol>'+(S.ensayo?'':'<p class="nv-man">Próxima partida en <b class="nv-cd">'+reloj24()+'</b></p>')+'</div>'+
   '<button type="button" class="nv-sw" role="switch" data-a="resp" aria-checked="'+conResp()+'"><span>Incluir mis respuestas en la imagen</span><i aria-hidden="true"></i></button>'+
@@ -275,7 +275,9 @@ function inicio(){
 /* ---------- compartir ---------- */
 let escudo=null;                                          // logo y letra de la cabecera, cargados antes de tocar «Compartir»
 function adornos(){ try{ document.fonts.load('66px Federant'); document.fonts.load("italic 800 104px 'Barlow Condensed'"); }catch(e){} if(!escudo){ const i=new Image(); i.onload=()=>{ escudo=i; }; i.src='logo.png'; } }
+const llena=()=>{ E.lleno=[0,1,2,3,4].map(i=>S.r[i]?S.r[i].v:0); };   // el público sale siempre del resultado de la partida
 function tarjeta(){
+ llena();
  const W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'),t=total(),F="'Barlow Condensed',sans-serif";
  let g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#150a14'); g.addColorStop(.16,'#1d0a14'); g.addColorStop(.74,'#2b0912'); g.addColorStop(1,'#16060c'); x.fillStyle=g; x.fillRect(0,0,W,H);
  const n=nick(),T=190,R=conResp(); if(window.CYCCabecera){ x.save(); CYCCabecera(x,W,T,escudo); x.restore(); }
