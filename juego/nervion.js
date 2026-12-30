@@ -37,6 +37,7 @@ function juzga(txt,q){
  let t=norm(txt).replace(/^(el|la|los|fc|cf|rcd|don) (?=.{3})/,''); if(t.length<2) return {k:'corto'};
  const ok=[],v={}; for(let i=0;i<q[2].length;i+=2){ ok.push(q[2][i]); v[q[2][i]]=q[2][i+1]; }
  const todos=D.G.map((g,i)=>i); let i=busca(t,ok); if(i>=0) return {k:'si',i,v:v[i]};
+ if(t.length>3){ const n=ok.filter(j=>D.G[j][2]!==1&&norm(D.G[j][0]).split(' ')[0]===t); if(n.length===1) return {k:'si',i:n[0],v:v[n[0]]}; }   // el nombre de pila vale si en esa lista solo hay uno
  i=busca(t,todos); if(i>=0) return {k:'otro',i};
  if(ANTES.includes(t)) return {k:'antes'};
  if(pri[t]>1) return {k:'cual'};
