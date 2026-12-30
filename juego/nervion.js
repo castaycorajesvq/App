@@ -204,7 +204,8 @@ function cierra(j){
 function sigue(){ if(!S||S.fase!=='hecho'||performance.now()<S.listo) return; if(S.cuenta){ S.cuenta=null; S.visto=total(); } if(S.n<4){ S.n++; pregunta(); } else final(); }
 
 /* ---------- usuario de X y ranking del día ----------
-   El usuario no se comprueba: solo sirve para la tarjeta y el ranking. Cada día es una tabla: marcas/nervion_<día>/jugadores/<identificador anónimo>. */
+   El usuario no se comprueba: solo sirve para la tarjeta y el ranking. Cada día es una tabla: rankings/nervion<día>/puntos/<identificador anónimo>.
+   Usa la regla general de Firebase para juegos futuros (nick de 3 a 14 letras, score, uid, ts): no hay que tocar las reglas. */
 const CUENTA='castaycorajesvq';
 const nick=()=>{ try{ return localStorage.getItem('cycX')||''; }catch(e){ return ''; } };
 const limpia=t=>String(t).trim().replace(/^(https?:\/\/)?(www\.)?(x|twitter)\.com\//i,'').replace(/^@+/,'').replace(/[/?#].*$/,'');
@@ -216,23 +217,24 @@ const FB_CONFIG={apiKey:"AIzaSyDrGjk49cWt4xtf8Pi3md6uXAncuqYWRYs",authDomain:"ca
  storageBucket:"castaycorajesvq-e11b2.firebasestorage.app",messagingSenderId:"984601775147",appId:"1:984601775147:web:e97bc7d221fed6bc6eee6e"};
 const guion=(n,ok)=>ok()?Promise.resolve():new Promise((si,no)=>{ const e=document.createElement('script'); e.src='https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'+n+'-compat.js'; e.onload=si; e.onerror=()=>{ e.remove(); no(new Error('red')); }; document.head.appendChild(e); });
 const base=()=>fb||(fb=(async()=>{ await guion('app',()=>!!(window.firebase&&firebase.app)); await guion('auth',()=>!!(window.firebase&&firebase.auth)); await guion('firestore',()=>!!(window.firebase&&firebase.firestore)); if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG); await firebase.auth().signInAnonymously(); return firebase.firestore(); })().catch(e=>{ fb=null; throw e; }));
-const tabla=(db,d)=>db.collection('marcas').doc('nervion_'+d).collection('jugadores');
+const tabla=(db,d)=>db.collection('rankings').doc('nervion'+d).collection('puntos');
+const corto=n=>n.length>14?n.slice(0,13)+'…':n.length<3?('@'+n).padEnd(3):n, largo=n=>String(n||'').replace(/^@/,'').trim();   // la regla admite de 3 a 14 caracteres
 // cuántos hay en la tabla del día (y cuántos por encima de unos puntos), sin descargarla entera
-async function cuantos(d,mas){ const u='https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents/marcas/nervion_'+d+':runAggregationQuery?key='+FB_CONFIG.apiKey,q={from:[{collectionId:'jugadores'}]}; if(mas!==undefined) q.where={fieldFilter:{field:{fieldPath:'puntos'},op:'GREATER_THAN',value:{integerValue:String(mas)}}};
+async function cuantos(d,mas){ const u='https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents/rankings/nervion'+d+':runAggregationQuery?key='+FB_CONFIG.apiKey,q={from:[{collectionId:'puntos'}]}; if(mas!==undefined) q.where={fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(mas)}}};
  const a=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:q,aggregations:[{alias:'n',count:{}}]}})}); if(!a.ok) throw 0; const j=await a.json(); return +j[0].result.aggregateFields.n.integerValue; }
 async function ranking(){                                 // manda la marca del día (una por persona, no se puede repetir) y pinta la tabla
  const z=$('.nv-rk'); if(!z||!S||S.ensayo) return; const d=S.dia,n=nick(),pts=total(),vivo=()=>abierto&&S&&S.fase==='fin'&&S.dia===d&&$('.nv-rk')===z;
  z.innerHTML='<h3>Ranking de hoy</h3><p class="nv-ce">Cargando…</p>';
  try{ const db=await base(),yo=firebase.auth().currentUser.uid; let aviso='';
-  if(n&&!(lee().env||{})[d]){ const doc=tabla(db,d).doc(yo); try{ await doc.set({nick:n,puntos:pts,uid:yo,ts:firebase.firestore.FieldValue.serverTimestamp()}); const o=lee(); o.env={[d]:1}; guarda(o); }
+  if(n&&!(lee().env||{})[d]){ const doc=tabla(db,d).doc(yo); try{ await doc.set({nick:corto(n),score:pts,uid:yo,ts:firebase.firestore.FieldValue.serverTimestamp()}); const o=lee(); o.env={[d]:1}; guarda(o); }
    catch(e){ const ya=await doc.get().catch(()=>null); if(ya&&ya.exists){ const o=lee(); o.env={[d]:1}; guarda(o); } else if(e.code==='permission-denied') throw e; else aviso='No se ha podido enviar tu marca. Vuelve a entrar en un rato.'; } }
-  const L=(await tabla(db,d).orderBy('puntos','desc').limit(50).get()).docs.map(q=>({id:q.id,...q.data()})); if(!vivo()) return;
+  const L=(await tabla(db,d).orderBy('score','desc').limit(50).get()).docs.map(q=>{ const v=q.data(); return {id:q.id,nick:q.id===yo&&n?n:largo(v.nick),puntos:v.score}; }); if(!vivo()) return;
   const mia=L.findIndex(q=>q.id===yo); let pos=mia+1,tot=L.length<50?L.length:0,mio=mia>=0?L[mia]:null;
   if((lee().env||{})[d]||mio){ if(L.length>=50) try{ const [a,b]=await Promise.all([cuantos(d),cuantos(d,mio?mio.puntos:pts)]); tot=a; pos=b+1; if(!mio) mio={id:yo,nick:n,puntos:pts}; }catch(e){} if(!vivo()) return; }
   if(pos>0){ const e=$('.nv-pos'); e.hidden=false; e.innerHTML='Has quedado <b>'+mil(pos)+'.º</b>'+(tot?' de '+mil(tot):' en el ranking de hoy'); S.pos=pos; S.de=tot; }
   const fila=(q,i)=>'<li'+(q.id===yo?' class="yo"':'')+'><span>'+mil(i+1)+'</span><b>@'+esc(q.nick||'')+'</b><i>'+mil(q.puntos)+'</i></li>';
   z.innerHTML='<h3>Ranking de hoy</h3>'+(L.length?'<ol>'+L.slice(0,10).map(fila).join('')+(mio&&(mia<0||mia>=10)?fila(mio,pos-1):'')+'</ol>':'<p class="nv-ce">Aún no hay nadie. Puedes ser el primero.</p>')+(aviso?'<p class="nv-ce">'+aviso+'</p>':'')+(n||mia>=0?'':'<form class="nv-ap">'+campoNick('nvN2','Entra en el ranking con tu usuario de X')+'<button type="submit" class="nv-b seg">Entrar en el ranking</button></form>');
- }catch(e){ if(!vivo()) return; z.innerHTML='<h3>Ranking de hoy</h3><p class="nv-ce">'+(e.code==='permission-denied'?(window.CYC_JEFE?'Falta activar el ranking en Firebase (solo una vez, para todos los juegos).':'El ranking todavía no está abierto.'):'No se ha podido cargar. Revisa la conexión.')+'</p><button type="button" class="nv-t2" data-a="rk">Reintentar</button>'; }
+ }catch(e){ if(!vivo()) return; z.innerHTML='<h3>Ranking de hoy</h3><p class="nv-ce">'+(e.code==='permission-denied'?'Firebase no ha dado permiso para el ranking.':'No se ha podido cargar. Revisa la conexión.')+'</p><button type="button" class="nv-t2" data-a="rk">Reintentar</button>'; }
 }
 
 /* ---------- resultado ---------- */
