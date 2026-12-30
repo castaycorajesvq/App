@@ -148,7 +148,8 @@ function ponAire(animado){ E.modo='aire'; E.mov=[]; E.sombra=0; E.cam={x:.5,y:.3
 function pinta(t){ const c=E.x; c.setTransform(E.dpr,0,0,E.dpr,0,0); c.clearRect(0,0,E.w,E.h); c.imageSmoothingQuality='high'; if(E.modo==='grada'&&IM[FO[E.i]]) pintaGrada(c,t); else pintaAire(c,t);
  let g=c.createLinearGradient(0,0,0,E.top+26); g.addColorStop(0,'rgba(14,6,12,.86)'); g.addColorStop(1,'rgba(14,6,12,0)'); c.fillStyle=g; c.fillRect(0,0,E.w,E.top+26); const b=Math.min(70,E.h*.2); g=c.createLinearGradient(0,E.h-b,0,E.h); g.addColorStop(0,'rgba(18,7,12,0)'); g.addColorStop(1,'#12070c'); c.fillStyle=g; c.fillRect(0,E.h-b,E.w,b+1); }
 let ult=0;
-function bucle(t){ if(!abierto) return; raf=requestAnimationFrame(bucle); if(S&&S.fase==='juega') reloj(t); if(S&&S.cuenta) cuenta(t);
+function bucle(t){ if(!abierto) return; raf=requestAnimationFrame(bucle); if(S&&S.fase==='juega') reloj(t); if(S&&S.fase==='fin'){ if(t-ultCd>500){ ultCd=t; const e=$('.nv-cd'); if(e) e.textContent=reloj24(); } if(root.scrollTop>E.h+20) return; }   // si el estadio no se ve, no se dibuja
+ if(S&&S.cuenta) cuenta(t);
  const vivo=E.modo==='grada'?(E.mov.length||E.tiembla>t||E.ene>.02||E.fila.some(l=>l.length)):(E.ene>.02||E.conf.length||E.dur&&t-E.t0<E.dur+200||E.lleno.some(v=>v));
  if(!vivo&&!E.sucio) return; const calma=!E.mov.length&&E.ene<=.02&&!E.conf.length&&!(E.modo==='aire'&&t-E.t0<E.dur); if(calma&&!E.sucio&&t-ult<66) return; ult=t; E.sucio=false;
  if(E.modo==='grada') camara(t); const fin=E.t0+E.dur+(E.modo==='aire'?4500:4200); if(E.ene>0&&t>fin) E.ene=Math.max(0,1-(t-fin)/1500); if(QUIETO) E.ene=0; pinta(t); }
@@ -248,7 +249,7 @@ function raras(q,y){ const o=[]; for(let i=0;i<q[2].length;i+=2) if(q[2][i]!==y)
 const corta=t=>{ t=t.replace(/^Di una? /,''); return t[0].toUpperCase()+t.slice(1); };
 const conResp=()=>{ try{ return localStorage.getItem('cycNvResp')==='1'; }catch(e){ return false; } };
 function reloj24(){ const p=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number),q=86400-(p[0]*3600+p[1]*60+p[2]),d=n=>String(n).padStart(2,'0'); return d(q/3600|0)+':'+d((q/60|0)%60)+':'+d(q%60); }
-setInterval(()=>{ if(!abierto) return; const e=$('.nv-cd'); if(e&&S&&S.fase==='fin') e.textContent=reloj24(); },1000);
+let ultCd=0;
 function final(){
  S.fase='fin'; const t=total(); $('.nv-in').blur(); vista('fin'); marca(t); llena(); ponAire(true); son('fin',t/AFORO);
  $('.nv-fin').innerHTML='<p class="nv-k">'+(S.ensayo?'Ensayo · ':'')+'Día '+(S.dia+1)+'</p><h2>'+frase(t)+'</h2><p class="nv-n"><b>'+mil(t)+'</b> de '+mil(AFORO)+' sevillistas'+(!S.ensayo&&racha()>1?' · '+racha()+' días seguidos':'')+'</p>'+

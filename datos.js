@@ -105,8 +105,8 @@ async function refresh(force){
  usaCopia();S.loading=false;render();schedule();guardaCopia();fillCopaBadges();fillPens();
 }
 const anyLive=()=>S.events.some(e=>e.state==='in')||S.svq.some(e=>e.state==='in');
-function schedule(){clearTimeout(S.timer);if(!S.view)return;S.timer=setTimeout(()=>{if(document.visibilityState==='visible')refresh();else schedule()},anyLive()?30000:300000)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view&&S.at&&Date.now()-S.at>25000)refresh()});
+function schedule(){clearTimeout(S.timer);if(!S.view||document.hidden)return;S.timer=setTimeout(refresh,anyLive()?30000:300000)}   // escondida no se consulta nada
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(S.timer);return}if(S.view&&S.at){if(Date.now()-S.at>25000)refresh();else schedule()}});
 
 /* ---------- clasificación en vivo ---------- */
 function liveTable(){

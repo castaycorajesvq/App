@@ -34,14 +34,15 @@ const SONG={
  gol:{b:140,s:4,f(i,t,B){ const bt=i/4,ch=[[60,64,67],[55,59,62,67],[57,60,64],[53,57,60,65]][(bt/4|0)%4],k=i%16; if(k%8===0||k===6) I.bombo(t,.62); if(k===4||k===12) I.caja2(t,.4); if(i%2===0) I.hat(t,.1); if(k===0) I.pad(ch.map(x=>x+12),t,B*4,.04); if(i%2===0) I.bajo(ch[0]-24+(k%4===2?12:0),t,B*.4,.34); const L=[[72,1],[76,1],[79,1.5],[77,.5],[76,1],[74,1],[76,2],[72,1],[76,1],[81,1.5],[79,.5],[77,1],[76,1],[74,2]]; if(i%2===0){ const n=at(L,bt,16); if(n){ I.lead(n[0],t,n[1]*B*.92,.085); I.silbo(n[0]+12,t,n[1]*B*.92,.05); } } if(k%4===2) I.palma(t,.24); }},
  noche:{b:66,s:2,f(i,t,B){ const bt=i/2,ch=[Fa,G,Am,Am,Fa,G,Cc,E][(bt/4|0)%8]; if(i%8===0) I.pad(ch.map(x=>x+12),t,B*4,.03); if(i%2===0) I.guit(ch[(i/2)%3]+12,t,1.5,.1); const n=at(M,bt-8,32); if(n&&bt>=8) I.silbo(n[0],t,n[1]*B*.95,.12); }}
 };
-let next=0,step=0;
+let next=0,step=0,dorm=false;
 function tick(){ if(!cur) return; const ac=ready(); if(!ac||ac.state!=='running'){ next=0; return; } const B=60/cur.b; if(!next||next<ac.currentTime-.2) next=ac.currentTime+.06; while(next<ac.currentTime+.22){ try{ cur.f(step,next,B); }catch(e){} step++; next+=B/cur.s; } }
 /* voces inventadas: vocales con dos formantes, cada personaje con su garganta */
 const V={a:[800,1250],e:[480,1900],i:[320,2300],o:[480,900],u:[340,800]}; let lastV=0;
 function voz(chr,p,sp){ const ac=ready(); if(!ac||ac.state!=='running') return; const t=ac.currentTime; if(t-lastV<(sp||.062)) return; lastV=t; const k=chr.toLowerCase().normalize('NFD')[0],v=V[k]||V['aeiou'[(chr.charCodeAt(0)*7)%5]]; const o=ac.createOscillator(),g=ac.createGain(),d=.085,f0=175*p*(1+(Math.random()-.5)*.24); o.type='sawtooth'; o.frequency.setValueAtTime(f0*1.05,t); o.frequency.linearRampToValueAtTime(f0*.92,t+d); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.34,t+.012); g.gain.linearRampToValueAtTime(.0001,t+d); for(const [i,q] of v.entries()){ const b=ac.createBiquadFilter(); b.type='bandpass'; b.frequency.value=q*(.82+p*.17); b.Q.value=7; const gg=ac.createGain(); gg.gain.value=i?.75:1; o.connect(b); b.connect(gg); gg.connect(g); } g.connect(A.out); o.start(t); o.stop(t+d+.02); if(!V[k]) I.ruido(t,.025,3200,.05,1); }
+document.addEventListener('visibilitychange',()=>{ if(!timer&&!dorm) return; if(document.hidden){ dorm=true; clearInterval(timer); timer=0; } else if(dorm){ dorm=false; if(cur){ next=0; timer=setInterval(tick,50); } } });   // con la web escondida no se programa ni una nota
 window.N7Musica={I,SONG,F,voz,ready,M,
- play(n){ const s=SONG[n]||null; if(cur===s) return; cur=s; step=0; next=0; if(!timer) timer=setInterval(tick,50); if(bus&&A.ac){ bus.gain.cancelScheduledValues(A.ac.currentTime); bus.gain.setTargetAtTime(.62*vol,A.ac.currentTime,.05); } },
- stop(){ cur=null; }, off(){ cur=null; clearInterval(timer); timer=0; },
+ play(n){ const s=SONG[n]||null; if(cur===s) return; cur=s; step=0; next=0; if(!timer){ if(document.hidden) dorm=true; else timer=setInterval(tick,50); } if(bus&&A.ac){ bus.gain.cancelScheduledValues(A.ac.currentTime); bus.gain.setTargetAtTime(.62*vol,A.ac.currentTime,.05); } },
+ stop(){ cur=null; }, off(){ cur=null; dorm=false; clearInterval(timer); timer=0; },
  vol(v,k){ vol=v; if(ready()) bus.gain.setTargetAtTime(Math.max(.0001,.62*v),A.ac.currentTime,k||.2); },
  fx(fn){ const ac=ready(); if(ac&&ac.state==='running') try{ fn(I,ac.currentTime); }catch(e){} }};
 })();

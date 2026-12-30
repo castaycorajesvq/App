@@ -12,6 +12,7 @@ function make(){
 /* 'playback' hace que el iPhone suene aunque lleve puesto el interruptor de silencio (como un vídeo). */
 function session(t){ try{ if(navigator.audioSession) navigator.audioSession.type=t; }catch(e){} }
 function wake(){
+ if(document.hidden) return null;                         // escondida no suena ni se reactiva
  if(!ac||ac.state==='closed') make(); if(!ac) return null;
  if(ac.state!=='running'){ const p=ac.resume(); if(p&&p.catch) p.catch(()=>{}); }   // 'suspended' o 'interrupted'
  return ac;
@@ -23,7 +24,12 @@ function gesture(){                                     // cada toque: despierta
  const s=ac.createBufferSource(); s.buffer=ac.createBuffer(1,1,22050); s.connect(ac.destination); s.start(0);
 }
 ['touchend','click','keydown'].forEach(e=>document.addEventListener(e,gesture,true));
-document.addEventListener('visibilitychange',()=>{ if(on&&!document.hidden&&ac) wake(); });
+/* Al minimizar o bloquear el móvil, silencio total: el contexto se para (no basta con bajar el volumen) y se suelta la sesión de audio,
+   porque mientras suena algo el teléfono mantiene viva la página. Al volver, sigue donde estaba. Las radios no pasan por aquí. */
+function duerme(){ if(!on) return; session('auto'); if(ac&&ac.state!=='closed') ac.suspend().catch(()=>{}); }
+function vuelve(){ if(!on||document.hidden) return; session('playback'); if(ac&&!mute&&ac.state!=='closed') ac.resume().catch(()=>{}); }
+document.addEventListener('visibilitychange',()=>document.hidden?duerme():vuelve());
+addEventListener('pagehide',duerme); addEventListener('pageshow',vuelve);
 
 function tone(f,d,type,when,vol,to,dest){
  const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
