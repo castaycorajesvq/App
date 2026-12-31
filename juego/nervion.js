@@ -254,8 +254,9 @@ async function ranking(){                                 // manda la marca del 
   if(ocupado) aviso='@'+n+' ya había jugado hoy'+(mio?' y metió a '+mil(mio.puntos):'')+'. Solo cuenta la primera partida del día, así que esta no entra en el ranking.';
   if(!ocupado&&((lee().env||{})[d]||mio)){ if(lleno) try{ const [a,b]=await Promise.all([cuantos(d),cuantos(d,mio?mio.puntos:pts)]); tot=a; pos=b+1; if(!mio) mio={uid:yo,k:yk,nick:n,puntos:pts}; }catch(e){} if(!vivo()) return; }
   if(pos>0){ const e=$('.nv-pos'); e.hidden=false; e.innerHTML='Has quedado <b>'+mil(pos)+'.º</b>'+(tot?' de '+mil(tot):' en el ranking de hoy'); S.pos=pos; S.de=tot; }
+  const fuera=mio&&pos>0&&(mia<0||mia>=10); S.rk={tot,filas:L.slice(0,10).map((q,i)=>({pos:i+1,nick:q.nick||'',puntos:q.puntos,yo:soy(q)})).concat(fuera?[{pos,nick:mio.nick||'',puntos:mio.puntos,yo:true}]:[])};
   const fila=(q,i)=>'<li'+(soy(q)?' class="yo"':'')+'><span>'+mil(i+1)+'</span><b>@'+esc(q.nick||'')+'</b><i>'+mil(q.puntos)+'</i></li>';
-  z.innerHTML='<h3>Ranking de hoy</h3>'+(L.length?'<ol>'+L.slice(0,10).map(fila).join('')+(mio&&pos>0&&(mia<0||mia>=10)?fila(mio,pos-1):'')+'</ol>':'<p class="nv-ce">Aún no hay nadie. Puedes ser el primero.</p>')+(aviso?'<p class="nv-ce">'+aviso+'</p>':'')+((n||mia>=0)&&!ocupado?'':'<form class="nv-ap">'+campoNick('nvN2',ocupado?'¿No eres tú? Escribe tu usuario de X':'Entra en el ranking con tu usuario de X')+'<button type="submit" class="nv-b seg">Entrar en el ranking</button></form>');
+  z.innerHTML='<h3>Ranking de hoy</h3>'+(L.length?'<ol>'+L.slice(0,10).map(fila).join('')+(fuera?fila(mio,pos-1):'')+'</ol><button type="button" class="nv-b seg nv-crk" data-a="comparterk">Compartir ranking</button>':'<p class="nv-ce">Aún no hay nadie. Puedes ser el primero.</p>')+(aviso?'<p class="nv-ce">'+aviso+'</p>':'')+((n||mia>=0)&&!ocupado?'':'<form class="nv-ap">'+campoNick('nvN2',ocupado?'¿No eres tú? Escribe tu usuario de X':'Entra en el ranking con tu usuario de X')+'<button type="submit" class="nv-b seg">Entrar en el ranking</button></form>');
  }catch(e){ if(!vivo()) return; z.innerHTML='<h3>Ranking de hoy</h3><p class="nv-ce">'+(e.code==='permission-denied'?'Firebase no ha dado permiso para el ranking.':'No se ha podido cargar. Revisa la conexión.')+'</p><button type="button" class="nv-t2" data-a="rk">Reintentar</button>'; }
 }
 
@@ -312,8 +313,23 @@ function tarjeta(){
  x.textAlign='center'; x.fillStyle='#fff'; x.font='600 38px '+F; x.fillText(WEB.replace('https://','').replace(/\/$/,'')+'  ·  @'+CUENTA,W/2,1310); return c;
 }
 function texto(){ const f=v=>v<=0?'⬛':v>=8160?'🟥':v>=4300?'🟧':'⬜'; return 'Llena Nervión · Día '+(S.dia+1)+'\n'+S.r.map(r=>f(r.v)).join('')+' '+mil(total())+' de '+mil(AFORO)+'\n¿A cuántos metes tú?\n\nJuego de @'+CUENTA+'\n'+WEB; }
-async function comparte(b){
- b.disabled=true; try{ const cv=tarjeta(),bl=await new Promise(ok=>cv.toBlob(ok,'image/png')),f=new File([bl],'llena-nervion.png',{type:'image/png'}),text=texto();
+// el ranking del día en una imagen: cabecera, estadio, los diez primeros y, si queda más abajo, quien comparte
+function tarjetaRk(){
+ llena(); const R=S.rk.filas,n=R.length,W=1080,Y0=476,al=Math.max(74,Math.min(104,(1236-Y0)/n)),H=Math.round(Math.max(1080,Y0+n*al+114)),c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'),F="'Barlow Condensed',sans-serif";
+ const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#150a14'); g.addColorStop(.16,'#1d0a14'); g.addColorStop(.74,'#2b0912'); g.addColorStop(1,'#16060c'); x.fillStyle=g; x.fillRect(0,0,W,H);
+ if(window.CYCCabecera){ x.save(); CYCCabecera(x,W,190,escudo); x.restore(); }
+ const cabe=(tx,ma,z,st)=>{ do x.font=st+' '+z+'px '+F; while(x.measureText(tx).width>ma&&(z-=1)>16); return tx; };
+ { const X=36,Y=202,w=306,h=260,k=document.createElement('canvas'); k.width=w*2; k.height=h*2; const y=k.getContext('2d'); y.scale(2,2); y.drawImage(IM.aire0,0,0,w,h); penumbra(y,[0,0,w,h],1); publico(y,[0,0,w,h],'t',400,.6);
+  y.globalCompositeOperation='destination-in'; for(const v of [y.createLinearGradient(0,0,w,0),y.createLinearGradient(0,0,0,h)]){ v.addColorStop(0,'#0000'); v.addColorStop(.12,'#000'); v.addColorStop(.88,'#000'); v.addColorStop(1,'#0000'); y.fillStyle=v; y.fillRect(0,0,w,h); } x.drawImage(k,X,Y,w,h); }
+ x.textAlign='left'; x.fillStyle='#ffd9b0'; x.font='600 40px '+F; x.fillText('Llena Nervión · Día '+(S.dia+1),378,272); x.fillStyle='#fff'; cabe('Ranking del día',640,112,'italic 800'); x.fillText('Ranking del día',374,372);
+ const fe=new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(INICIO+S.dia*864e5)),su=fe+(S.rk.tot?' · '+mil(S.rk.tot)+(S.rk.tot===1?' jugador':' jugadores'):''); x.fillStyle='#ffd9b0'; cabe(su,640,38,'600'); x.fillText(su,378,428);
+ x.fillStyle='#0f060ab8'; x.fillRect(44,Y0,W-88,n*al); R.forEach((q,i)=>{ const y=Y0+i*al,b=y+al/2+17; if(q.yo){ x.fillStyle='#e2122f'; x.fillRect(44,y,W-88,al); } else if(i&&!R[i-1].yo){ x.fillStyle='#ffffff24'; x.fillRect(70,y,W-140,2); }
+  x.textAlign='left'; x.fillStyle=q.yo?'#fff':'#ffd58a'; const p=mil(q.pos); cabe(p,104,48,'800'); x.fillText(p,72,b); x.fillStyle='#fff'; cabe('@'+q.nick,600,46,'600'); x.fillText('@'+q.nick,190,b); x.textAlign='right'; x.fillStyle=q.yo?'#fff':'#ffd58a'; x.font='800 50px '+F; x.fillText(mil(q.puntos),W-72,b); });
+ x.textAlign='center'; x.fillStyle='#fff'; x.font='600 38px '+F; x.fillText(WEB.replace('https://','').replace(/\/$/,'')+'  ·  @'+CUENTA,W/2,H-40); return c;
+}
+function textoRk(){ const y=S.rk.filas.find(q=>q.yo); return 'Ranking de Llena Nervión · Día '+(S.dia+1)+'\n'+(y?'Voy '+mil(y.pos)+'.º'+(S.rk.tot?' de '+mil(S.rk.tot):'')+' con '+mil(y.puntos)+' sevillistas\n':'')+'¿A cuántos metes tú?\n\nJuego de @'+CUENTA+'\n'+WEB; }
+async function comparte(b,rk){
+ b.disabled=true; try{ const cv=rk?tarjetaRk():tarjeta(),bl=await new Promise(ok=>cv.toBlob(ok,'image/png')),f=new File([bl],rk?'ranking-llena-nervion.png':'llena-nervion.png',{type:'image/png'}),text=rk?textoRk():texto();
   if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],text}).catch(()=>{});
   else{ const u=URL.createObjectURL(bl),l=document.createElement('a'); l.href=u; l.download=f.name; l.click(); setTimeout(()=>URL.revokeObjectURL(u),4e3); window.open('https://x.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener'); b.textContent='Imagen guardada: adjúntala al tuit'; } }
  finally{ b.disabled=false; } }
@@ -335,7 +351,7 @@ function raiz(){
  $('.nv-in').addEventListener('input',e=>{ if(S&&S.fase==='hecho') e.target.value=S.r[S.n].i>=0?D.G[S.r[S.n].i][0]:e.target.defaultValue; });
  root.addEventListener('pointerdown',e=>{ if(e.target.closest('.nv-ok,.nv-sig')) e.preventDefault(); });   // el teclado del móvil no se cierra entre pregunta y pregunta
  root.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a;
-  if(b.dataset.e||a==='juega'){ if(!leeNick()) return; const va=()=>arranca(b,()=>{ nueva(b.dataset.e?+b.dataset.e:hoy(),!!b.dataset.e); pregunta(); }); b.dataset.e?va():puerta(b,va); } else if(a==='resp'){ const v=!conResp(); try{ localStorage.setItem('cycNvResp',v?'1':'0'); }catch(e){} b.setAttribute('aria-checked',String(v)); } else if(a==='rk') ranking(); else if(a==='sigue') sigue(); else if(a==='comparte') comparte(b); else if(a==='inicio') inicio();
+  if(b.dataset.e||a==='juega'){ if(!leeNick()) return; const va=()=>arranca(b,()=>{ nueva(b.dataset.e?+b.dataset.e:hoy(),!!b.dataset.e); pregunta(); }); b.dataset.e?va():puerta(b,va); } else if(a==='resp'){ const v=!conResp(); try{ localStorage.setItem('cycNvResp',v?'1':'0'); }catch(e){} b.setAttribute('aria-checked',String(v)); } else if(a==='rk') ranking(); else if(a==='sigue') sigue(); else if(a==='comparte') comparte(b); else if(a==='comparterk'){ if(S&&S.rk) comparte(b,true); } else if(a==='inicio') inicio();
   else if(a==='ver'){ if(!IM.gente2||!AIRE) return arranca(b,()=>b.click()); const r=lee().r[hoy()]; nueva(hoy()); S.r=r.r; S.mal=r.mal||[]; S.n=4; final(); }
   else if(a==='copia'){ const t='Llena Nervión, día '+(S.dia+1)+': '+S.mal.map(m=>'«'+m[1]+'» en «'+S.q[m[0]][0]+'»').join('; '); navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{ b.textContent='Copiado'; },()=>{}); }
   else if(a==='mute'){ b.setAttribute('aria-pressed',String(A.toggle())); if(!A.mute&&S) ambiente(); } else if(a==='x'){ if(S&&S.fase!=='fin'){ apunta(); if(S.fase==='juega'){ $('.nv-in').blur(); } calla(); inicio(); } else close(); } });
@@ -353,5 +369,5 @@ function open(){
 }
 function close(){ stop(); if(window.CYCJuego&&CYCJuego.showHub) CYCJuego.showHub(); }
 function stop(){ if(!abierto) return; if(S&&S.fase&&S.fase!=='fin') apunta(); abierto=false; cancelAnimationFrame(raf); calla(); S=null; $('.nv-in').blur(); root.hidden=true; document.documentElement.classList.remove('par-lock'); if(A) A.leave(); }
-window.CYCNervion={open,close,stop,_t:{delDia,juzga:(t,d,p)=>juzga(t,D.dias[d][p]),get D(){return D;},get S(){return S;},E,tarjeta,texto,ponAire,IM,GE}};
+window.CYCNervion={open,close,stop,_t:{delDia,juzga:(t,d,p)=>juzga(t,D.dias[d][p]),get D(){return D;},get S(){return S;},E,tarjeta,texto,tarjetaRk,textoRk,ponAire,IM,GE}};
 })();

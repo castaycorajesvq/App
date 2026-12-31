@@ -74,3 +74,5 @@
 @media (orientation:landscape) and (max-height:520px){.nv[data-v=ini]{overflow:auto}.nv-ini h1 span{display:inline}.nv-ini h1{font-size:44px}}
 @media (min-width:760px){.nv-est{min-height:300px}}
 @media (prefers-reduced-motion:reduce){.tiembla{animation:none}}
+
+.nv-crk{margin-top:12px}
