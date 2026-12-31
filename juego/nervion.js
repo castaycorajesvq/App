@@ -175,7 +175,8 @@ const calla=()=>{ if(rum){ try{ rum.s.stop(); }catch(e){} rum=null; } if(A&&A.ac
 /* ---------- partida ---------- */
 const total=()=>S?Math.min(AFORO,S.r.reduce((a,x)=>a+(x?x.v:0),0)):0;
 // al acabarse los días preparados, cada vuelta mezcla las preguntas de días distintos: nunca sale el mismo quinteto y no hay que tocar nada
-const delDia=d=>{ const N=D.dias.length,c=d/N|0; return c?[0,1,2,3,4].map(j=>D.dias[(d+j*7*c)%N][j]):D.dias[d]; };
+const delDia=d=>{ if(D.antes&&D.antes[d]&&hoy()===d) return D.antes[d];   // el día 4 se terminó con los valores con los que empezó
+ const N=D.dias.length,c=d/N|0; return c?[0,1,2,3,4].map(j=>D.dias[(d+j*7*c)%N][j]):D.dias[d]; };
 function nueva(dia,ensayo){ const g=lee().p; S={dia,ensayo:!!ensayo,q:delDia(dia),n:0,r:[],mal:[],fase:'',cuenta:null,visto:0};
  if(!ensayo&&g&&g.dia===dia&&g.r.length<5){ S.r=g.r; S.mal=g.mal||[]; S.n=g.r.length; S.quedan=g.quedan; S.malq=g.malq||0; }
  E.lleno=[0,1,2,3,4].map(i=>S.r[i]?S.r[i].v:0); S.visto=total(); }
