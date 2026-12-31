@@ -228,7 +228,7 @@ const guion=(n,ok)=>ok()?Promise.resolve():new Promise((si,no)=>{ const e=docume
 const base=()=>fb||(fb=(async()=>{ await guion('app',()=>!!(window.firebase&&firebase.app)); await guion('auth',()=>!!(window.firebase&&firebase.auth)); await guion('firestore',()=>!!(window.firebase&&firebase.firestore)); if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG); await firebase.auth().signInAnonymously(); return firebase.firestore(); })().catch(e=>{ fb=null; throw e; }));
 const tabla=(db,d)=>db.collection('rankings').doc('nervion'+d).collection('puntos');
 const corto=n=>n.length>14?n.slice(0,13)+'…':n.length<3?('@'+n).padEnd(3):n, largo=n=>String(n||'').replace(/^@/,'').trim();   // la regla admite de 3 a 14 caracteres
-// cuántos hay en la tabla del día (y cuántos por encima de unos puntos), sin descargarla entera
+// cuántos hay por encima de unos puntos, sin descargar la tabla entera. El total de jugadores no se enseña en ningún sitio
 async function cuantos(d,mas){ const u='https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents/rankings/nervion'+d+':runAggregationQuery?key='+FB_CONFIG.apiKey,q={from:[{collectionId:'puntos'}]}; if(mas!==undefined) q.where={fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(mas)}}};
  const a=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:q,aggregations:[{alias:'n',count:{}}]}})}); if(!a.ok) throw 0; const j=await a.json(); return +j[0].result.aggregateFields.n.integerValue; }
 const ficha=n=>'x_'+n.toLowerCase();
@@ -250,11 +250,11 @@ async function ranking(){                                 // manda la marca del 
   const crudo=(await tabla(db,d).orderBy('score','desc').limit(50).get()).docs.map(q=>{ const v=q.data(),c=largo(v.nick); return {id:q.id,uid:v.uid,k:q.id.startsWith('x_')?q.id.slice(2):c.toLowerCase(),nick:c,puntos:v.score,ts:v.ts&&v.ts.toMillis?v.ts.toMillis():0}; }); if(!vivo()) return;
   const L=crudo.filter(q=>!crudo.some(o=>o!==q&&o.k===q.k&&(o.ts<q.ts||(o.ts===q.ts&&crudo.indexOf(o)<crudo.indexOf(q))))),yk=n?n.toLowerCase():'',soy=q=>n?q.k===yk||q.k===largo(corto(n)).toLowerCase():q.uid===yo;
   const mia=L.findIndex(soy),lleno=crudo.length>=50; if(n&&mia>=0){ L[mia].nick=n; if(L[mia].uid!==yo) ocupado=true; }
-  let pos=ocupado?0:mia+1,tot=lleno?0:L.length,mio=mia>=0?L[mia]:null;
+  let pos=ocupado?0:mia+1,mio=mia>=0?L[mia]:null;
   if(ocupado) aviso='@'+n+' ya había jugado hoy'+(mio?' y metió a '+mil(mio.puntos):'')+'. Solo cuenta la primera partida del día, así que esta no entra en el ranking.';
-  if(!ocupado&&((lee().env||{})[d]||mio)){ if(lleno) try{ const [a,b]=await Promise.all([cuantos(d),cuantos(d,mio?mio.puntos:pts)]); tot=a; pos=b+1; if(!mio) mio={uid:yo,k:yk,nick:n,puntos:pts}; }catch(e){} if(!vivo()) return; }
-  if(pos>0){ const e=$('.nv-pos'); e.hidden=false; e.innerHTML='Has quedado <b>'+mil(pos)+'.º</b>'+(tot?' de '+mil(tot):' en el ranking de hoy'); S.pos=pos; S.de=tot; }
-  const fuera=mio&&pos>0&&(mia<0||mia>=10); S.rk={tot,filas:L.slice(0,10).map((q,i)=>({pos:i+1,nick:q.nick||'',puntos:q.puntos,yo:soy(q)})).concat(fuera?[{pos,nick:mio.nick||'',puntos:mio.puntos,yo:true}]:[])};
+  if(!ocupado&&((lee().env||{})[d]||mio)){ if(lleno) try{ pos=await cuantos(d,mio?mio.puntos:pts)+1; if(!mio) mio={uid:yo,k:yk,nick:n,puntos:pts}; }catch(e){} if(!vivo()) return; }
+  if(pos>0){ const e=$('.nv-pos'); e.hidden=false; e.innerHTML='Has quedado <b>'+mil(pos)+'.º</b>'+' en el ranking de hoy'; S.pos=pos; }
+  const fuera=mio&&pos>0&&(mia<0||mia>=10); S.rk={filas:L.slice(0,10).map((q,i)=>({pos:i+1,nick:q.nick||'',puntos:q.puntos,yo:soy(q)})).concat(fuera?[{pos,nick:mio.nick||'',puntos:mio.puntos,yo:true}]:[])};
   const fila=(q,i)=>'<li'+(soy(q)?' class="yo"':'')+'><span>'+mil(i+1)+'</span><b>@'+esc(q.nick||'')+'</b><i>'+mil(q.puntos)+'</i></li>';
   z.innerHTML='<h3>Ranking de hoy</h3>'+(L.length?'<ol>'+L.slice(0,10).map(fila).join('')+(fuera?fila(mio,pos-1):'')+'</ol><button type="button" class="nv-b seg nv-crk" data-a="comparterk">Compartir ranking</button>':'<p class="nv-ce">Aún no hay nadie. Puedes ser el primero.</p>')+(aviso?'<p class="nv-ce">'+aviso+'</p>':'')+((n||mia>=0)&&!ocupado?'':'<form class="nv-ap">'+campoNick('nvN2',ocupado?'¿No eres tú? Escribe tu usuario de X':'Entra en el ranking con tu usuario de X')+'<button type="submit" class="nv-b seg">Entrar en el ranking</button></form>');
  }catch(e){ if(!vivo()) return; z.innerHTML='<h3>Ranking de hoy</h3><p class="nv-ce">'+(e.code==='permission-denied'?'Firebase no ha dado permiso para el ranking.':'No se ha podido cargar. Revisa la conexión.')+'</p><button type="button" class="nv-t2" data-a="rk">Reintentar</button>'; }
@@ -305,7 +305,7 @@ function tarjeta(){
   const vela=(a,b,c1,d,x0,y0,w0,h0,col)=>{ const v=x.createLinearGradient(a,b,c1,d); v.addColorStop(0,'rgba('+col+',1)'); v.addColorStop(1,'rgba('+col+',0)'); x.fillStyle=v; x.fillRect(x0,y0,w0,h0); };
   vela(X,0,X+70,0,X-2,Y-2,72,h+4,'29,10,20'); vela(X+w,0,X+w-90,0,X+w-90,Y-2,92,h+4,'29,10,20'); vela(0,Y,0,Y+70,X-2,Y-2,w+4,72,'29,10,20'); vela(0,Y+h,0,Y+h-90,X-2,Y+h-90,w+4,92,'32,10,19'); }
  const cx=828; x.textAlign='center'; x.fillStyle='#fff'; cabe('Llena Nervión',400,84,'italic 800'); x.fillText('Llena Nervión',cx,330); x.fillStyle='#ffd9b0'; const su=(n?'@'+n+' · ':'')+'Día '+(S.dia+1); cabe(su,400,36,'600'); x.fillText(su,cx,378);
- x.fillStyle='#fff'; x.font='italic 800 168px '+F; x.fillText(mil(t),cx,548); x.fillStyle='#ffd9b0'; x.font='600 38px '+F; x.fillText('de '+mil(AFORO),cx,596); cabe(frase(t),410,38,'600'); x.fillText(frase(t),cx,642); if(S.pos){ x.fillStyle='#ffd58a'; const pu=mil(S.pos)+'.º'+(S.de?' de '+mil(S.de):' en el ranking'); cabe(pu,410,38,'700'); x.fillText(pu,cx,694); }
+ x.fillStyle='#fff'; x.font='italic 800 168px '+F; x.fillText(mil(t),cx,548); x.fillStyle='#ffd9b0'; x.font='600 38px '+F; x.fillText('de '+mil(AFORO),cx,596); cabe(frase(t),410,38,'600'); x.fillText(frase(t),cx,642); if(S.pos){ x.fillStyle='#ffd58a'; const pu=mil(S.pos)+'.º'+' en el ranking'; cabe(pu,410,38,'700'); x.fillText(pu,cx,694); }
  x.fillStyle='#0f060ab8'; x.fillRect(44,742,W-88,510); S.q.forEach((q,i)=>{ const y=742+i*102,v=S.r[i],p=corta(q[0]); if(i){ x.fillStyle='#ffffff24'; x.fillRect(70,y,W-140,2); }
   x.textAlign='right'; x.fillStyle=v.v?'#ffd58a':'#ffffff80'; x.font='800 58px '+F; x.fillText(mil(v.v),W-72,y+71); x.textAlign='left';
   if(R){ const a=v.i>=0?D.G[v.i][0]:'Sin respuesta'; x.fillStyle='#fff'; cabe(a,730,46,'700'); x.fillText(a,72,y+50); x.fillStyle='#e6c9c1'; cabe(p,730,28,'500'); x.fillText(p,72,y+84); }
@@ -322,12 +322,12 @@ function tarjetaRk(){
  { const X=36,Y=202,w=306,h=260,k=document.createElement('canvas'); k.width=w*2; k.height=h*2; const y=k.getContext('2d'); y.scale(2,2); y.drawImage(IM.aire0,0,0,w,h); penumbra(y,[0,0,w,h],1); publico(y,[0,0,w,h],'t',400,.6);
   y.globalCompositeOperation='destination-in'; for(const v of [y.createLinearGradient(0,0,w,0),y.createLinearGradient(0,0,0,h)]){ v.addColorStop(0,'#0000'); v.addColorStop(.12,'#000'); v.addColorStop(.88,'#000'); v.addColorStop(1,'#0000'); y.fillStyle=v; y.fillRect(0,0,w,h); } x.drawImage(k,X,Y,w,h); }
  x.textAlign='left'; x.fillStyle='#ffd9b0'; x.font='600 40px '+F; x.fillText('Llena Nervión · Día '+(S.dia+1),378,272); x.fillStyle='#fff'; cabe('Ranking del día',640,112,'italic 800'); x.fillText('Ranking del día',374,372);
- const fe=new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(INICIO+S.dia*864e5)),su=fe+(S.rk.tot?' · '+mil(S.rk.tot)+(S.rk.tot===1?' jugador':' jugadores'):''); x.fillStyle='#ffd9b0'; cabe(su,640,38,'600'); x.fillText(su,378,428);
+ const fe=new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(INICIO+S.dia*864e5)),su=fe; x.fillStyle='#ffd9b0'; cabe(su,640,38,'600'); x.fillText(su,378,428);
  x.fillStyle='#0f060ab8'; x.fillRect(44,Y0,W-88,n*al); R.forEach((q,i)=>{ const y=Y0+i*al,b=y+al/2+17; if(q.yo){ x.fillStyle='#e2122f'; x.fillRect(44,y,W-88,al); } else if(i&&!R[i-1].yo){ x.fillStyle='#ffffff24'; x.fillRect(70,y,W-140,2); }
   x.textAlign='left'; x.fillStyle=q.yo?'#fff':'#ffd58a'; const p=mil(q.pos); cabe(p,104,48,'800'); x.fillText(p,72,b); x.fillStyle='#fff'; cabe('@'+q.nick,600,46,'600'); x.fillText('@'+q.nick,190,b); x.textAlign='right'; x.fillStyle=q.yo?'#fff':'#ffd58a'; x.font='800 50px '+F; x.fillText(mil(q.puntos),W-72,b); });
  x.textAlign='center'; x.fillStyle='#fff'; x.font='600 38px '+F; x.fillText(WEB.replace('https://','').replace(/\/$/,'')+'  ·  @'+CUENTA,W/2,H-40); return c;
 }
-function textoRk(){ const y=S.rk.filas.find(q=>q.yo); return 'Ranking de Llena Nervión · Día '+(S.dia+1)+'\n'+(y?'Voy '+mil(y.pos)+'.º'+(S.rk.tot?' de '+mil(S.rk.tot):'')+' con '+mil(y.puntos)+' sevillistas\n':'')+'¿A cuántos metes tú?\n\nJuego de @'+CUENTA+'\n'+WEB; }
+function textoRk(){ const y=S.rk.filas.find(q=>q.yo); return 'Ranking de Llena Nervión · Día '+(S.dia+1)+'\n'+(y?'Voy '+mil(y.pos)+'.º'+' con '+mil(y.puntos)+' sevillistas\n':'')+'¿A cuántos metes tú?\n\nJuego de @'+CUENTA+'\n'+WEB; }
 async function comparte(b,rk){
  b.disabled=true; try{ const cv=rk?tarjetaRk():tarjeta(),bl=await new Promise(ok=>cv.toBlob(ok,'image/png')),f=new File([bl],rk?'ranking-llena-nervion.png':'llena-nervion.png',{type:'image/png'}),text=rk?textoRk():texto();
   if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],text}).catch(()=>{});
