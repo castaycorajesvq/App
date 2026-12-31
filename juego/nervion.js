@@ -212,14 +212,15 @@ function cierra(j){
 function sigue(){ if(!S||S.fase!=='hecho'||performance.now()<S.listo) return; if(S.cuenta){ S.cuenta=null; S.visto=total(); } if(S.n<4){ S.n++; pregunta(); } else final(); }
 
 /* ---------- usuario de X y ranking del día ----------
-   El usuario no se comprueba: solo sirve para la tarjeta y el ranking. Cada día es una tabla: rankings/nervion<día>/puntos/<identificador anónimo>.
+   El usuario no se comprueba: solo sirve para la tarjeta y el ranking. Cada día es una tabla: rankings/nervion<día>/puntos/x_<usuario en minúsculas>.
+   Como la regla no deja modificar ni borrar, cada usuario entra una sola vez al día: vale su primer resultado, juegue desde donde juegue.
    Usa la regla general de Firebase para juegos futuros (nick de 3 a 14 letras, score, uid, ts): no hay que tocar las reglas. */
 const CUENTA='castaycorajesvq';
 const nick=()=>{ try{ return localStorage.getItem('cycX')||''; }catch(e){ return ''; } };
 const limpia=t=>String(t).trim().replace(/^(https?:\/\/)?(www\.)?(x|twitter)\.com\//i,'').replace(/^@+/,'').replace(/[/?#].*$/,'');
 function guardaNick(t){ t=limpia(t); if(t&&!/^[A-Za-z0-9_]{1,15}$/.test(t)) return false; try{ t?localStorage.setItem('cycX',t):localStorage.removeItem('cycX'); }catch(e){} return true; }
 const campoNick=(id,txt)=>'<label class="nv-l" for="'+id+'">'+txt+'</label><div class="nv-u"><span aria-hidden="true">@</span><input id="'+id+'" class="nv-nick" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="tu usuario de X" value="'+esc(nick())+'"></div><p class="nv-e" role="alert" hidden>El usuario de X solo lleva letras, números y guion bajo, 15 como mucho.</p>';
-function leeNick(){ const i=$('.nv-nick'); if(!i||!i.offsetParent) return true; const ok=guardaNick(i.value),e=i.closest('.nv-u').nextElementSibling; e.hidden=ok; if(!ok) i.focus(); return ok; }
+function leeNick(){ const i=[...root.querySelectorAll('.nv-nick')].find(x=>x.offsetParent); if(!i) return true; const ok=guardaNick(i.value),e=i.closest('.nv-u').nextElementSibling; if(!ok) e.textContent='El usuario de X solo lleva letras, números y guion bajo, 15 como mucho.'; e.hidden=ok; if(!ok) i.focus(); return ok; }
 let fb=null;
 const FB_CONFIG={apiKey:"AIzaSyDrGjk49cWt4xtf8Pi3md6uXAncuqYWRYs",authDomain:"castaycorajesvq-e11b2.firebaseapp.com",projectId:"castaycorajesvq-e11b2",
  storageBucket:"castaycorajesvq-e11b2.firebasestorage.app",messagingSenderId:"984601775147",appId:"1:984601775147:web:e97bc7d221fed6bc6eee6e"};
@@ -230,18 +231,31 @@ const corto=n=>n.length>14?n.slice(0,13)+'…':n.length<3?('@'+n).padEnd(3):n, l
 // cuántos hay en la tabla del día (y cuántos por encima de unos puntos), sin descargarla entera
 async function cuantos(d,mas){ const u='https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents/rankings/nervion'+d+':runAggregationQuery?key='+FB_CONFIG.apiKey,q={from:[{collectionId:'puntos'}]}; if(mas!==undefined) q.where={fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(mas)}}};
  const a=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:q,aggregations:[{alias:'n',count:{}}]}})}); if(!a.ok) throw 0; const j=await a.json(); return +j[0].result.aggregateFields.n.integerValue; }
+const ficha=n=>'x_'+n.toLowerCase();
+// ¿ese usuario ya tiene marca hoy? Devuelve sus puntos, null si no, o undefined si no se ha podido saber (y entonces no estorba)
+async function yaJugo(n,d){ const c=new AbortController(),t=setTimeout(()=>c.abort(),2500); try{ const a=await fetch('https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/(default)/documents/rankings/nervion'+d+'/puntos/'+ficha(n)+'?key='+FB_CONFIG.apiKey,{signal:c.signal,cache:'no-store'}); if(a.status===404) return null; if(!a.ok) return; return +(await a.json()).fields.score.integerValue; }catch(e){}finally{ clearTimeout(t); } }
+let avisado='';
+async function puerta(b,sigue){                          // antes de empezar: si ese usuario ya ha jugado hoy en otro sitio, lo dice; se puede jugar, pero no cuenta
+ const n=nick(),d=hoy(),k=d+ficha(n); if(!n||avisado===k||(lee().env||{})[d]) return sigue(); const txt=b.textContent; b.disabled=true; b.textContent='Un momento…'; const v=await yaJugo(n,d); b.disabled=false; b.textContent=txt; if(!abierto||!b.isConnected) return;
+ if(typeof v!=='number') return sigue(); avisado=k; const e=$('#nvN1')&&$('#nvN1').closest('.nv-u').nextElementSibling; if(!e) return sigue();
+ e.textContent='@'+n+' ya ha jugado hoy y metió a '+mil(v)+'. En el ranking solo cuenta la primera partida del día. Si no eres tú, revisa el usuario.'; e.hidden=false; b.textContent='Jugar sin que cuente';
+}
 async function ranking(){                                 // manda la marca del día (una por persona, no se puede repetir) y pinta la tabla
  const z=$('.nv-rk'); if(!z||!S||S.ensayo) return; const d=S.dia,n=nick(),pts=total(),vivo=()=>abierto&&S&&S.fase==='fin'&&S.dia===d&&$('.nv-rk')===z;
  z.innerHTML='<h3>Ranking de hoy</h3><p class="nv-ce">Cargando…</p>';
- try{ const db=await base(),yo=firebase.auth().currentUser.uid; let aviso='';
-  if(n&&!(lee().env||{})[d]){ const doc=tabla(db,d).doc(yo); try{ await doc.set({nick:corto(n),score:pts,uid:yo,ts:firebase.firestore.FieldValue.serverTimestamp()}); const o=lee(); o.env={[d]:1}; guarda(o); }
-   catch(e){ const ya=await doc.get().catch(()=>null); if(ya&&ya.exists){ const o=lee(); o.env={[d]:1}; guarda(o); } else if(e.code==='permission-denied') throw e; else aviso='No se ha podido enviar tu marca. Vuelve a entrar en un rato.'; } }
-  const L=(await tabla(db,d).orderBy('score','desc').limit(50).get()).docs.map(q=>{ const v=q.data(); return {id:q.id,nick:q.id===yo&&n?n:largo(v.nick),puntos:v.score}; }); if(!vivo()) return;
-  const mia=L.findIndex(q=>q.id===yo); let pos=mia+1,tot=L.length<50?L.length:0,mio=mia>=0?L[mia]:null;
-  if((lee().env||{})[d]||mio){ if(L.length>=50) try{ const [a,b]=await Promise.all([cuantos(d),cuantos(d,mio?mio.puntos:pts)]); tot=a; pos=b+1; if(!mio) mio={id:yo,nick:n,puntos:pts}; }catch(e){} if(!vivo()) return; }
+ try{ const db=await base(),yo=firebase.auth().currentUser.uid; let aviso='',ocupado=false;
+  if(n&&!(lee().env||{})[d]){ const doc=tabla(db,d).doc(ficha(n)); try{ await doc.set({nick:corto(n),score:pts,uid:yo,ts:firebase.firestore.FieldValue.serverTimestamp()}); const o=lee(); o.env={[d]:1}; guarda(o); }
+   catch(e){ const ya=await doc.get().catch(()=>null); if(ya&&ya.exists&&ya.data().uid!==yo) ocupado=true; else if(ya&&ya.exists){ const o=lee(); o.env={[d]:1}; guarda(o); } else if(e.code==='permission-denied') throw e; else aviso='No se ha podido enviar tu marca. Vuelve a entrar en un rato.'; } }
+  // una fila por usuario: si hubiera dos del mismo (partidas de antes de este control), se queda la primera que jugó
+  const crudo=(await tabla(db,d).orderBy('score','desc').limit(50).get()).docs.map(q=>{ const v=q.data(),c=largo(v.nick); return {id:q.id,uid:v.uid,k:q.id.startsWith('x_')?q.id.slice(2):c.toLowerCase(),nick:c,puntos:v.score,ts:v.ts&&v.ts.toMillis?v.ts.toMillis():0}; }); if(!vivo()) return;
+  const L=crudo.filter(q=>!crudo.some(o=>o!==q&&o.k===q.k&&(o.ts<q.ts||(o.ts===q.ts&&crudo.indexOf(o)<crudo.indexOf(q))))),yk=n?n.toLowerCase():'',soy=q=>n?q.k===yk||q.k===largo(corto(n)).toLowerCase():q.uid===yo;
+  const mia=L.findIndex(soy),lleno=crudo.length>=50; if(n&&mia>=0){ L[mia].nick=n; if(L[mia].uid!==yo) ocupado=true; }
+  let pos=ocupado?0:mia+1,tot=lleno?0:L.length,mio=mia>=0?L[mia]:null;
+  if(ocupado) aviso='@'+n+' ya había jugado hoy'+(mio?' y metió a '+mil(mio.puntos):'')+'. Solo cuenta la primera partida del día, así que esta no entra en el ranking.';
+  if(!ocupado&&((lee().env||{})[d]||mio)){ if(lleno) try{ const [a,b]=await Promise.all([cuantos(d),cuantos(d,mio?mio.puntos:pts)]); tot=a; pos=b+1; if(!mio) mio={uid:yo,k:yk,nick:n,puntos:pts}; }catch(e){} if(!vivo()) return; }
   if(pos>0){ const e=$('.nv-pos'); e.hidden=false; e.innerHTML='Has quedado <b>'+mil(pos)+'.º</b>'+(tot?' de '+mil(tot):' en el ranking de hoy'); S.pos=pos; S.de=tot; }
-  const fila=(q,i)=>'<li'+(q.id===yo?' class="yo"':'')+'><span>'+mil(i+1)+'</span><b>@'+esc(q.nick||'')+'</b><i>'+mil(q.puntos)+'</i></li>';
-  z.innerHTML='<h3>Ranking de hoy</h3>'+(L.length?'<ol>'+L.slice(0,10).map(fila).join('')+(mio&&(mia<0||mia>=10)?fila(mio,pos-1):'')+'</ol>':'<p class="nv-ce">Aún no hay nadie. Puedes ser el primero.</p>')+(aviso?'<p class="nv-ce">'+aviso+'</p>':'')+(n||mia>=0?'':'<form class="nv-ap">'+campoNick('nvN2','Entra en el ranking con tu usuario de X')+'<button type="submit" class="nv-b seg">Entrar en el ranking</button></form>');
+  const fila=(q,i)=>'<li'+(soy(q)?' class="yo"':'')+'><span>'+mil(i+1)+'</span><b>@'+esc(q.nick||'')+'</b><i>'+mil(q.puntos)+'</i></li>';
+  z.innerHTML='<h3>Ranking de hoy</h3>'+(L.length?'<ol>'+L.slice(0,10).map(fila).join('')+(mio&&pos>0&&(mia<0||mia>=10)?fila(mio,pos-1):'')+'</ol>':'<p class="nv-ce">Aún no hay nadie. Puedes ser el primero.</p>')+(aviso?'<p class="nv-ce">'+aviso+'</p>':'')+((n||mia>=0)&&!ocupado?'':'<form class="nv-ap">'+campoNick('nvN2',ocupado?'¿No eres tú? Escribe tu usuario de X':'Entra en el ranking con tu usuario de X')+'<button type="submit" class="nv-b seg">Entrar en el ranking</button></form>');
  }catch(e){ if(!vivo()) return; z.innerHTML='<h3>Ranking de hoy</h3><p class="nv-ce">'+(e.code==='permission-denied'?'Firebase no ha dado permiso para el ranking.':'No se ha podido cargar. Revisa la conexión.')+'</p><button type="button" class="nv-t2" data-a="rk">Reintentar</button>'; }
 }
 
@@ -316,11 +330,12 @@ function raiz(){
  document.body.appendChild(root); E.cv=$('canvas'); E.x=E.cv.getContext('2d'); 
  $('.nv-f').addEventListener('submit',e=>{ e.preventDefault(); if(S&&S.fase==='hecho') sigue(); else prueba(); });
  root.addEventListener('submit',e=>{ if(!e.target.closest('.nv-ap')) return; e.preventDefault(); if(leeNick()&&nick()) ranking(); });
+ root.addEventListener('input',e=>{ const b=$('.nv-ini [data-a=juega]'); if(e.target.id==='nvN1'&&b&&avisado){ avisado=''; b.textContent='Abrir puertas'; e.target.closest('.nv-u').nextElementSibling.hidden=true; } });
  root.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='nvN1'){ e.preventDefault(); if(leeNick()) e.target.blur(); } });
  $('.nv-in').addEventListener('input',e=>{ if(S&&S.fase==='hecho') e.target.value=S.r[S.n].i>=0?D.G[S.r[S.n].i][0]:e.target.defaultValue; });
  root.addEventListener('pointerdown',e=>{ if(e.target.closest('.nv-ok,.nv-sig')) e.preventDefault(); });   // el teclado del móvil no se cierra entre pregunta y pregunta
  root.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a;
-  if(b.dataset.e||a==='juega'){ if(!leeNick()) return; arranca(b,()=>{ nueva(b.dataset.e?+b.dataset.e:hoy(),!!b.dataset.e); pregunta(); }); } else if(a==='resp'){ const v=!conResp(); try{ localStorage.setItem('cycNvResp',v?'1':'0'); }catch(e){} b.setAttribute('aria-checked',String(v)); } else if(a==='rk') ranking(); else if(a==='sigue') sigue(); else if(a==='comparte') comparte(b); else if(a==='inicio') inicio();
+  if(b.dataset.e||a==='juega'){ if(!leeNick()) return; const va=()=>arranca(b,()=>{ nueva(b.dataset.e?+b.dataset.e:hoy(),!!b.dataset.e); pregunta(); }); b.dataset.e?va():puerta(b,va); } else if(a==='resp'){ const v=!conResp(); try{ localStorage.setItem('cycNvResp',v?'1':'0'); }catch(e){} b.setAttribute('aria-checked',String(v)); } else if(a==='rk') ranking(); else if(a==='sigue') sigue(); else if(a==='comparte') comparte(b); else if(a==='inicio') inicio();
   else if(a==='ver'){ if(!IM.gente2||!AIRE) return arranca(b,()=>b.click()); const r=lee().r[hoy()]; nueva(hoy()); S.r=r.r; S.mal=r.mal||[]; S.n=4; final(); }
   else if(a==='copia'){ const t='Llena Nervión, día '+(S.dia+1)+': '+S.mal.map(m=>'«'+m[1]+'» en «'+S.q[m[0]][0]+'»').join('; '); navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{ b.textContent='Copiado'; },()=>{}); }
   else if(a==='mute'){ b.setAttribute('aria-pressed',String(A.toggle())); if(!A.mute&&S) ambiente(); } else if(a==='x'){ if(S&&S.fase!=='fin'){ apunta(); if(S.fase==='juega'){ $('.nv-in').blur(); } calla(); inicio(); } else close(); } });
