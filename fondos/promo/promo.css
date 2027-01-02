@@ -39,3 +39,4 @@
 @media(max-width:370px){.fx-c{grid-template-columns:104px 1fr;gap:16px;padding:18px 14px}.fx-tx b{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.fx,.fx *,.fx-t1{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 .fx-tx,.fx h2,.fx-e,.fx-av,.fx-q,.fx-ya{position:relative;z-index:1}
+.fx h2:focus-visible{outline:0}
