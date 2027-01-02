@@ -728,8 +728,9 @@ function cabecera(x,W,T,logo){
  const tx=logo?bx+ls+gap:(W-tw)/2;x.textAlign='left';
  x.fillStyle='#a50f17';x.fillText(tt,tx,108);x.save();x.shadowColor='#d7261e';x.shadowBlur=18;x.fillStyle='#f4ead6';x.fillText(tt,tx,104);x.restore();
  x.fillStyle='#e9b7a9';x.font=`500 30px ${BA}`;x.fillText('Me late tu escudo',tx,152);
- const lw=x.measureText('Me late tu escudo ').width,lx=tx+lw+6,ly=144;x.strokeStyle='#d7261e';x.lineWidth=3;x.lineJoin='round';x.lineCap='round';
- x.beginPath();[[0,0],[40,0],[47,-9],[54,9],[60,0],[78,0],[84,-18],[90,0],[130,0]].forEach(([dx,dy],i)=>i?x.lineTo(lx+dx,ly+dy):x.moveTo(lx+dx,ly+dy));x.stroke();
+ // el mismo latido de la cabecera de la web, con la silueta del escudo en medio
+ const lw=x.measureText('Me late tu escudo ').width;x.save();x.translate(tx+lw+4,123);x.scale(1.3,1.3);x.strokeStyle='#d7261e';x.lineWidth=2.2;x.lineJoin=x.lineCap='round';
+ for(const d of ['M1 17h34l4-6 4 10 4-4h8l3-13q4.9 3.7 9 0 4.1 3.7 9 0l3 13h6l3-6 3 6h29','M58 4q4.9 3.7 9 0 4.1 3.7 9 0c.6 8.2-2.4 15.1-9 20-6.6-4.9-9.6-11.8-9-20z'])x.stroke(new Path2D(d));x.restore();
 }
 window.CYCCabecera=cabecera;
 function drawCard(e,crests,logo){
