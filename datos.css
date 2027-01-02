@@ -299,6 +299,8 @@ body.baja .jnav{top:8px}body.baja.gl .jnav{top:calc(var(--gh) + 6px)}
 .ls{font:800 italic 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;padding:5px 9px;border-radius:9px;background:#8c7f77;text-align:center}
 .ls.W{background:#fff;color:#c8160d}.ls.L{background:#000;outline:1px solid #ffffff30}
 .ls.lv{background:#e3241b;animation:blink 1.4s infinite}.ls small{display:block;font:700 10px Barlow,sans-serif}
+.csh{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:14px 0 4px;border:0;border-radius:14px;background:#f4ead6;color:#1a0d0a;font:600 17px Barlow,sans-serif;cursor:pointer}.csh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.csh:disabled{opacity:.6}.csh:focus-visible{outline:3px solid #fff;outline-offset:2px}.ctg+.csh{margin:0 0 12px;position:sticky;top:0;z-index:2;box-shadow:0 6px 18px #000a}
+.mt1 i{z-index:1}.mt1 img{width:22px;transform:translateX(7px)}
 .mt1{justify-content:flex-end;padding-bottom:4px}.cd1,.cd0{aspect-ratio:5/6}
 
 /* Clasificación compacta con colores */

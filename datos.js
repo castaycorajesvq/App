@@ -542,7 +542,7 @@ function openCal(){
  if(!cal){cal=document.createElement('div');cal.className='cal';cal.setAttribute('role','dialog');cal.setAttribute('aria-modal','true');cal.setAttribute('aria-label','Calendario del Sevilla');document.body.appendChild(cal);
   onSwipe(cal,d=>{if(onlySvq)return;calM=new Date(calM.getFullYear(),calM.getMonth()+d,1);drawCal();slideIn(cal.querySelector('.cgr'),d)});
   cal.addEventListener('change',ev=>{if(ev.target.id==='calSolo'){onlySvq=ev.target.checked;try{localStorage.setItem('cycSoloSvq',onlySvq?'1':'0')}catch(e){}drawCal()}});
-  cal.addEventListener('click',ev=>{if(ev.target.closest('.cx')){cal.hidden=true;return}const m=ev.target.closest('.cb[data-m]');if(m){calM=new Date(calM.getFullYear(),calM.getMonth()+(+m.dataset.m),1);drawCal();slideIn(cal.querySelector('.cgr'),+m.dataset.m);return}const d=ev.target.closest('[data-id]');if(d){openSheet(d.dataset.id)}})}
+  cal.addEventListener('click',ev=>{if(ev.target.closest('.cx')){cal.hidden=true;return}const sb=ev.target.closest('.csh');if(sb){shareCal(sb);return}const m=ev.target.closest('.cb[data-m]');if(m){calM=new Date(calM.getFullYear(),calM.getMonth()+(+m.dataset.m),1);drawCal();slideIn(cal.querySelector('.cgr'),+m.dataset.m);return}const d=ev.target.closest('[data-id]');if(d){openSheet(d.dataset.id)}})}
  if(!calM){const n=nextOrLive();const b=n?n.date:new Date();calM=new Date(+fD(b,{year:'numeric'}),+b.toLocaleString('en-US',{timeZone:TZ,month:'numeric'})-1,1)}
  cal.hidden=false;drawCal();if(!S.svq.length)refresh(true).then?.(()=>drawCal());
 }
@@ -567,7 +567,7 @@ function drawCal(){
  cal.innerHTML=`<div class="cin">${calHead([fD(first,{month:'long'}),`${y} · ${count} partido${count===1?'':'s'} del Sevilla`])}
  <div class="cwk">${['L','M','X','J','V','S','D'].map(w=>`<span>${w}</span>`).join('')}</div>
  <div class="cgr">${cells.join('')}</div>
- <div class="clg"><span><i class="hm"></i>En casa</span><span><i class="aw"></i>Fuera</span><span>Toca un partido para ver la ficha</span></div></div>`;
+ <div class="clg"><span><i class="hm"></i>En casa</span><span><i class="aw"></i>Fuera</span><span>Toca un partido para ver la ficha</span></div>${count?CSH:''}</div>`;preCrests(Object.keys(byDay).filter(k=>k.startsWith(calKey())).map(k=>byDay[k][0]));
 }
 function drawSvqList(){
  const lg=S.svq.filter(e=>e.lg==='esp.1').sort((a,b)=>a.date-b.date),jn=new Map(lg.map((e,i)=>[e.id,i+1]));
@@ -579,8 +579,59 @@ function drawSvqList(){
   <span class="ld"><b>${fD(e.date,{day:'numeric'})}</b>${fD(e.date,{month:'short'}).replace('.','')}</span>
   <span class="lrv">${img(R.logo,R.name)}<b>${esc(abbrOf(R))}</b><small>${home?'en casa':'fuera'} · ${fD(e.date,{weekday:'short'}).replace('.','')}</small></span>
   ${live?`<b class="ls lv">${us(e).score??0}-${R.score??0}<small>${esc(status(e))}</small></b>`:right}</button>`}).join('');
- cal.innerHTML=`<div class="cin">${calHead(['Temporada',`${all.length} partidos del Sevilla · ${lg.length} de LaLiga`])}<div class="clist" id="clist">${rows||'<p class="dmsg">Cargando partidos…</p>'}</div></div>`;
+ cal.innerHTML=`<div class="cin">${calHead(['Temporada',`${all.length} partidos del Sevilla · ${lg.length} de LaLiga`])}${rows?CSH:''}<div class="clist" id="clist">${rows||'<p class="dmsg">Cargando partidos…</p>'}</div></div>`;
  const t=cal.querySelector('.lr.nx');if(t)t.scrollIntoView({block:'center'});
+}
+
+/* ---------- compartir el calendario ---------- */
+const CSH='<button type="button" class="csh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/></svg><span>Compartir calendario</span></button>';
+const calKey=()=>`${calM.getFullYear()}-${String(calM.getMonth()+1).padStart(2,'0')}`;
+// los escudos se piden al pintar el mes: así la hoja de compartir sale al momento (el iPhone la cancela si se tarda)
+const crestC=new Map(),crest=u=>{if(!crestC.has(u))crestC.set(u,loadCrest(u));return crestC.get(u)},preCrests=L=>L.forEach(e=>crest(rival(e).logo));
+function drawCalCard(L,cr,logo){
+ const W=1080,T=190,BC='"Barlow Condensed",sans-serif',BA='Barlow,sans-serif',y=calM.getFullYear(),m=calM.getMonth(),lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),filas=Math.ceil((lead+days)/7);
+ const G=10,X0=44,cw=(W-2*X0-6*G)/7,ch=164,medio=Math.ceil(L.length/2),rh=66,Y0=onlySvq?T+196:T+236,cuerpo=onlySvq?medio*rh:filas*(ch+G)-G,H=Math.round(Math.max(1080,Y0+cuerpo+166));
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ let g=x.createRadialGradient(W/2,T,40,W/2,T,H*.95);g.addColorStop(0,'#5d120c');g.addColorStop(.5,'#1d0d0a');g.addColorStop(1,'#0d0a09');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();cabecera(x,W,T,logo);x.restore();
+ const caja=(a,b,w,h,r,f,st)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fillStyle=f;x.fill();if(st){x.strokeStyle=st;x.lineWidth=2;x.stroke()}};
+ const esc1=(im,cx,cy,s)=>{const q=Math.min(s/im.naturalWidth,s/im.naturalHeight),w=im.naturalWidth*q,h=im.naturalHeight*q;x.save();x.shadowColor='#0009';x.shadowBlur=8;x.shadowOffsetY=3;x.drawImage(im,cx-w/2,cy-h/2,w,h);x.restore()};
+ const marca=e=>e.state==='pre'?hm(e.date):`${us(e).score??0}-${rival(e).score??0}`,RC={W:['#fff','#c8160d'],L:['#000','#fff'],D:['#8c7f77','#fff']};
+ x.textAlign='center';x.fillStyle='#f4ead6';x.font=`italic 800 112px ${BC}`;x.fillText((onlySvq?'Temporada':fD(new Date(y,m,1,12),{month:'long'})+' '+y).toUpperCase(),W/2,T+112);
+ x.fillStyle='#e9c3b6';x.font=`600 34px ${BA}`;x.fillText(`${L.length} partido${L.length===1?'':'s'} del Sevilla`,W/2,T+162);
+ if(onlySvq){
+  const lg=L.filter(e=>e.lg==='esp.1'),jn=new Map(lg.map((e,i)=>[e.id,i+1])),bw=(W-88-16)/2;
+  L.forEach((e,i)=>{const a=44+(i>=medio?bw+16:0),b=Y0+(i%medio)*rh,home=svqSide(e)==='home',R=rival(e),ry=b+42,rr=res(e);caja(a,b,bw,rh-8,10,home?'#b81d14':'#2a1e1a',home?'#ff5a4f':'#ffffff26');
+   x.textAlign='left';x.fillStyle=home?'#ffd9d2':'#ffb3aa';x.font=`italic 800 28px ${BC}`;x.fillText(e.lg==='esp.1'?'J'+jn.get(e.id):'COPA',a+14,ry);x.fillStyle='#fff';x.font=`600 27px ${BA}`;x.fillText(fD(e.date,{day:'numeric',month:'short'}).replace('.',''),a+82,ry);
+   if(cr[i])esc1(cr[i],a+214,b+29,42);x.font=`italic 800 34px ${BC}`;x.fillText(abbrOf(R),a+246,ry+1);
+   const t=marca(e);x.font=`italic 800 32px ${BC}`;const tw=x.measureText(t).width;x.textAlign='right';if(rr){caja(a+bw-tw-32,b+9,tw+22,40,7,RC[rr][0]);x.fillStyle=RC[rr][1]}x.fillText(t,a+bw-21,ry+1)});
+ }else{
+  x.font=`700 30px ${BC}`;x.fillStyle='#d9b9ae';['L','M','X','J','V','S','D'].forEach((w,i)=>x.fillText(w,X0+i*(cw+G)+cw/2,Y0-18));
+  for(let d=1;d<=days;d++){const k=`${calKey()}-${String(d).padStart(2,'0')}`,n=lead+d-1,a=X0+(n%7)*(cw+G),b=Y0+Math.floor(n/7)*(ch+G),i=L.findIndex(e=>dayKey(e.date)===k),e=L[i],home=e&&svqSide(e)==='home';
+   let f='#ffffff0b';if(e){f=x.createLinearGradient(a,b,a+cw*.5,b+ch);f.addColorStop(0,home?'#e3241b':'#45322b');f.addColorStop(1,home?'#9c120c':'#1f1512')}caja(a,b,cw,ch,16,f,e?(home?'#ff5a4f':'#ffffff3d'):'#ffffff14');
+   x.textAlign='left';x.fillStyle=e?'#fff':'#a89a92';x.font=`700 27px ${BA}`;x.fillText(d,a+11,b+33);if(!e)continue;
+   const cx=a+cw/2,R=rival(e),rr=res(e),t=marca(e);if(cr[i])esc1(cr[i],a+cw-41,b+44,62);
+   x.textAlign='center';x.fillStyle='#fff';x.font=`italic 800 ${cr[i]?42:50}px ${BC}`;x.fillText(abbrOf(R),cx,b+113);x.font=`700 30px ${BA}`;if(rr){const tw=x.measureText(t).width;caja(cx-tw/2-10,b+121,tw+20,34,7,RC[rr][0]);x.fillStyle=RC[rr][1]}x.fillText(t,cx,b+149)}
+ }
+ {const ly=Y0+cuerpo+44;x.textAlign='left';x.font=`600 29px ${BA}`;caja(W/2-196,ly-24,28,28,6,'#e3241b');x.fillStyle='#f4ead6';x.fillText('En casa',W/2-156,ly);caja(W/2+50,ly-24,28,28,6,'#45322b','#ffffff59');x.fillStyle='#f4ead6';x.fillText('Fuera',W/2+90,ly);
+ }
+ x.textAlign='center';x.fillStyle='#fff';x.font=`600 33px ${BA}`;x.fillText('castaycorajesvq.github.io/App  ·  @castaycorajesvq',W/2,H-38);x.fillStyle='#e3241b';x.fillRect(0,H-10,W,10);
+ return c;
+}
+async function shareCal(btn){
+ if(btn.disabled)return;btn.disabled=true;
+ try{
+  const o=[...S.svq].sort((a,b)=>a.date-b.date),L=onlySvq?o:o.filter((e,i)=>dayKey(e.date).startsWith(calKey())&&o.findIndex(q=>dayKey(q.date)===dayKey(e.date))===i);if(!L.length)return;
+  const mes=fD(new Date(calM.getFullYear(),calM.getMonth(),1,12),{month:'long'}),solo=onlySvq;
+  try{await Promise.all([document.fonts.ready,document.fonts.load('66px Federant')])}catch(_){}
+  const lg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='logo.png'}),tope=u=>Promise.race([crest(u),new Promise(r=>setTimeout(r,2500,null))]),cr=await Promise.all(L.map(e=>tope(rival(e).logo)));
+  const blob=c=>new Promise((ok,ko)=>{try{c.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/png')}catch(err){ko(err)}});
+  let b;try{b=await blob(drawCalCard(L,cr,lg))}catch(_){b=await blob(drawCalCard(L,L.map(()=>null),lg))}
+  const text=`${solo?'La temporada del Sevilla, partido a partido':`${mes[0].toUpperCase()+mes.slice(1)} del Sevilla: ${L.length} partido${L.length===1?'':'s'}`} 📅\n\nCalendario de @castaycorajesvq\nhttps://castaycorajesvq.github.io/App/`;
+  const file=new File([b],`calendario-sevilla-${solo?'temporada':mes+'-'+calM.getFullYear()}.png`,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text}).catch(()=>{});
+  else{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);window.open('https://x.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener')}
+ }finally{btn.disabled=false}
 }
 
 /* ---------- gestos táctiles ---------- */
