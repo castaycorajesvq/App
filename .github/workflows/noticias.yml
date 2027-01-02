@@ -3,7 +3,7 @@ on:
   schedule: [{cron: '13,43 * * * *'}]
   workflow_dispatch:
   issues: {types: [opened, closed, reopened, edited]}      # tuits que comparte el dueño (tuit.html)
-  push: {branches: [main], paths: ['hoy/recoge.py', '.github/workflows/noticias.yml']}
+  push: {branches: [main], paths: ['hoy/recoge.py', 'fondos/promo/promo.json', '.github/workflows/noticias.yml']}
 permissions: {contents: write, issues: write}
 jobs:
   recoge:
@@ -17,8 +17,13 @@ jobs:
         run: |
           mkdir -p /tmp/d; git fetch -q origin datos && git show FETCH_HEAD:noticias.json > /tmp/antes.json || true
           python3 hoy/recoge.py /tmp/d/noticias.json /tmp/antes.json
+      - name: Abre los fondos exclusivos a los que les ha llegado su fecha
+        continue-on-error: true
+        run: |
+          git show FETCH_HEAD:abiertos.json > /tmp/d/abiertos.json 2>/dev/null || echo '{}' > /tmp/d/abiertos.json
+          node fondos/promo/taller/cierre.cjs abre fondos/promo/promo.json /tmp/d/abiertos.json
       - name: Guarda en la rama datos
         run: |
-          cd /tmp/d && git init -q -b datos && git add noticias.json
+          cd /tmp/d && git init -q -b datos && git add noticias.json abiertos.json
           git -c user.name='Hoy en Nervion' -c user.email='actions@users.noreply.github.com' commit -qm noticias
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
